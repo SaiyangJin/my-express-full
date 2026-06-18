@@ -1,0 +1,14 @@
+package com.github.computer114514.vo;
+
+import com.github.computer114514.common.vo.BaseLoginVO;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+/**
+ * 登录vo
+ */
+@EqualsAndHashCode(callSuper = true)
+@Data
+public class UserBaseLoginVO extends BaseLoginVO<UserBaseInfoVO> {
+
+}

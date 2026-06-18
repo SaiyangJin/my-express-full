@@ -11,3 +11,5 @@ mybatis-plus:
   configuration:
     map-understore-to-camel-case: true
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+tinyId:
+  baseUrl: "http://localhost:9999/tinyid/id/nextIdSimple"

@@ -7,9 +7,7 @@ import org.springframework.stereotype.Service;
 
 @Getter
 public enum UserExceptionEnum {
-    USER_ACCOUNT_PASSWORD_ERROR(1001,"账号或密码错误！"),
-    USER_PARAM_EMPTY(1002,"参数不能为空！"),
-    PHONE_ERROR(1003,"请填写正确的手机号");
+    USER_NOT_FOUND(2001,"用户不存在");
 
     private final int code;
     private final String msg;

@@ -4,8 +4,10 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.PhoneUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.computer114514.common.entity.ResponseEntity;
+import com.github.computer114514.common.utils.GenerateIdUtil;
 import com.github.computer114514.domian.entity.OrderEntity;
 import com.github.computer114514.dto.MailingSaveDTO;
+import com.github.computer114514.enums.ExceptionEnum;
 import com.github.computer114514.enums.UserExceptionEnum;
 import com.github.computer114514.mapper.OrderMapper;
 import com.github.computer114514.service.OrderService;
@@ -14,6 +16,8 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> implements OrderService {
+    @Resource
+    private GenerateIdUtil generateIdUtil;
 
     @Override
     public ResponseEntity<Void> mailingSave(MailingSaveDTO mailingSaveDTO) {
@@ -29,15 +33,18 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
 
 
         if(ObjectUtil.hasEmpty(itemInfo, receiverName, receiverAddress, receiverPhone, itemInfo, senderName, senderAddress, senderPhone)){
-            return ResponseEntity.error(UserExceptionEnum.USER_PARAM_EMPTY.getMsg(),UserExceptionEnum.USER_PARAM_EMPTY.getCode());
+            return ResponseEntity.error(ExceptionEnum.USER_PARAM_EMPTY.getMsg(),ExceptionEnum.USER_PARAM_EMPTY.getCode());
         }
         if(!PhoneUtil.isMobile(senderPhone)||!PhoneUtil.isMobile(receiverPhone)){
-            return ResponseEntity.error(UserExceptionEnum.PHONE_ERROR.getMsg(),UserExceptionEnum.PHONE_ERROR.getCode());
+            return ResponseEntity.error(ExceptionEnum.PHONE_ERROR.getMsg(),ExceptionEnum.PHONE_ERROR.getCode());
         }
 
 
         //2，构建order对象
-        OrderEntity orderEntity = OrderEntity.builder().id("MY114514").senderPhone(senderPhone).senderName(senderName).senderAddress(senderAddress)
+        //运用tinyid构建id
+        String id = generateIdUtil.generateOrderId();
+
+        OrderEntity orderEntity = OrderEntity.builder().id(id).senderPhone(senderPhone).senderName(senderName).senderAddress(senderAddress)
                 .receiverAddress(receiverAddress).receiverName(receiverName).receiverPhone(receiverPhone)
                 .itemInfo(itemInfo).build();
 

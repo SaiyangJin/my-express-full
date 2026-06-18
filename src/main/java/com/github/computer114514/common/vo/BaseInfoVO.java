@@ -1,14 +1,9 @@
-package com.github.computer114514.vo;
+package com.github.computer114514.common.vo;
 
-import com.baomidou.mybatisplus.annotation.TableId;
 import lombok.Data;
 
-/**
- * 用户vo
- */
 @Data
-public class UserInfoVO {
-
+public class BaseInfoVO {
     private Long id;
 
     private String account;
