@@ -1,0 +1,48 @@
+{
+	"pages": [
+		{
+			"path": "pages/login/login",
+			"style": {}
+		},//pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationBarTitleText": "uni-app"
+			}
+		},
+		{
+			"path": "pages/userInfo/userInfo",
+			"style": {
+				"navigationBarTitleText": "个人中心"
+			}
+		}
+
+	],
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "uni-app",
+		"navigationBarBackgroundColor": "#F8F8F8",
+		"backgroundColor": "#F8F8F8"
+		
+	},
+	"uniIdRouter": {},
+	"tabBar":{
+		"selectedColor": "#58af5f",
+		"fontSize": "20px",
+		"height":"65px",
+		"list":[
+			{
+				"iconPath": "/static/tabbar/chaibaoguoqujian.png",
+				"selectedIconPath": "/static/tabbar/chaibaoguoqujian-copy.png",
+				"pagePath": "pages/index/index",
+				"text":"取件"
+			},
+			{
+				"iconPath": "/static/tabbar/icon_d4ss6tb6jpo/geren.png",
+				"selectedIconPath": "/static/tabbar/icon_d4ss6tb6jpo/geren-copy-copy.png",
+				"pagePath": "pages/userInfo/userInfo",
+				"text":"我的"
+			}
+		]
+	}
+}

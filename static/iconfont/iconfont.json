@@ -1,0 +1,16 @@
+{
+  "id": "5197097",
+  "name": "my-express-courier",
+  "font_family": "iconfont",
+  "css_prefix_text": "icon-",
+  "description": "",
+  "glyphs": [
+    {
+      "icon_id": "1727261",
+      "name": "03拆包裹、取件",
+      "font_class": "chaibaoguoqujian",
+      "unicode": "e885",
+      "unicode_decimal": 59525
+    }
+  ]
+}
