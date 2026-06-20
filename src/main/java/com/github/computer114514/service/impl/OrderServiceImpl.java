@@ -5,21 +5,27 @@ import cn.hutool.core.util.PhoneUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.computer114514.common.entity.ResponseEntity;
 import com.github.computer114514.common.utils.GenerateIdUtil;
+import com.github.computer114514.domian.entity.CourierTaskEntity;
 import com.github.computer114514.domian.entity.OrderEntity;
 import com.github.computer114514.dto.MailingSaveDTO;
-import com.github.computer114514.enums.ExceptionEnum;
-import com.github.computer114514.enums.UserExceptionEnum;
+import com.github.computer114514.enums.CourierTaskStatusEnum;
+import com.github.computer114514.enums.LoginExceptionEnum;
 import com.github.computer114514.mapper.OrderMapper;
+import com.github.computer114514.service.CourierTaskService;
 import com.github.computer114514.service.OrderService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> implements OrderService {
     @Resource
     private GenerateIdUtil generateIdUtil;
+    @Resource
+    private CourierTaskService courierTaskService;
 
     @Override
+    @Transactional
     public ResponseEntity<Void> mailingSave(MailingSaveDTO mailingSaveDTO) {
         //下单逻辑
         //1，检查参数格式
@@ -33,10 +39,10 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
 
 
         if(ObjectUtil.hasEmpty(itemInfo, receiverName, receiverAddress, receiverPhone, itemInfo, senderName, senderAddress, senderPhone)){
-            return ResponseEntity.error(ExceptionEnum.USER_PARAM_EMPTY.getMsg(),ExceptionEnum.USER_PARAM_EMPTY.getCode());
+            return ResponseEntity.error(LoginExceptionEnum.USER_PARAM_EMPTY.getValue(), LoginExceptionEnum.USER_PARAM_EMPTY.getCode());
         }
         if(!PhoneUtil.isMobile(senderPhone)||!PhoneUtil.isMobile(receiverPhone)){
-            return ResponseEntity.error(ExceptionEnum.PHONE_ERROR.getMsg(),ExceptionEnum.PHONE_ERROR.getCode());
+            return ResponseEntity.error(LoginExceptionEnum.PHONE_ERROR.getValue(), LoginExceptionEnum.PHONE_ERROR.getCode());
         }
 
 
@@ -53,6 +59,22 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
         if(!save){
             throw new RuntimeException("存入数据库失败");
         }
+
+        //4，存入成功，给运递员分发任务
+        CourierTaskEntity courierTaskEntity = CourierTaskEntity.builder()
+                .address(mailingSaveDTO.getReceiverAddress())
+                .status(CourierTaskStatusEnum.CREATED)
+                .itemInfo(mailingSaveDTO.getItemInfo())
+                .courierId(1145141919810L)
+                .build();
+
+
+        boolean save1 = courierTaskService.save(courierTaskEntity);
+        if(!save1){
+            throw new RuntimeException("任务存入数据库失败");
+        }
+
+
         return ResponseEntity.success();
     }
 }

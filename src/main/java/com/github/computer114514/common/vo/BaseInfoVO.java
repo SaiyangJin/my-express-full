@@ -11,4 +11,6 @@ public class BaseInfoVO {
     private  String userName;
 
     private String phoneNumber;
+
+    private String image;
 }

@@ -2,6 +2,7 @@ package com.github.computer114514.common.entity;
 
 import lombok.Data;
 
+//统一接口响应封装类
 @Data
 public class  ResponseEntity<V> {
     private int code;

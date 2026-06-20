@@ -1,6 +1,7 @@
 package com.github.computer114514.domian.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.github.computer114514.common.entity.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @TableName("courier")
-public class CourierEntity implements Serializable {
+public class CourierEntity extends BaseEntity implements Serializable{
 
 
     /**
@@ -59,17 +60,9 @@ public class CourierEntity implements Serializable {
     @TableField("status")
     private Integer status;
 
-    /**
-     * 创建时间
-     */
-    @TableField(value = "create_time", fill = FieldFill.INSERT)
-    private LocalDateTime createTime;
+    @TableField("app_image")
+    private String appImage;
 
-    /**
-     * 更新时间
-     */
-    @TableField(value = "update_time", fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updateTime;
 
     /**
      * 删除标志：0-未删除，1-已删除

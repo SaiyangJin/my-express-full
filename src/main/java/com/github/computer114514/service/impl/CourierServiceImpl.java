@@ -9,7 +9,7 @@ import com.github.computer114514.common.entity.ResponseEntity;
 import com.github.computer114514.domian.entity.CourierEntity;
 import com.github.computer114514.dto.UserInfoDTO;
 import com.github.computer114514.dto.courier.CourierLoginDTO;
-import com.github.computer114514.enums.ExceptionEnum;
+import com.github.computer114514.enums.LoginExceptionEnum;
 import com.github.computer114514.mapper.CourierMapper;
 import com.github.computer114514.service.CourierService;
 import com.github.computer114514.utils.JwtUtil;
@@ -24,7 +24,7 @@ public class CourierServiceImpl  extends ServiceImpl<CourierMapper, CourierEntit
     private JwtUtil jwtUtil;
     @Override
     public ResponseEntity<CourierBaseLoginVO> login(CourierLoginDTO courierLoginDTO) {
-        ExceptionEnum accountPasswordError = ExceptionEnum.ACCOUNT_PASSWORD_ERROR;
+        LoginExceptionEnum accountPasswordError = LoginExceptionEnum.ACCOUNT_PASSWORD_ERROR;
 //        UserExceptionEnum userAccountPasswordError = UserExceptionEnum.USER_ACCOUNT_PASSWORD_ERROR;
         //1,获取账号密码
         String account = courierLoginDTO.getAccount();
@@ -32,13 +32,13 @@ public class CourierServiceImpl  extends ServiceImpl<CourierMapper, CourierEntit
         //1.5如果账密不正确，那就返回错误
         if((account.contains(" ")||courierLoginDTO.getPassword().contains(" "))
                 ||(account.length()>20||account.length()<5)){
-            return ResponseEntity.error(accountPasswordError.getMsg()
+            return ResponseEntity.error(accountPasswordError.getValue()
                     ,accountPasswordError.getCode());
         }
         //2,查找账号，如果不存在直接返回错误值
         CourierEntity courierEntity = lambdaQuery().eq(CourierEntity::getAccount, account).one();
         if(ObjectUtil.isEmpty(courierEntity)){
-            return ResponseEntity.error(accountPasswordError.getMsg()
+            return ResponseEntity.error(accountPasswordError.getValue()
                     ,accountPasswordError.getCode());
         }
         //3,查到到，用密码加盐 加密
@@ -49,7 +49,7 @@ public class CourierServiceImpl  extends ServiceImpl<CourierMapper, CourierEntit
         String password = courierEntity.getPassword();
         //5,比对失败，返回密码错误
         if(!StrUtil.equals(md5,password)){
-            return  ResponseEntity.error(accountPasswordError.getMsg()
+            return  ResponseEntity.error(accountPasswordError.getValue()
                     ,accountPasswordError.getCode());
         }
 
@@ -59,6 +59,7 @@ public class CourierServiceImpl  extends ServiceImpl<CourierMapper, CourierEntit
         courierInfoVO.setAccount(courierEntity.getAccount());
         courierInfoVO.setPhoneNumber(courierEntity.getPhone());
         courierInfoVO.setId(courierEntity.getId());
+        courierInfoVO.setImage(courierEntity.getAppImage());
         String token=null;
         try {
             UserInfoDTO userInfoDTO = BeanUtil.copyProperties(courierEntity, UserInfoDTO.class);

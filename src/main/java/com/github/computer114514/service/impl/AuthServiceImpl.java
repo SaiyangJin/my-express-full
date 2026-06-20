@@ -9,7 +9,7 @@ import com.github.computer114514.common.entity.ResponseEntity;
 import com.github.computer114514.domian.entity.UserEntity;
 import com.github.computer114514.dto.UserInfoDTO;
 import com.github.computer114514.dto.UserLoginDTO;
-import com.github.computer114514.enums.ExceptionEnum;
+import com.github.computer114514.enums.LoginExceptionEnum;
 import com.github.computer114514.mapper.UserMapper;
 import com.github.computer114514.service.AuthService;
 import com.github.computer114514.utils.JwtUtil;
@@ -24,23 +24,23 @@ public class AuthServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
 private JwtUtil jwtUtil;
     @Override
     public ResponseEntity<UserBaseLoginVO> login(UserLoginDTO userLoginDTO) {
-        ExceptionEnum accountPasswordError = ExceptionEnum.ACCOUNT_PASSWORD_ERROR;
+        LoginExceptionEnum accountPasswordError = LoginExceptionEnum.ACCOUNT_PASSWORD_ERROR;
 //        UserExceptionEnum userAccountPasswordError = UserExceptionEnum.USER_ACCOUNT_PASSWORD_ERROR;
         int code = accountPasswordError.getCode();
-        String msg = accountPasswordError.getMsg();
+        String msg = accountPasswordError.getValue();
         //1,获取账号密码
         String account = userLoginDTO.getAccount();
 
         //1.5如果账密不正确，那就返回错误
         if((account.contains(" ")||userLoginDTO.getPassword().contains(" "))
                 ||(account.length()>20||account.length()<5)){
-            return ResponseEntity.error(accountPasswordError.getMsg()
+            return ResponseEntity.error(accountPasswordError.getValue()
                     ,accountPasswordError.getCode());
         }
         //2,查找账号，如果不存在直接返回错误值
         UserEntity userEntity = lambdaQuery().eq(UserEntity::getAccount, account).one();
         if(ObjectUtil.isEmpty(userEntity)){
-            return ResponseEntity.error(accountPasswordError.getMsg()
+            return ResponseEntity.error(accountPasswordError.getValue()
                     ,accountPasswordError.getCode());
         }
         //3,查到到，用密码加盐 加密
@@ -51,7 +51,7 @@ private JwtUtil jwtUtil;
         String password = userEntity.getPassword();
         //5,比对失败，返回密码错误
         if(!StrUtil.equals(md5,password)){
-            return  ResponseEntity.error(accountPasswordError.getMsg()
+            return  ResponseEntity.error(accountPasswordError.getValue()
                     ,accountPasswordError.getCode());
         }
 
