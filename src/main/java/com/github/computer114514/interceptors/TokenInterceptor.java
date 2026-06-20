@@ -19,13 +19,12 @@ import java.util.ArrayList;
 public abstract class TokenInterceptor implements HandlerInterceptor {
 
     @Resource
-            private HolderUtil holderUtil;
+    private HolderUtil holderUtil;
 
-//     ArrayList<String> whiteLists=new ArrayList<>();
      String[] whiteLists=new String[]{
              "/auth/login",
         "/courier/login"
-};
+     };
     @Override
     public  boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         //request请求中，如果是登录请求，直接放行，如果不在白名单，就要验证token哦。
@@ -42,16 +41,6 @@ public abstract class TokenInterceptor implements HandlerInterceptor {
             token = StrUtil.sub(token,7,request.getHeader("Authorization").length());
         }
         //校验token咯。
-//        UserInfoDTO userInfoDTO;
-//        try {
-//            userInfoDTO = jwtUtil.parseToken(token);
-//        } catch (Exception e) {
-//            throw new RuntimeException(e);
-//        }
-//        if(ObjectUtil.isEmpty(userInfoDTO)){
-//            return false;
-//        }
-
         BaseInfoDTO baseInfoDTO;
         try {
             baseInfoDTO = checkToken(token);
@@ -61,13 +50,11 @@ public abstract class TokenInterceptor implements HandlerInterceptor {
         if(ObjectUtil.isEmpty(baseInfoDTO)){
             return false;
         }
-
         //恭喜，校验通过，存储到线程中
         holderUtil.save(baseInfoDTO);
         //放行
         return true;
     }
-
 
     abstract public BaseInfoDTO checkToken(String token);
 }
