@@ -1,3 +1,6 @@
+import {courierInfoStore} from "../pinia/courierInfoStore.js" 
+const {courierInfo,isUserInfoEmpty,loginOut}=courierInfoStore();
+
 // const res=await uni.request({
 // 				url:BASE_URL+"/login",
 // 				method:"POST",
@@ -6,14 +9,21 @@
 // 			});
 
 const BASE_URL="http://localhost:8080";
-
-
+//白名单
+const white_list=["/courier/login","/auth/login"];
 
 
 //接下来是获取token方法 
 const getToken=async()=>{
-	const token=await uni.getStorage("token");
-	return token?token:"";
+	console.log("本地");
+	try{		
+		console.log("本地的tokne");
+		const token=await uni.getStorage({key:"token"});
+		console.log("本地的tokne",token);
+		header.Authorization=token.data;
+	}catch(e){
+	}
+	
 };
 //获取header
 const header={
@@ -24,7 +34,8 @@ const header={
 //封装请求方法，get和post
 const request={
 	get:async(url,data)=>{
-		header.Authorization=getToken();
+		console.log("get");
+		await getToken();
 		return await uni.request({
 						url:BASE_URL+url,
 						method:"GET",
@@ -34,7 +45,7 @@ const request={
 					});
 	},
 	post:async(url,data)=>{
-		header.Authorization=getToken();
+		await getToken();
 		return await uni.request({
 						url:BASE_URL+url,
 						method:"POST",
@@ -46,6 +57,30 @@ const request={
 
 //定义全局拦截器，拦截request请求---参数（api，拦截器参数）
 uni.addInterceptor("request",{
+	invoke: (e) => {
+		// {
+		//     "url": "http://localhost:8080/courier/task/getUnPicked/null",
+		//     "method": "GET",
+		//     "timeout": "3000",
+		//     "data": "",
+		//     "header": {
+		//         "content-type": "application-json",
+		//         "Authorization": {}
+		//     },
+		//     "dataType": "json",
+		//     "responseType": "text"
+		// }
+		const path=e.url.substring(BASE_URL.length);
+		if(white_list.includes(path)){
+			return ;
+		}
+		//检查token
+		if(isUserInfoEmpty()){
+			//如果信息为空，强迫你去登录，不管你本地存储了
+			loginOut();
+			return Promise.reject(new Error(""));
+		}
+	},
 	fail: (e) => {
 		// {
 		//     "data": {
@@ -79,7 +114,8 @@ uni.addInterceptor("request",{
 				title:data.msg||"未知错误",
 				icon:"none"
 			})
-			Promise.reject(new Error(data.msg||"业务错误"));
+			return Promise.reject(new Error(data.msg||"业务错误"));
+			
 		}
 		return data;
 	},

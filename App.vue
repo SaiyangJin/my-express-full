@@ -1,4 +1,5 @@
 <script>
+
 	export default {
 		onLaunch: function() {
 			console.log('App Launch')
@@ -10,6 +11,12 @@
 			console.log('App Hide')
 		}
 	}
+	//启动就加载用户数据。只加载一次
+
+	// onBeforeMount(()=>{
+	// 	console.log("onbeforeMounted")
+	// 	getInfo();
+	// })
 </script>
 
 <style>

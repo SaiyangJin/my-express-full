@@ -1,9 +1,23 @@
 {
 	"pages": [
 		{
+			"path": "pages/pickUp/pickUp",
+			"style": {
+				"navigationBarTitleText": "取件"
+			}
+		},
+		{
 			"path": "pages/login/login",
 			"style": {}
 		},//pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
+
+		{
+			"path": "pages/userInfo/userInfo",
+			"style": {
+				"navigationBarTitleText": "个人中心"
+			}
+		},
+
 		{
 			"path": "pages/index/index",
 			"style": {
@@ -11,12 +25,17 @@
 			}
 		},
 		{
-			"path": "pages/userInfo/userInfo",
+			"path": "pages/pickUp/AllPickUp",
 			"style": {
-				"navigationBarTitleText": "个人中心"
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/pickUp/DonePickUp",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		}
-
 	],
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
@@ -34,7 +53,7 @@
 			{
 				"iconPath": "/static/tabbar/chaibaoguoqujian.png",
 				"selectedIconPath": "/static/tabbar/chaibaoguoqujian-copy.png",
-				"pagePath": "pages/index/index",
+				"pagePath": "pages/pickUp/pickUp",
 				"text":"取件"
 			},
 			{

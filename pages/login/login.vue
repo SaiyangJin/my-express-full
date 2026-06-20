@@ -20,13 +20,15 @@
 				{{loginForm.account}}
 				{{loginForm.password}}
 			</view>
-			</view>
+		</view>
 	</view>
 </template>
 
 <script setup>
 	import request from "../../utils/request";
 	import {onMounted, reactive, ref} from "vue";
+	import {courierInfoStore} from "../../pinia/courierInfoStore.js";
+	const {setInfo,getInfo} = courierInfoStore();
 	const BASE_URL="http://localhost:8080";
 	
 	const loginForm=reactive({
@@ -36,15 +38,35 @@
 	//点击登录电钮
 	const onsubmit=async()=>{
 			const res=await request.post("/courier/login",loginForm);
+			const data=res.data.data;
+			/**
+			 * data:{
+				 'token':1212,
+				 'infovo':12211
+			 }
+			 */
 			uni.showToast({
 				title:"登录成功",
 				icon:"success"
 			})
 			//跳转
-			uni.
-			console.log(res);
-		
-		
+			uni.reLaunch({
+				url:"../pickUp/pickUp"
+			})
+			//存入token
+			uni.setStorage({
+				key:"token",
+				data:data.token
+			})
+
+			//存儲到本地，防止重複登錄
+			uni.setStorage({
+				key:'userInfo',
+				data:JSON.stringify(data.infoVO)
+			});
+			//pinia是從本地獲取的，每次都要获取，但是不能持久化，要么，你就安装pinia持久化插件，要么你就localstorage
+			getInfo();
+
 	}
 </script>
 
