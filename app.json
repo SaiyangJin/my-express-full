@@ -1,0 +1,16 @@
+{
+  "pages": [
+    "pages/send/send",
+    "pages/login/login",
+    "pages/form/form"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "物流用户端",
+    "navigationBarBackgroundColor": "#ffffff"
+  },
+  "style": "v2",
+  "componentFramework": "glass-easel",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}
