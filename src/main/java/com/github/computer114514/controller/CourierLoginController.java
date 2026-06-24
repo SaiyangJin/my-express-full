@@ -3,7 +3,7 @@ package com.github.computer114514.controller;
 import com.github.computer114514.common.entity.ResponseEntity;
 import com.github.computer114514.dto.courier.CourierLoginDTO;
 import com.github.computer114514.service.CourierService;
-import com.github.computer114514.vo.courier.CourierBaseLoginVO;
+import com.github.computer114514.vo.courierEnd.CourierBaseLoginVO;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;

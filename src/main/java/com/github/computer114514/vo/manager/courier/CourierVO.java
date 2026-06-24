@@ -1,0 +1,23 @@
+package com.github.computer114514.vo.manager.courier;
+
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class CourierVO {
+    private Long id;
+
+    private String account;
+
+    private String name;
+
+    private String phone;
+
+    private Integer status;
+
+    private String appImage;
+}

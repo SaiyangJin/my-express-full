@@ -13,8 +13,8 @@ import com.github.computer114514.enums.LoginExceptionEnum;
 import com.github.computer114514.mapper.CourierMapper;
 import com.github.computer114514.service.CourierService;
 import com.github.computer114514.utils.JwtUtil;
-import com.github.computer114514.vo.courier.CourierBaseInfoVO;
-import com.github.computer114514.vo.courier.CourierBaseLoginVO;
+import com.github.computer114514.vo.courierEnd.CourierBaseInfoVO;
+import com.github.computer114514.vo.courierEnd.CourierBaseLoginVO;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 

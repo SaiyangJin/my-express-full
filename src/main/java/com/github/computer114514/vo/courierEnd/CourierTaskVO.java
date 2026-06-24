@@ -1,6 +1,5 @@
-package com.github.computer114514.vo.courier;
+package com.github.computer114514.vo.courierEnd;
 
-import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
 /**

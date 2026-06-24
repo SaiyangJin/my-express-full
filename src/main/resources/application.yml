@@ -4,6 +4,12 @@ spring:
       username: root
       password: root
       driver-class-name: com.mysql.cj.jdbc.Driver
+  neo4j:
+
+    url: bolt://localhost:7687
+    authentication:
+      username: neo4j
+      password: xiaohuile886
 jwt:
   secretKey: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
   expireTime: 3600000
@@ -14,3 +20,7 @@ mybatis-plus:
   type-enums-package: com.github.computer114514.enums  # 👈 枚举包路径
 tinyId:
   baseUrl: "http://localhost:9999/tinyid/id/nextIdSimple"
+logging:
+  level:
+    org.neo4j.driver: DEBUG
+
