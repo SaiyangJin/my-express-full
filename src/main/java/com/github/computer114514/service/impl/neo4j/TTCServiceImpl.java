@@ -1,7 +1,7 @@
 package com.github.computer114514.service.impl.neo4j;
 
-import com.github.computer114514.domian.entity.node.TTCNodeEntity;
-import com.github.computer114514.domian.entity.repository.TTCRepository;
+import com.github.computer114514.domian.entity.neo4j.node.TTCNodeEntity;
+import com.github.computer114514.mapper.neo4jRepository.TTCRepository;
 import com.github.computer114514.service.neo4j.TTCService;
 import jakarta.annotation.Resource;
 import org.springframework.data.repository.query.Param;

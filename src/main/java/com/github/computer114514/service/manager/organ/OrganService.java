@@ -1,6 +1,5 @@
-package com.github.computer114514.service.manager;
+package com.github.computer114514.service.manager.organ;
 
-import com.github.computer114514.common.entity.ResponseEntity;
 import com.github.computer114514.common.vo.TreeVO;
 import com.github.computer114514.dto.manager.organ.OrganDTO;
 import com.github.computer114514.vo.manager.organ.OrganTypeVO;

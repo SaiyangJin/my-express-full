@@ -11,6 +11,8 @@ import lombok.NoArgsConstructor;
 public class CourierVO {
     private Long id;
 
+    private OrganInfoVO organInfoVO;
+
     private String account;
 
     private String name;

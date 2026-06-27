@@ -1,24 +1,18 @@
 package com.github.computer114514.controller.manager;
 
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.ObjectUtil;
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.github.computer114514.common.entity.ResponseEntity;
 import com.github.computer114514.common.vo.TreeVO;
-import com.github.computer114514.domian.entity.node.BaseNodeEntity;
 import com.github.computer114514.dto.manager.organ.OrganDTO;
-import com.github.computer114514.service.manager.OrganService;
-import com.github.computer114514.service.neo4j.IService;
-import com.github.computer114514.utils.OrganUtil;
+import com.github.computer114514.service.manager.organ.OrganService;
 import com.github.computer114514.vo.manager.organ.OrganTypeVO;
 import jakarta.annotation.Resource;
-import org.apache.coyote.Response;
+import lombok.NonNull;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/organ")
+@RequestMapping("/manager/organ")
 public class OrganController {
 //    @Resource
 //    private AuthService authService;
@@ -31,7 +25,7 @@ public class OrganController {
         return ResponseEntity.success(organTree);
     }
     @GetMapping("/{id}")
-    public ResponseEntity<OrganDTO> getOrganById(@PathVariable("id") Long id){
+    public ResponseEntity<OrganDTO> getOrganById(@PathVariable("id") @NonNull Long id){
         OrganDTO organVO=organService.getById(id);
         return ResponseEntity.success(organVO);
     }

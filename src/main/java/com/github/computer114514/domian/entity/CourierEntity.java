@@ -24,6 +24,8 @@ public class CourierEntity extends BaseEntity implements Serializable{
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;
 
+    @TableField("organ_bid")
+    private Long organBid;
     /**
      * 账号
      */

@@ -1,4 +1,4 @@
-package com.github.computer114514.domian.entity.line;
+package com.github.computer114514.domian.entity.neo4j.line;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

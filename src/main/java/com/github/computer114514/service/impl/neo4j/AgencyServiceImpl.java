@@ -1,7 +1,7 @@
 package com.github.computer114514.service.impl.neo4j;
 
-import com.github.computer114514.domian.entity.node.AgencyNodeEntity;
-import com.github.computer114514.domian.entity.repository.AgencyRepository;
+import com.github.computer114514.domian.entity.neo4j.node.AgencyNodeEntity;
+import com.github.computer114514.mapper.neo4jRepository.AgencyRepository;
 import com.github.computer114514.service.neo4j.AgencyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

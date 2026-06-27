@@ -1,8 +1,6 @@
-package com.github.computer114514.domian.entity.repository;
+package com.github.computer114514.mapper.neo4jRepository;
 
-import com.github.computer114514.domian.entity.node.BaseNodeEntity;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import com.github.computer114514.domian.entity.neo4j.node.BaseNodeEntity;
 import org.springframework.data.neo4j.repository.Neo4jRepository;
 import org.springframework.data.repository.NoRepositoryBean;
 

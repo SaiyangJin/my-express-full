@@ -1,14 +1,10 @@
-package com.github.computer114514.domian.entity.repository;
+package com.github.computer114514.mapper.neo4jRepository;
 
 
 //营业部的crud操作
-import com.github.computer114514.domian.entity.node.AgencyNodeEntity;
-import com.github.computer114514.domian.entity.node.BaseNodeEntity;
-import com.github.computer114514.domian.entity.node.TTCNodeEntity;
-import org.springframework.data.neo4j.repository.Neo4jRepository;
+import com.github.computer114514.domian.entity.neo4j.node.AgencyNodeEntity;
 import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
 
 import java.util.Map;
 

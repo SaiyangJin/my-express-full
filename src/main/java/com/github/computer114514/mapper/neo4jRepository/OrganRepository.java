@@ -1,4 +1,4 @@
-package com.github.computer114514.domian.entity.repository;
+package com.github.computer114514.mapper.neo4jRepository;
 
 import com.github.computer114514.dto.manager.organ.OrganDTO;
 

@@ -1,9 +1,6 @@
-package com.github.computer114514.domian.entity.repository;
+package com.github.computer114514.mapper.neo4jRepository;
 
-import com.github.computer114514.domian.entity.node.AgencyNodeEntity;
-import com.github.computer114514.domian.entity.node.OTCNodeEntity;
-import com.github.computer114514.domian.entity.node.TTCNodeEntity;
-import org.springframework.data.neo4j.repository.Neo4jRepository;
+import com.github.computer114514.domian.entity.neo4j.node.OTCNodeEntity;
 import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 

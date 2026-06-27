@@ -1,8 +1,7 @@
 package com.github.computer114514.service.neo4j;
 
-import com.github.computer114514.domian.entity.node.BaseNodeEntity;
+import com.github.computer114514.domian.entity.neo4j.node.BaseNodeEntity;
 
-import java.util.Arrays;
 import java.util.List;
 
 //基本的服务，提供各种各样的crud

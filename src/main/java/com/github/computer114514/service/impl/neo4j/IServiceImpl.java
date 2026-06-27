@@ -1,7 +1,7 @@
 package com.github.computer114514.service.impl.neo4j;
 
-import com.github.computer114514.domian.entity.node.BaseNodeEntity;
-import com.github.computer114514.domian.entity.repository.BaseRepository;
+import com.github.computer114514.domian.entity.neo4j.node.BaseNodeEntity;
+import com.github.computer114514.mapper.neo4jRepository.BaseRepository;
 import com.github.computer114514.service.neo4j.IService;
 import org.springframework.beans.factory.annotation.Autowired;
 

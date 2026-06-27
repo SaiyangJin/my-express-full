@@ -1,6 +1,6 @@
 package com.github.computer114514.service.neo4j;
 
-import com.github.computer114514.domian.entity.node.TTCNodeEntity;
+import com.github.computer114514.domian.entity.neo4j.node.TTCNodeEntity;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Map;

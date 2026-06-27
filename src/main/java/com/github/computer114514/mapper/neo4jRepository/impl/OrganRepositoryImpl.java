@@ -1,11 +1,8 @@
-package com.github.computer114514.domian.entity.repository.impl;
+package com.github.computer114514.mapper.neo4jRepository.impl;
 
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
-import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import com.github.computer114514.domian.entity.repository.OrganRepository;
+import com.github.computer114514.mapper.neo4jRepository.OrganRepository;
 import com.github.computer114514.dto.manager.organ.OrganDTO;
 import com.github.computer114514.enums.OrganTypeEnum;
 import jakarta.annotation.Resource;
@@ -14,8 +11,7 @@ import org.springframework.data.neo4j.core.Neo4jClient;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.Map;
-import java.util.Objects;
+
 @Service
 public class OrganRepositoryImpl implements OrganRepository {
     @Resource
