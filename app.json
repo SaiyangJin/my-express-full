@@ -1,8 +1,9 @@
 {
   "pages": [
-    "pages/send/send",
     "pages/login/login",
-    "pages/form/form"
+    "pages/form/form",
+    "pages/send/send"
+
   ],
   "window": {
     "navigationBarTextStyle": "black",

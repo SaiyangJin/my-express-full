@@ -1,72 +1,104 @@
-// pages/send/send.js
-import { api } from '../../utils/request'
+// pages/form/form.js
+import { api,request } from '../../utils/request' // 引入你的请求封装
 
 Page({
   data: {
-    userName: '用户',
-    orders: [],
-    loading: true,
-    hasError: false
+    // 寄件人数据
+    senderName: '',
+    senderPhone: '',
+    senderRegion: [],         // 存省市区数组，如 ['浙江省', '杭州市', '西湖区']
+    senderDetailAddress: '',  // 存详细地址
+    
+    // 收件人数据
+    receiverName: '',
+    receiverPhone: '',
+    receiverRegion: [],
+    receiverDetailAddress: '',
+    
+    // 物品数据
+    itemInfo: ''
   },
-  
-  onLoad(options) {
-    this.loadPageData()
+
+  // ================= 1. 寄件人输入事件 =================
+  onSenderNameInput(e) {
+    this.setData({ senderName: e.detail.value })
   },
-  
-  async loadPageData() {
-    try {
-      this.setData({ loading: true, hasError: false })
-      
-      // 获取用户信息
-      const userInfo = wx.getStorageSync('userInfo')
-      if (userInfo && userInfo.username) {
-        this.setData({ userName: userInfo.username })
-      }
-      
-      // 获取用户订单列表
-      const orders = await api.get('/orders/my-orders')
-      this.setData({ orders })
-      
-    } catch (error) {
-      console.error('加载数据失败:', error)
-      this.setData({ hasError: true })
-      wx.showToast({ 
-        title: '加载数据失败', 
-        icon: 'none'
-      })
-      
-    } finally {
-      this.setData({ loading: false })
+  onSenderPhoneInput(e) {
+    this.setData({ senderPhone: e.detail.value })
+  },
+  // 监听寄件省市区选择
+  onSenderRegionChange(e) {
+    this.setData({ senderRegion: e.detail.value })
+  },
+  // 监听寄件详细地址输入
+  onSenderDetailInput(e) {
+    this.setData({ senderDetailAddress: e.detail.value })
+  },
+
+  // ================= 2. 收件人输入事件 =================
+  onReceiverNameInput(e) {
+    this.setData({ receiverName: e.detail.value })
+  },
+  onReceiverPhoneInput(e) {
+    this.setData({ receiverPhone: e.detail.value })
+  },
+  // 监听收件省市区选择
+  onReceiverRegionChange(e) {
+    this.setData({ receiverRegion: e.detail.value })
+  },
+  // 监听收件详细地址输入
+  onReceiverDetailInput(e) {
+    this.setData({ receiverDetailAddress: e.detail.value })
+  },
+
+  // ================= 3. 物品输入事件 =================
+  onItemInfoInput(e) {
+    this.setData({ itemInfo: e.detail.value })
+  },
+
+  // ================= 4. 提交表单 =================
+  async handleSubmit() {
+    const data = this.data
+
+    // 简单的必填校验
+    if (!data.senderName || !data.senderPhone || data.senderRegion.length === 0 || !data.senderDetailAddress) {
+      return wx.showToast({ title: '请完善寄件人信息', icon: 'none' })
     }
-  },
-  
-  // 刷新页面
-  onPullDownRefresh() {
-    this.loadPageData().finally(() => {
-      wx.stopPullDownRefresh()
-    })
-  },
-  handleLogout(){
-    // wx.setStorageSync('token', res.token)
-    wx.removeStorageSync('token');
-    wx.removeStorageSync('userInfo');
-    wx.showToast({
-      title:'退出成功',
-      icon:'success'
-    })
-    setTimeout(()=>{
-      wx.redirectTo({
-        url: '/pages/login/login'
-      })
-    },1000);
-  },
-  // 重新加载
-  retryLoad() {
-    this.loadPageData()
-  },
-  goToForm(){
-      wx.redirectTo({
-        url: '/pages/form/form'
-      })
+    if (!data.receiverName || !data.receiverPhone || data.receiverRegion.length === 0 || !data.receiverDetailAddress) {
+      return wx.showToast({ title: '请完善收件人信息', icon: 'none' })
+    }
+    if (!data.itemInfo) {
+      return wx.showToast({ title: '请输入物品名称', icon: 'none' })
+    }
+
+    // 将省市区数组和详细地址拼接成完整字符串 (例如: "浙江省杭州市西湖区文一西路1号")
+    const fullSenderAddress = data.senderRegion.join("") + data.senderDetailAddress
+    const fullReceiverAddress = data.receiverRegion.join("") + data.receiverDetailAddress
+
+
+    // 组装发给后端的数据
+    const submitData = {
+      senderName: data.senderName,
+      senderPhone: data.senderPhone,
+      senderAddress: fullSenderAddress,
+      
+      receiverName: data.receiverName,
+      receiverPhone: data.receiverPhone,
+      receiverAddress: fullReceiverAddress,
+      
+      itemInfo: data.itemInfo
+    }
+
+    wx.showLoading({ title: '提交中...' })
+
+    // 调用接口 (请根据你实际的接口路径修改)
+    const res=await api.post('/order/mallingSave', submitData);
+    wx.hideLoading()
+    wx.showToast({ title: '下单成功', icon: 'success' })
+      
+      // 提交成功后，延时跳转回首页或订单列表页
+      setTimeout(() => {
+        wx.redirectTo({ url: '/pages/send/send' })
+      }, 1500)
   }
 })

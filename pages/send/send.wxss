@@ -1,69 +1,101 @@
+/* pages/form/form.wxss */
+
 .container {
-  padding: 40rpx;
-  height: 100vh;
+  padding: 30rpx;
+  min-height: 100vh;
   background: #f5f5f5;
-  display: flex;
-  flex-direction: column;
+  box-sizing: border-box;
 }
 
 .header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 60rpx;
-  margin-top: 80rpx;
+  text-align: center;
+  margin-bottom: 30rpx;
 }
 
 .title {
-  font-size: 48rpx;
+  font-size: 40rpx;
   font-weight: bold;
-  color: #07c160;
+  color: #333;
 }
 
-.user {
+.form-card {
+  width: 80%;
+  background: white;
+  border-radius: 20rpx;
+  padding: 40rpx ;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.05);
+}
+
+.section-title {
   font-size: 32rpx;
+  font-weight: bold;
+  color: #07c160;
+  margin-bottom: 20rpx;
+  padding-bottom: 10rpx;
+  border-bottom: 1px solid #eee;
+}
+
+.input-group {
+  margin-bottom: 24rpx;
+}
+
+.label {
+  display: block;
+  margin-bottom: 12rpx;
+  font-size: 28rpx;
   color: #666;
 }
 
-.content {
-  display: flex;
-  flex-direction: column;
-  gap: 40rpx;
+/* 普通输入框样式 */
+.input {
+  width: 100%;
+  height: 80rpx;
+  border: 1px solid #e0e0e0;
+  border-radius: 12rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+  box-sizing: border-box;
+  background-color: #fafafa;
 }
 
-.card {
-  background: white;
-  border-radius: 20rpx;
-  padding: 40rpx;
-  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.1);
+/* 让 picker 选择器外观和 input 保持一致 */
+.picker-box {
+  width: 100%;
+  height: 80rpx;
+  border: 1px solid #e0e0e0;
+  border-radius: 12rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
   display: flex;
   align-items: center;
-}
-
-.card-icon {
-  font-size: 50rpx;
-  margin-right: 30rpx;
-}
-
-.card-title {
-  font-size: 36rpx;
-  font-weight: bold;
+  justify-content: space-between;
+  box-sizing: border-box;
   color: #333;
-  margin-bottom: 10rpx;
+  background-color: #fafafa;
 }
 
-.card-desc {
-  font-size: 28rpx;
+/* 未选择时的占位符灰色文字 */
+.placeholder-text {
   color: #999;
 }
 
-.logout-btn {
+/* 右侧的小箭头 */
+.arrow {
+  font-size: 24rpx;
+  color: #999;
+}
+
+/* 提交按钮 */
+.submit-btn {
   width: 100%;
   height: 90rpx;
-  background: #ff4d4f;
+  background: #07c160;
   color: white;
   border-radius: 16rpx;
   font-size: 34rpx;
-  margin-top: 20rpx;
-  box-shadow: 0 4rpx 12rpx rgba(255, 77, 79, 0.3);
+  margin-top: 50rpx;
+  box-shadow: 0 4rpx 12rpx rgba(7, 193, 96, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }

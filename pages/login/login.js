@@ -1,5 +1,5 @@
 // pages/login/login.js
-import { api } from '../../utils/request'
+import { api } from '../../utils/request' // request 没必要导入，只用 api 即可
 
 Page({
   data: {
@@ -24,78 +24,64 @@ Page({
       wx.showToast({ title: '请填写账号密码', icon: 'none' })
       return
     }
-    
+
     this.setData({ loading: true })
     
+    // 【修复3】：必须加 try-catch，防止崩溃抛出 MiniProgramError
     try {
-      // 调用后端登录接口
-      const res = await api.post('/auth/login', {
-        account,password
-      }, false)
-      console.log("res",res);
-      if(res.code!=200){
-        console.error('登录失败:', res.msg)
-        wx.showToast({ 
-          title: res.msg|| '登录失败', 
-          icon: 'none'
-        })
-        return Promise.reject(new Error(res.msg || "请求失败"))
-      }
-      console.log("res.data.token",res.data.token);
-      // 保存token和用户信息
-      wx.setStorageSync('token', res.data.token)
-      wx.setStorageSync('userInfo', res.data.userInfoVO)
+      // 调用后端登录接口 (showLoading传false是因为下面要自定义提示)
+      const res = await api.post('/auth/login', { account, password }, false)
+      
+      console.log("拦截器解包后的真实res:", res);
+      
+      // 【修复1 & 2】：去掉多余的 .data，并将 userInfoVO 改为后端真实的 infoVO
+      wx.setStorageSync('token', res.token)
+      wx.setStorageSync('userInfo', res.infoVO)
       
       wx.showToast({ title: '登录成功', icon: 'success' })
       
       // 跳转到主页
       setTimeout(() => {
-        wx.redirectTo({
-          url: '/pages/send/send'
-        })
+        wx.redirectTo({ url: '/pages/send/send' })
       }, 1000)
       
     } catch (error) {
-      console.error('登录失败:', error)
-      wx.showToast({ 
-        title: error.message || '登录失败', 
-        icon: 'none'
-      })
-      
+      console.error('账号密码登录失败:', error)
+      // 如果拦截器已经弹过 toast 了，这里可以不再弹，或者补充提示
+      wx.showToast({ title: '登录失败，请检查账号密码', icon: 'none' })
     } finally {
+      // 【优化】：无论成功失败，都要把 loading 状态重置
       this.setData({ loading: false })
     }
   },
   
-  // 微信一键登录（更安全）
+  // 微信一键登录（逻辑是对的，但为了严谨也修正一下字段防御）
   async handleWechatLogin() {
     try {
       // 1. 获取微信code
-      const { code } = await wx.login({
-        timeout: 5000
-      })
+      const loginRes = await wx.login({ timeout: 5000 })
+      const code = loginRes.code
+      
+      if (!code) {
+        throw new Error('获取微信code失败')
+      }
       
       // 2. 调用后端接口
       const res = await api.post('/auth/wechat-login', { code }, false)
       
-      // 3. 保存用户信息
+      // 3. 保存用户信息 (同样不需要 res.data)
       wx.setStorageSync('token', res.token)
-      wx.setStorageSync('userInfo', res.user)
+      wx.setStorageSync('userInfo', res.infoVO || res.user) // 兼容不同后端命名
       
       wx.showToast({ title: '登录成功', icon: 'success' })
       
       setTimeout(() => {
-        wx.redirectTo({
-          url: '/pages/send/send'
-        })
+        wx.redirectTo({ url: '/pages/send/send' })
       }, 1000)
       
     } catch (error) {
       console.error('微信登录失败:', error)
-      wx.showToast({ 
-        title: '微信登录失败，请重试', 
-        icon: 'none'
-      })
+      wx.showToast({ title: '微信登录失败，请重试', icon: 'none' })
     }
   }
 })
