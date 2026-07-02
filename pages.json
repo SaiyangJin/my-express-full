@@ -23,18 +23,6 @@
 			"style": {
 				"navigationBarTitleText": "uni-app"
 			}
-		},
-		{
-			"path": "pages/pickUp/AllPickUp",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
-			"path": "pages/pickUp/DonePickUp",
-			"style": {
-				"navigationBarTitleText": ""
-			}
 		}
 	],
 	"globalStyle": {
