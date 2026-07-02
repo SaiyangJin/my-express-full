@@ -20,10 +20,9 @@ public class CourierTaskController {
     @Resource
     private CourierTaskService courierTaskService;
 
-    @GetMapping("/getUnPicked/{id}/{type}")
-    public ResponseEntity<BasePageVO<CourierTaskVO>> getUnPicked(@PathVariable("id") @NotNull(message="id不能为空") Long id,
-                                                                 @NotNull(message="类型不能为空") @PathVariable("type") Integer type){
-        BasePageVO<CourierTaskVO> basePageVO=courierTaskService.getUnPicked(id,type);
+    @GetMapping("/getUnPicked/{type}")
+    public ResponseEntity<BasePageVO<CourierTaskVO>> getUnPicked(@NotNull(message="类型不能为空") @PathVariable("type") Integer type){
+        BasePageVO<CourierTaskVO> basePageVO=courierTaskService.getUnPicked(type);
         return ResponseEntity.success(basePageVO);
     }
 

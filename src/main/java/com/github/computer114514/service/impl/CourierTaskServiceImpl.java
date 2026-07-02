@@ -17,6 +17,7 @@ import com.github.computer114514.mapper.CourierTaskMapper;
 import com.github.computer114514.service.CourierService;
 import com.github.computer114514.service.CourierTaskService;
 import com.github.computer114514.service.mongo.CourierScopeService;
+import com.github.computer114514.utils.HolderUtil;
 import com.github.computer114514.vo.courierEnd.CourierTaskVO;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
@@ -29,14 +30,15 @@ import java.util.stream.Collectors;
 
 @Service
 public class CourierTaskServiceImpl extends ServiceImpl<CourierTaskMapper, CourierTaskEntity> implements CourierTaskService {
-
+@Resource
+private HolderUtil holderUtil;
     @Resource
     private CourierService courierService;
     @Resource
     private CourierScopeService courierScopeService;
     @Override
-    public BasePageVO<CourierTaskVO> getUnPicked(Long id, @NotNull Integer type) {
-        CourierTaskQueryTypeEnum.getByCode(type)
+    public BasePageVO<CourierTaskVO> getUnPicked(@NotNull Integer type) {
+        CourierTaskQueryTypeEnum courierTaskQueryTypeEnum = CourierTaskQueryTypeEnum.getByCode(type);
         //依据type(是什么类型的任务)找到对应的枚举，清楚一点
         LambdaQueryWrapper<CourierTaskEntity> courierTaskEntityLambdaQueryWrapper = new LambdaQueryWrapper<>();
         if(ObjectUtil.equal(courierTaskQueryTypeEnum,CourierTaskQueryTypeEnum.UNPICKED)){
@@ -45,6 +47,7 @@ public class CourierTaskServiceImpl extends ServiceImpl<CourierTaskMapper, Couri
         if(ObjectUtil.equal(courierTaskQueryTypeEnum,CourierTaskQueryTypeEnum.PICKED)){
             courierTaskEntityLambdaQueryWrapper.eq(CourierTaskEntity::getStatus,CourierTaskStatusEnum.COMPLETED);
         }
+        courierTaskEntityLambdaQueryWrapper.eq(CourierTaskEntity::getCourierId,holderUtil.get().getId());
 //        if(ObjectUtil.equal(courierTaskQueryTypeEnum,CourierTaskQueryTypeEnum.ALL)){
 //            courierTaskEntityLambdaQueryWrapper.eq(CourierTaskEntity::getStatus,CourierTaskStatusEnum.PROCESSING);
 //        }
