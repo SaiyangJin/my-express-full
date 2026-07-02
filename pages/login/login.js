@@ -42,7 +42,7 @@ Page({
       
       // 跳转到主页
       setTimeout(() => {
-        wx.redirectTo({ url: '/pages/send/send' })
+        wx.redirectTo({ url: '/pages/form/form' })
       }, 1000)
       
     } catch (error) {
