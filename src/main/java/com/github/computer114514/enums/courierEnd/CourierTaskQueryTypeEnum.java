@@ -1,11 +1,11 @@
-package com.github.computer114514.enums;
+package com.github.computer114514.enums.courierEnd;
 
 import com.baomidou.mybatisplus.annotation.EnumValue;
-import com.github.computer114514.common.BaseEnum;
+import com.github.computer114514.common.enums.BaseEnum;
 import lombok.Getter;
 
 @Getter
-public enum CourierTaskTypeEnum implements BaseEnum {
+public enum CourierTaskQueryTypeEnum implements BaseEnum {
     UNPICKED(0,"未取件"),
     PICKED(1,"已取件"),
     ALL(2,"全部");
@@ -14,7 +14,7 @@ public enum CourierTaskTypeEnum implements BaseEnum {
     private final int code;
     private final String desc;
 
-    CourierTaskTypeEnum(int code, String desc){
+    CourierTaskQueryTypeEnum(int code, String desc){
         this.code=code;
         this.desc=desc;
     }
@@ -30,9 +30,9 @@ public enum CourierTaskTypeEnum implements BaseEnum {
     }
 
 
-    public static CourierTaskTypeEnum getByCode(int code){
-        CourierTaskTypeEnum[] values = CourierTaskTypeEnum.values();
-        for (CourierTaskTypeEnum value : values) {
+    public static CourierTaskQueryTypeEnum getByCode(int code){
+        CourierTaskQueryTypeEnum[] values = CourierTaskQueryTypeEnum.values();
+        for (CourierTaskQueryTypeEnum value : values) {
             if(value.getCode()==code){
                 return value;
             }

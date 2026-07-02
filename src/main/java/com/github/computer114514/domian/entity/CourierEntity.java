@@ -2,6 +2,7 @@ package com.github.computer114514.domian.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
 import com.github.computer114514.common.entity.BaseEntity;
+import com.github.computer114514.enums.courierEnd.CourierOnDutyEnum;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -32,6 +33,12 @@ public class CourierEntity extends BaseEntity implements Serializable{
     @TableField(value = "account", condition = SqlCondition.EQUAL)
     private String account;
 
+    /**
+     * 是否在岗
+     * 0不在1在
+     */
+    @TableField(value = "on_duty", condition = SqlCondition.EQUAL)
+    private CourierOnDutyEnum courierOnDutyEnum;
     /**
      * 姓名
      */

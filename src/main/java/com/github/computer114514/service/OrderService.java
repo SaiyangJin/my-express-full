@@ -7,6 +7,6 @@ import com.github.computer114514.dto.MailingSaveDTO;
 
 public interface OrderService extends IService<OrderEntity> {
 
-    ResponseEntity<Void> mailingSave(MailingSaveDTO mailingSaveDTO);
+    void mailingSave(MailingSaveDTO mailingSaveDTO);
 
 }

@@ -1,22 +1,23 @@
 package com.github.computer114514.dto.manager.courier;
 
+import jakarta.validation.constraints.*;
 import lombok.Data;
 import lombok.NonNull;
 
-import javax.validation.constraints.Min;
-import javax.validation.constraints.Size;
 
 @Data
 
 public class CourierCreateDTO {
-    @NonNull
+    @NotNull(message = "请选择所属机构")
     private Long organBid;
-    @NonNull
-    @Size(min=3,max = 20,message ="名称长度不合法!")
+    @NotBlank(message = "请输入姓名")
+    @Size(min = 2,max=20,message = "名字长度错误!")
     private String name;
-    @NonNull
+    @NotBlank(message = "请输入手机号")
+    @Pattern(regexp = "^1[3-9]\\d{9}$",message = "请输入正确的手机号")
     private String phone;
-    @NonNull
+    @NotBlank(message = "请输入密码")
     private String password;
+
     private String appImage;
 }

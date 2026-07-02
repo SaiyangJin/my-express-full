@@ -10,5 +10,5 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 @Data
 public class UserBaseLoginVO extends BaseLoginVO<UserBaseInfoVO> {
-
+    //可以再扩展一下用户登录的特定属性
 }

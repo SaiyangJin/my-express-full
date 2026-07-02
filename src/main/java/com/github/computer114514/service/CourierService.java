@@ -7,5 +7,5 @@ import com.github.computer114514.dto.courier.CourierLoginDTO;
 import com.github.computer114514.vo.courierEnd.CourierBaseLoginVO;
 
 public interface CourierService extends IService<CourierEntity> {
-    ResponseEntity<CourierBaseLoginVO> login(CourierLoginDTO courierEntity);
+    CourierBaseLoginVO login(CourierLoginDTO courierEntity);
 }

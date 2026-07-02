@@ -13,7 +13,7 @@ import java.util.List;
 public interface CourierManagerService extends IService<CourierEntity> {
     BasePageVO<CourierVO> getCourierList(CourierPageDTO courierPageDTO);
 
-    boolean create(CourierCreateDTO courierCreateDTO);
+    void create(CourierCreateDTO courierCreateDTO);
 
-    boolean updateCourier(CourierUpdateDTO courierUpdateDTO);
+    void updateCourier(CourierUpdateDTO courierUpdateDTO);
 }

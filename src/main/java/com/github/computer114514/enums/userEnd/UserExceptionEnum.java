@@ -1,19 +1,20 @@
-package com.github.computer114514.enums;
+package com.github.computer114514.enums.userEnd;
 
-import com.baomidou.mybatisplus.annotation.EnumValue;
-import com.github.computer114514.common.BaseEnum;
+import com.github.computer114514.common.enums.BaseExceptionEnum;
 
-public enum UserExceptionEnum implements BaseEnum {
+public enum UserExceptionEnum implements BaseExceptionEnum {
+    //一个中转站
     USER_NOT_FOUND(2001,"用户不存在");
 
-    @EnumValue
     private final int code;
     private final String msg;
+    private final int status;
 
 
     UserExceptionEnum(int code,String msg){
         this.code=code;
         this.msg=msg;
+        this.status=500;
     }
 
 
@@ -25,5 +26,11 @@ public enum UserExceptionEnum implements BaseEnum {
     @Override
     public String getValue() {
         return this.msg;
+    }
+
+
+    @Override
+    public Integer getStatus() {
+        return this.status;
     }
 }

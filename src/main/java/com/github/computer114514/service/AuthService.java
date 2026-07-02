@@ -7,5 +7,5 @@ import com.github.computer114514.dto.UserLoginDTO;
 import com.github.computer114514.vo.UserBaseLoginVO;
 
 public interface AuthService extends IService<UserEntity>  {
-    ResponseEntity<UserBaseLoginVO> login(UserLoginDTO userLoginDTO);
+    UserBaseLoginVO login(UserLoginDTO userLoginDTO);
 }

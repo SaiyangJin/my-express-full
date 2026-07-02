@@ -1,6 +1,7 @@
 package com.github.computer114514.mapper.neo4jRepository.impl;
 
 import cn.hutool.core.collection.ListUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.github.computer114514.mapper.neo4jRepository.OrganRepository;
 import com.github.computer114514.dto.manager.organ.OrganDTO;
@@ -44,6 +45,9 @@ public class OrganRepositoryImpl implements OrganRepository {
                     organDTO.setType(code);
                     return organDTO;
                 }).all());
+        if(ObjectUtil.isEmpty(list)){
+            return null;
+        }
         return list.get(0);
     }
 

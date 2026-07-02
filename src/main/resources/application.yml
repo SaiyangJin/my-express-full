@@ -33,4 +33,7 @@ aliyun:
     bucket-name: my-express-manager-courier-image-bucket
     # 允许上传的目录前缀
     dir-prefix: images/
-
+amap:
+  geo-code-url: "https://restapi.amap.com/v3/geocode/geo"
+  api-key: "a941b8d6bd78fea59d6bd2ae0362a6d0"
+#  secret-key: ""

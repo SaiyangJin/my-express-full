@@ -1,16 +1,19 @@
 package com.github.computer114514.service.impl;
 
-import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.PhoneUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.computer114514.common.entity.ResponseEntity;
 import com.github.computer114514.common.utils.GenerateIdUtil;
 import com.github.computer114514.domian.entity.CourierTaskEntity;
 import com.github.computer114514.domian.entity.OrderEntity;
+import com.github.computer114514.dto.AMap.AmapGeoCodeResult;
 import com.github.computer114514.dto.MailingSaveDTO;
-import com.github.computer114514.enums.CourierTaskStatusEnum;
+import com.github.computer114514.dto.courier.CourierTaskDTO;
+import com.github.computer114514.enums.courierEnd.CourierTaskStatusEnum;
 import com.github.computer114514.enums.LoginExceptionEnum;
+import com.github.computer114514.exception.MyWebException;
 import com.github.computer114514.mapper.OrderMapper;
+import com.github.computer114514.service.AMapService;
 import com.github.computer114514.service.CourierTaskService;
 import com.github.computer114514.service.OrderService;
 import jakarta.annotation.Resource;
@@ -23,10 +26,12 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
     private GenerateIdUtil generateIdUtil;
     @Resource
     private CourierTaskService courierTaskService;
+    @Resource
+    private AMapService aMapService;
 
     @Override
     @Transactional
-    public ResponseEntity<Void> mailingSave(MailingSaveDTO mailingSaveDTO) {
+    public void mailingSave(MailingSaveDTO mailingSaveDTO) {
         //下单逻辑
         //1，检查参数格式
         String itemInfo = mailingSaveDTO.getItemInfo();
@@ -38,43 +43,56 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
         String senderPhone = mailingSaveDTO.getSenderPhone();
 
 
-        if(ObjectUtil.hasEmpty(itemInfo, receiverName, receiverAddress, receiverPhone, itemInfo, senderName, senderAddress, senderPhone)){
-            return ResponseEntity.error(LoginExceptionEnum.USER_PARAM_EMPTY.getValue(), LoginExceptionEnum.USER_PARAM_EMPTY.getCode());
-        }
+        //检查手机号
         if(!PhoneUtil.isMobile(senderPhone)||!PhoneUtil.isMobile(receiverPhone)){
-            return ResponseEntity.error(LoginExceptionEnum.PHONE_ERROR.getValue(), LoginExceptionEnum.PHONE_ERROR.getCode());
+            throw new MyWebException(LoginExceptionEnum.PHONE_ERROR);
         }
-
-
         //2，构建order对象
         //运用tinyid构建id
         String id = generateIdUtil.generateOrderId();
-
-        OrderEntity orderEntity = OrderEntity.builder().id(id).senderPhone(senderPhone).senderName(senderName).senderAddress(senderAddress)
-                .receiverAddress(receiverAddress).receiverName(receiverName).receiverPhone(receiverPhone)
+        //3,调用amap服务返回geoRes对象、
+        AmapGeoCodeResult receiverGeoResult = aMapService.geoCode(receiverAddress);
+        AmapGeoCodeResult senderGeoResult = aMapService.geoCode(senderAddress);
+        //4，构建基础字段
+        double senderLatitude = senderGeoResult.getLatitude().doubleValue();
+        double senderLongitude = senderGeoResult.getLongitude().doubleValue();
+        OrderEntity orderEntity = OrderEntity.builder().id(id)
+                .senderPhone(senderPhone)
+                .senderName(senderName)
+                .senderAddress(senderAddress)
+                .senderProvince(senderGeoResult.getProvince())
+                .senderCity(senderGeoResult.getCity())
+                .senderRegion(senderGeoResult.getDistrict())
+                .senderLatitude(senderLatitude)
+                .senderLongitude(senderLongitude)
+                .receiverAddress(receiverAddress)
+                .receiverProvince(receiverGeoResult.getProvince())
+                .receiverCity(receiverGeoResult.getCity())
+                .receiverRegion(receiverGeoResult.getDistrict())
+                .receiverLatitude(receiverGeoResult.getLatitude().doubleValue())
+                .receiverLongitude(receiverGeoResult.getLongitude().doubleValue())
+                .receiverName(receiverName)
+                .receiverPhone(receiverPhone)
                 .itemInfo(itemInfo).build();
-
         //3,存入数据库
-        boolean save = save(orderEntity);
-        if(!save){
-            throw new RuntimeException("存入数据库失败");
-        }
-
+        save(orderEntity);
         //4，存入成功，给运递员分发任务
-        CourierTaskEntity courierTaskEntity = CourierTaskEntity.builder()
-                .address(mailingSaveDTO.getReceiverAddress())
-                .status(CourierTaskStatusEnum.CREATED)
-                .itemInfo(mailingSaveDTO.getItemInfo())
-                .courierId(1145141919810L)
-                .build();
-
-
-        boolean save1 = courierTaskService.save(courierTaskEntity);
-        if(!save1){
-            throw new RuntimeException("任务存入数据库失败");
-        }
-
-
-        return ResponseEntity.success();
+//        CourierTaskEntity courierTaskEntity = CourierTaskEntity.builder()
+//                .address(mailingSaveDTO.getReceiverAddress())
+//                .status(CourierTaskStatusEnum.CREATED)
+//                .itemInfo(mailingSaveDTO.getItemInfo())
+//                .courierId(1145141919810L)
+//                .build();
+        CourierTaskDTO courierTaskDTO = CourierTaskDTO.builder()
+                .address(senderAddress)
+                .latitude(senderLatitude)
+                .longitude(senderLongitude)
+                .phone(senderPhone)
+                .itemInfo(itemInfo)
+                .name(senderName)
+                .orderId(id).build();
+        courierTaskService.dispatchCourierTask(courierTaskDTO);
+        //不要判断成功与否，因为失败的话，就走全局异常处理器了。（简单场景下）
+//        courierTaskService.save(courierTaskEntity);
     }
 }

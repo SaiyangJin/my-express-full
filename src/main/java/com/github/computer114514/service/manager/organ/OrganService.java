@@ -30,5 +30,5 @@ public interface OrganService {
 
     void update(OrganDTO organDTO);
 
-    boolean delete(Long bid);
+    void delete(Long bid);
 }

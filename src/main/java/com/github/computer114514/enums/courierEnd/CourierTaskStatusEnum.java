@@ -1,15 +1,17 @@
-package com.github.computer114514.enums;
+package com.github.computer114514.enums.courierEnd;
 
 import com.baomidou.mybatisplus.annotation.EnumValue;
-import com.github.computer114514.common.BaseEnum;
+import com.github.computer114514.common.enums.BaseEnum;
 
 public enum CourierTaskStatusEnum implements BaseEnum {
     CREATED(0,"新建"),
-    PICKED_UP(1,"已取件");
+    PROCESSING(1,"进行中"),
+    COMPLETED(2,"已完成");
 
     @EnumValue
     private final int code;
     private final String desc;
+
 
     CourierTaskStatusEnum(int code, String desc){
         this.code=code;

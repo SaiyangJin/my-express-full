@@ -15,6 +15,11 @@ import com.github.computer114514.dto.courier.CourierInfoDTO;
 import com.github.computer114514.dto.manager.courier.CourierCreateDTO;
 import com.github.computer114514.dto.manager.courier.CourierPageDTO;
 import com.github.computer114514.dto.manager.courier.CourierUpdateDTO;
+import com.github.computer114514.dto.manager.organ.OrganDTO;
+import com.github.computer114514.enums.courierEnd.CourierOnDutyEnum;
+import com.github.computer114514.enums.manager.courier.CourierManagerExceptionEum;
+import com.github.computer114514.enums.manager.organ.OrganManagerExceptionEnum;
+import com.github.computer114514.exception.MyWebException;
 import com.github.computer114514.mapper.CourierMapper;
 import com.github.computer114514.service.manager.courier.CourierManagerService;
 import com.github.computer114514.service.manager.organ.OrganService;
@@ -35,6 +40,7 @@ public class courierManagerServiceImpl extends ServiceImpl<CourierMapper, Courie
 private CourierMapper courierMapper;
 @Resource
 private OrganService organService;
+
 private String account_prefix="my_";
     @Override
     public BasePageVO<CourierVO> getCourierList(CourierPageDTO courierPageDTO) {
@@ -50,8 +56,11 @@ private String account_prefix="my_";
             CourierVO courierVO = BeanUtil.copyProperties(one, CourierVO.class);
             OrganInfoVO organInfoVO = new OrganInfoVO();
             organInfoVO.setId(one.getOrganBid());
-            organInfoVO.setOrganName(organService.getById(one.getOrganBid()).getName());
+            OrganDTO organDTO = organService.getById(one.getOrganBid());
+            organInfoVO.setOrganName(organDTO.getName());
+            organInfoVO.setCoordinate(organDTO.getLongitude()+","+organDTO.getLatitude());
             courierVO.setOrganInfoVO(organInfoVO);
+            courierVO.setOnDuty(one.getCourierOnDutyEnum().getCode());
             return courierVO;
         }).toList();
 
@@ -63,7 +72,13 @@ private String account_prefix="my_";
     }
 
     @Override
-    public boolean create(CourierCreateDTO courierCreateDTO) {
+    public void create(CourierCreateDTO courierCreateDTO) {
+        Long organBid = courierCreateDTO.getOrganBid();
+        OrganDTO organDTO = organService.getById(organBid);
+        if(ObjectUtil.isEmpty(organDTO)){
+            //机构如果为空，说明传入的不对啊
+            throw new MyWebException(OrganManagerExceptionEnum.ORGAN_NOT_FOUND);
+        }
         //创建逻辑
         CourierEntity courierEntity = BeanUtil.copyProperties(courierCreateDTO, CourierEntity.class);
         //生成账号
@@ -76,17 +91,20 @@ private String account_prefix="my_";
         courierEntity.setAccount(account);
         courierEntity.setPassword(password);
         courierEntity.setSalt(salt);
+        courierEntity.setCourierOnDutyEnum(CourierOnDutyEnum.ON_DUTY);
 
-        return save(courierEntity);
+        save(courierEntity);
+
+
     }
 
     @Override
-    public boolean updateCourier(CourierUpdateDTO courierUpdateDTO) {
-
+    public void updateCourier(CourierUpdateDTO courierUpdateDTO) {
         //1,查出id对应的运递员
         CourierEntity courierEntity = getById(courierUpdateDTO.getId());
         if(ObjectUtil.isEmpty(courierEntity)){
-            return false;
+            //用户不存在,可以预测的结果
+            throw new MyWebException(CourierManagerExceptionEum.COURIER_NOT_FOUND);
         }
         String salt = courierEntity.getSalt();
 //        CourierEntity courierEntity = getById(courierUpdateDTO.getId());
@@ -98,7 +116,7 @@ private String account_prefix="my_";
                 .set(ObjectUtil.isNotEmpty(courierUpdateDTO.getPhone()), CourierEntity::getPhone, courierUpdateDTO.getPhone())
                 .set(ObjectUtil.isNotEmpty(courierUpdateDTO.getAppImage()), CourierEntity::getAppImage, courierUpdateDTO.getAppImage());
         //3，更新
-        return update(courierEntityLambdaUpdateWrapper);
+        update(courierEntityLambdaUpdateWrapper);
     }
 
 

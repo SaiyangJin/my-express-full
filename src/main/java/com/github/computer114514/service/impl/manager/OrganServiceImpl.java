@@ -9,6 +9,8 @@ import com.github.computer114514.domian.entity.neo4j.node.AgencyNodeEntity;
 import com.github.computer114514.domian.entity.neo4j.node.BaseNodeEntity;
 import com.github.computer114514.domian.entity.neo4j.node.OTCNodeEntity;
 import com.github.computer114514.domian.entity.neo4j.node.TTCNodeEntity;
+import com.github.computer114514.enums.manager.organ.OrganManagerExceptionEnum;
+import com.github.computer114514.exception.MyWebException;
 import com.github.computer114514.mapper.neo4jRepository.OrganRepository;
 import com.github.computer114514.dto.manager.organ.OrganDTO;
 import com.github.computer114514.enums.OrganTypeEnum;
@@ -20,6 +22,7 @@ import com.github.computer114514.service.neo4j.TTCService;
 import com.github.computer114514.utils.OrganUtil;
 import com.github.computer114514.vo.manager.organ.NodeTreeVO;
 import com.github.computer114514.vo.manager.organ.OrganTypeVO;
+import jakarta.annotation.Nonnull;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -107,22 +110,17 @@ public class OrganServiceImpl implements OrganService {
         IService organServiceBean = OrganUtil.getOrganServiceBean(code);
         if(ObjectUtil.isEmpty(organServiceBean)){
 //            return ResponseEntity.error("类型错误");
-            throw new RuntimeException("类型错误");
+            throw new MyWebException(OrganManagerExceptionEnum.ORGAN_TYPE_ERROR);
         }
         BaseNodeEntity specificNodeByOrganDTO = OrganUtil.getSpecificNodeByOrganDTO(organDTO);
         if(ObjectUtil.isEmpty(specificNodeByOrganDTO)){
 //            return ResponseEntity.error("机构名称格式错误");
-            throw new RuntimeException("机构名称格式错误");
+            throw new MyWebException(OrganManagerExceptionEnum.ORGAN_NAME_ERROR);
         }
         //处理bid，因该自己生成哦，而不是前端传过来，只有修改的时候是前端传过来的
         specificNodeByOrganDTO.setBid(IdWorker.getId());
         //直接创建，如果创建失败，怎么办？
-        try {
-            organServiceBean.create(specificNodeByOrganDTO);
-        } catch (Exception e) {
-//            return ResponseEntity.error(e.getMessage());
-            throw new RuntimeException(e.getMessage());
-        }
+        organServiceBean.create(specificNodeByOrganDTO);
     }
 
     @Override
@@ -130,28 +128,30 @@ public class OrganServiceImpl implements OrganService {
         Integer code = organDTO.getType();
         IService organServiceBean = OrganUtil.getOrganServiceBean(code);
         if(ObjectUtil.isEmpty(organServiceBean)){
-            throw new RuntimeException("类型错误");
+//            return ResponseEntity.error("类型错误");
+            throw new MyWebException(OrganManagerExceptionEnum.ORGAN_TYPE_ERROR);
         }
         BaseNodeEntity specificNodeByOrganDTO = OrganUtil.getSpecificNodeByOrganDTO(organDTO);
         //前端应该传过来一个bid
         if(ObjectUtil.isEmpty(specificNodeByOrganDTO)){
-            throw new RuntimeException("机构名称格式错误");
+//            return ResponseEntity.error("机构名称格式错误");
+            throw new MyWebException(OrganManagerExceptionEnum.ORGAN_NAME_ERROR);
         }
-        specificNodeByOrganDTO.setBid(organDTO.getId());
+        Long id = organDTO.getId();
+        if(ObjectUtil.isEmpty(id)){
+            throw new MyWebException(OrganManagerExceptionEnum.OGRAN_ID_EMPTY);
+        }
+        specificNodeByOrganDTO.setBid(id);
         //直接创建，如果创建失败，怎么办？
-        try {
-            organServiceBean.update(specificNodeByOrganDTO);
-        } catch (Exception e) {
-            throw new RuntimeException(e.getMessage());
-        }
+        organServiceBean.update(specificNodeByOrganDTO);
     }
 
     @Override
-    public boolean delete(Long bid) {
-        return organRepository.delete(bid)>0L;
+    public void delete(Long bid) {
+        organRepository.delete(bid);
     }
 
-    private List<TreeVO> toTreeVO(List<NodeTreeVO> nodeTreeVOList) {
+    private List<TreeVO> toTreeVO(@Nonnull List<NodeTreeVO> nodeTreeVOList) {
         //递归，确定递归参数，返回值
         //结束条件
         if(CollUtil.isEmpty(nodeTreeVOList)){

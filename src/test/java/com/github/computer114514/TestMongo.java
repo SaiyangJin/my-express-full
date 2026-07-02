@@ -25,7 +25,6 @@ public class TestMongo {
     @Test
     public void testCreate(){
         CourierScopeDTO courierScopeDTO = CourierScopeDTO.builder().courierId(2070347814768361473L).name("悟空").build();
-        courierScopeService.create(courierScopeDTO);
         List<CourierScopeEntity> all = courierScopeService.findAll();
         System.out.println(all);
     }
@@ -52,6 +51,10 @@ public class TestMongo {
         Query query = Query.query(Criteria.where("_id").is("6a3f3e407218d45440d5b487"));
         DeleteResult remove = mongoTemplate.remove(query, CourierScopeEntity.class);
         assert remove.wasAcknowledged();
-
     }
+    @Test
+    void testFindByCourierId(){
+        courierScopeService.findOneByCourierId(2070348100002004993L);
+    }
+
 }
