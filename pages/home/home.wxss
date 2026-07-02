@@ -1,0 +1,69 @@
+.container {
+  padding: 40rpx;
+  height: 100vh;
+  background: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 60rpx;
+  margin-top: 80rpx;
+}
+
+.title {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #07c160;
+}
+
+.user {
+  font-size: 32rpx;
+  color: #666;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 40rpx;
+}
+
+.card {
+  background: white;
+  border-radius: 20rpx;
+  padding: 40rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.1);
+  display: flex;
+  align-items: center;
+}
+
+.card-icon {
+  font-size: 50rpx;
+  margin-right: 30rpx;
+}
+
+.card-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 10rpx;
+}
+
+.card-desc {
+  font-size: 28rpx;
+  color: #999;
+}
+
+.logout-btn {
+  width: 100%;
+  height: 90rpx;
+  background: #ff4d4f;
+  color: white;
+  border-radius: 16rpx;
+  font-size: 34rpx;
+  margin-top: 20rpx;
+  box-shadow: 0 4rpx 12rpx rgba(255, 77, 79, 0.3);
+}
