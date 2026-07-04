@@ -2,13 +2,11 @@ package com.github.computer114514.domian.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
 import com.github.computer114514.common.entity.BaseEntity;
-import com.github.computer114514.enums.courierEnd.CourierOnDutyEnum;
+import com.github.computer114514.enums.manager.courier.CourierOnDutyEnum;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import lombok.experimental.Accessors;
 
 import java.io.Serializable;
-import java.time.LocalDateTime;
 
 /**
  * 快递员实体类

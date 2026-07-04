@@ -1,7 +1,8 @@
-package com.github.computer114514.enums.courierEnd;
+package com.github.computer114514.enums.manager.courier;
 
 import com.baomidou.mybatisplus.annotation.EnumValue;
 import com.github.computer114514.common.enums.BaseEnum;
+import com.github.computer114514.enums.courierEnd.CourierTaskQueryTypeEnum;
 
 public enum CourierOnDutyEnum implements BaseEnum {
     HOILDAY(0,"休息"),

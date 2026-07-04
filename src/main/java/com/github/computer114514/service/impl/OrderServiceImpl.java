@@ -11,12 +11,14 @@ import com.github.computer114514.dto.MailingSaveDTO;
 import com.github.computer114514.dto.courier.CourierTaskDTO;
 import com.github.computer114514.enums.courierEnd.CourierTaskStatusEnum;
 import com.github.computer114514.enums.LoginExceptionEnum;
+import com.github.computer114514.enums.userEnd.OrderStatusEnum;
 import com.github.computer114514.exception.MyWebException;
 import com.github.computer114514.mapper.OrderMapper;
 import com.github.computer114514.service.AMapService;
 import com.github.computer114514.service.CourierTaskService;
 import com.github.computer114514.service.OrderService;
 import jakarta.annotation.Resource;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +27,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
     @Resource
     private GenerateIdUtil generateIdUtil;
     @Resource
+    @Lazy
     private CourierTaskService courierTaskService;
     @Resource
     private AMapService aMapService;
@@ -57,6 +60,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
         double senderLatitude = senderGeoResult.getLatitude().doubleValue();
         double senderLongitude = senderGeoResult.getLongitude().doubleValue();
         OrderEntity orderEntity = OrderEntity.builder().id(id)
+                .status(OrderStatusEnum.CREATED)
                 .senderPhone(senderPhone)
                 .senderName(senderName)
                 .senderAddress(senderAddress)

@@ -29,6 +29,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<Void> handleRuntimeException(RuntimeException e){
         log.warn("系统错误！",e);
-        return ResponseEntity.error("系统错误~",200);
+        return ResponseEntity.error("系统错误~",500);
     }
 }

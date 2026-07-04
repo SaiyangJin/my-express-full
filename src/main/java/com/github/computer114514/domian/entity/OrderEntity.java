@@ -3,6 +3,7 @@ package com.github.computer114514.domian.entity;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.github.computer114514.common.entity.BaseEntity;
+import com.github.computer114514.enums.userEnd.OrderStatusEnum;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Builder;
 import lombok.Data;
@@ -18,7 +19,7 @@ import java.time.LocalDateTime;
 public class OrderEntity extends BaseEntity {
    @TableId("id")
     private String id;
-
+   private OrderStatusEnum status;
    private String senderName;
    private String senderPhone;
    private String senderAddress;

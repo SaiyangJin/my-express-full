@@ -3,7 +3,6 @@ package com.github.computer114514.service.impl.manager.courier;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.RandomUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.digest.DigestUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -11,28 +10,23 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.computer114514.common.vo.BasePageVO;
 import com.github.computer114514.domian.entity.CourierEntity;
-import com.github.computer114514.dto.courier.CourierInfoDTO;
 import com.github.computer114514.dto.manager.courier.CourierCreateDTO;
 import com.github.computer114514.dto.manager.courier.CourierPageDTO;
 import com.github.computer114514.dto.manager.courier.CourierUpdateDTO;
 import com.github.computer114514.dto.manager.organ.OrganDTO;
-import com.github.computer114514.enums.courierEnd.CourierOnDutyEnum;
+import com.github.computer114514.enums.manager.courier.CourierOnDutyEnum;
 import com.github.computer114514.enums.manager.courier.CourierManagerExceptionEum;
 import com.github.computer114514.enums.manager.organ.OrganManagerExceptionEnum;
 import com.github.computer114514.exception.MyWebException;
 import com.github.computer114514.mapper.CourierMapper;
 import com.github.computer114514.service.manager.courier.CourierManagerService;
 import com.github.computer114514.service.manager.organ.OrganService;
-import com.github.computer114514.service.neo4j.AgencyService;
 import com.github.computer114514.vo.manager.courier.CourierVO;
 import com.github.computer114514.vo.manager.courier.OrganInfoVO;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
-import org.springframework.util.DigestUtils;
 
 import java.util.List;
-
-import static org.apache.naming.SelectorContext.prefix;
 
 @Service
 public class courierManagerServiceImpl extends ServiceImpl<CourierMapper, CourierEntity> implements CourierManagerService  {

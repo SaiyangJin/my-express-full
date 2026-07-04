@@ -67,7 +67,12 @@ public class CourierTaskEntity extends BaseEntity {
     private String itemInfo;
 
     /**
-     * 任务状态: 0-待取件, 1-已取件, 2-派送中, 3-已签收, 4-异常/取消
+     * 凭证列表
+     */
+    @TableField("cred_images")
+    private String credImages;
+    /**
+     * 任务状态: 0-新建，1进程中，2已完成
      */
     @TableField("status")
     private CourierTaskStatusEnum status;

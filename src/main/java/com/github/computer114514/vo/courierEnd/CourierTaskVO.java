@@ -13,6 +13,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CourierTaskVO {
+    private Long id;
+
+    private Integer status;
 
     private String orderId;
 
