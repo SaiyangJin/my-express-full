@@ -20,9 +20,11 @@
           <view class="address">地址：{{ item.address }}</view>
           <view class="item-info">物品：{{ item.itemInfo }}</view>
           <view class="item-info">收件人：{{ item.name }} {{ item.phone }}</view>
-          <view class="item-id">订单号：{{ item.orderId }}</view>
+          <!-- <view class="item-id">订单号：{{ item.orderId }}</view> -->
         </view>
-        <view class="pickup-btn">去取件</view>
+        <view class="pickup-btn" @click="pickUp(item.id)">
+			{{currentStatus.buttonText}}
+		</view>
       </view>
 
       <!-- 无数据提示 -->
@@ -40,7 +42,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import request from '../../utils/request.js';
 import { courierInfoStore } from '../../pinia/courierInfoStore.js';
 
@@ -52,16 +54,23 @@ const tabs = [
   { label: '已取件', type: 1 },
   { label: '全部', type: 2 },
 ];
-
 const pickupList = ref([]);
 const count = ref(0);
 const currentPage = ref(0);
 const loading = ref(false);
+const statusMap={
+	0:{buttonText:"去取件"},
+	1:{buttonText:"查看详情"},
+	2:{buttonText:"查看详情"}
+}
+const currentStatus=computed(()=>{
+	return statusMap[currentPage.value];
+})
 
 onMounted(() => {
   changePage(0);
 });
-
+//点击未取件已取件的事件，切换页面
 const changePage = async (index) => {
   currentPage.value = index;
   pickupList.value = [];
@@ -89,6 +98,16 @@ const changePage = async (index) => {
     loading.value = false;
   }
 };
+
+//点击取件按钮执行的函数
+const pickUp=(id)=>{
+	console.log("点击了去取件",id);
+	//跳转（不销毁当前页面）
+	uni.navigateTo({
+		url:`/pages/pickUpDetail/pickUpDetail?taskId=${id}`,
+	})
+}
+
 </script>
 
 <style lang="scss" scoped>
@@ -151,16 +170,20 @@ const changePage = async (index) => {
   margin-bottom: 10rpx;
 }
 
+// .item-info {
+//   font-size: 28rpx;
+//   color: #1b5e20;
+//   margin-bottom: 8rpx;
+// }
 .item-info {
-  font-size: 28rpx;
-  color: #1b5e20;
-  margin-bottom: 8rpx;
-}
-
-.item-id {
-  font-size: 24rpx;
+  font-size: 30rpx;
   color: #666;
 }
+
+// .item-id {
+//   font-size: 24rpx;
+//   color: #666;
+// }
 
 .pickup-btn {
   background-color: #4caf50;

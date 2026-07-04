@@ -20,6 +20,7 @@
 </script>
 
 <style>
+	@import "static/iconfont/iconfont.css";
 	/*每个页面公共css */
 	*{
 		margin:0;

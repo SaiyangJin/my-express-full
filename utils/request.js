@@ -27,7 +27,8 @@ const getToken=async()=>{
 };
 //获取header
 const header={
-	'content-type':'application-json',
+	'content-type':'application/json',
+	//内容类型传的是json类型的数据(前端)
 	'Authorization': ""
 };
 
@@ -50,7 +51,8 @@ const request={
 						url:BASE_URL+url,
 						method:"POST",
 						timeout:"3000",
-						data:data
+						data:data,
+						header
 					});
 	},
 };

@@ -1,8 +1,8 @@
 @font-face {
   font-family: "iconfont"; /* Project id 5197097 */
-  src: url('iconfont.woff2?t=1781674562926') format('woff2'),
-       url('iconfont.woff?t=1781674562926') format('woff'),
-       url('iconfont.ttf?t=1781674562926') format('truetype');
+  src: url('iconfont.woff2?t=1783067977317') format('woff2'),
+       url('iconfont.woff?t=1783067977317') format('woff'),
+       url('iconfont.ttf?t=1783067977317') format('truetype');
 }
 
 .iconfont {
@@ -13,7 +13,27 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-.icon-chaibaoguoqujian:before {
+.icon-duigou:before {
+  content: "\e627";
+}
+
+.icon-duigou-green:before {
+  content: "\e889";
+}
+
+.icon-person:before {
+  content: "\e657";
+}
+
+.icon-person-green:before {
+  content: "\e888";
+}
+
+.icon-box-green:before {
+  content: "\e886";
+}
+
+.icon-box:before {
   content: "\e885";
 }
 
