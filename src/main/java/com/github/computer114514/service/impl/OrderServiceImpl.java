@@ -1,5 +1,6 @@
 package com.github.computer114514.service.impl;
 
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.PhoneUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.computer114514.common.entity.ResponseEntity;
@@ -9,14 +10,18 @@ import com.github.computer114514.domian.entity.OrderEntity;
 import com.github.computer114514.dto.AMap.AmapGeoCodeResult;
 import com.github.computer114514.dto.MailingSaveDTO;
 import com.github.computer114514.dto.courier.CourierTaskDTO;
+import com.github.computer114514.dto.manager.organ.OrganDTO;
 import com.github.computer114514.enums.courierEnd.CourierTaskStatusEnum;
 import com.github.computer114514.enums.LoginExceptionEnum;
+import com.github.computer114514.enums.mongo.OrganScopeException;
+import com.github.computer114514.enums.userEnd.OrderExceptionEnum;
 import com.github.computer114514.enums.userEnd.OrderStatusEnum;
 import com.github.computer114514.exception.MyWebException;
 import com.github.computer114514.mapper.OrderMapper;
 import com.github.computer114514.service.AMapService;
 import com.github.computer114514.service.CourierTaskService;
 import com.github.computer114514.service.OrderService;
+import com.github.computer114514.service.mongo.OrganScopeService;
 import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -31,6 +36,8 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
     private CourierTaskService courierTaskService;
     @Resource
     private AMapService aMapService;
+    @Resource
+    private OrganScopeService organScopeService;
 
     @Override
     @Transactional
@@ -56,25 +63,42 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
         //3,调用amap服务返回geoRes对象、
         AmapGeoCodeResult receiverGeoResult = aMapService.geoCode(receiverAddress);
         AmapGeoCodeResult senderGeoResult = aMapService.geoCode(senderAddress);
-        //4，构建基础字段
         double senderLatitude = senderGeoResult.getLatitude().doubleValue();
         double senderLongitude = senderGeoResult.getLongitude().doubleValue();
+        double receiverLatitude = receiverGeoResult.getLatitude().doubleValue();
+        double receiverLongitude = receiverGeoResult.getLongitude().doubleValue();
+
+
+
+        //4，构建基础字段
+
+        OrganDTO senderOrgan = organScopeService.getOrganByCoordinate(senderLongitude, senderLatitude);
+        OrganDTO receiverOrgan = organScopeService.getOrganByCoordinate(receiverLongitude, receiverLatitude);
+        if(ObjectUtil.isEmpty(senderOrgan)){
+            throw new MyWebException(OrderExceptionEnum.SENDER_NOT_SERVICE);
+        }
+        if(ObjectUtil.isEmpty(receiverOrgan)){
+            throw new MyWebException(OrderExceptionEnum.RECEIVER_NOT_SERVICE);
+        }
+
         OrderEntity orderEntity = OrderEntity.builder().id(id)
                 .status(OrderStatusEnum.CREATED)
                 .senderPhone(senderPhone)
                 .senderName(senderName)
                 .senderAddress(senderAddress)
+                .senderOrganId(senderOrgan.getId())
                 .senderProvince(senderGeoResult.getProvince())
                 .senderCity(senderGeoResult.getCity())
                 .senderRegion(senderGeoResult.getDistrict())
                 .senderLatitude(senderLatitude)
                 .senderLongitude(senderLongitude)
+                .receiverOrganId(receiverOrgan.getId())
                 .receiverAddress(receiverAddress)
                 .receiverProvince(receiverGeoResult.getProvince())
                 .receiverCity(receiverGeoResult.getCity())
                 .receiverRegion(receiverGeoResult.getDistrict())
-                .receiverLatitude(receiverGeoResult.getLatitude().doubleValue())
-                .receiverLongitude(receiverGeoResult.getLongitude().doubleValue())
+                .receiverLatitude(receiverLatitude)
+                .receiverLongitude(receiverLongitude)
                 .receiverName(receiverName)
                 .receiverPhone(receiverPhone)
                 .itemInfo(itemInfo).build();
@@ -98,5 +122,6 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
         courierTaskService.dispatchCourierTask(courierTaskDTO);
         //不要判断成功与否，因为失败的话，就走全局异常处理器了。（简单场景下）
 //        courierTaskService.save(courierTaskEntity);
+
     }
 }

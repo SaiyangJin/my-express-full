@@ -1,4 +1,4 @@
-package com.github.computer114514.service.impl.manager;
+package com.github.computer114514.service.impl.manager.organ;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;

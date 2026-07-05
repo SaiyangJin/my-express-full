@@ -36,7 +36,7 @@ public class CourierScopeServiceImpl implements CourierScopeService {
     @Override
     public void save(CourierScopeSaveDTO courierScopeSaveDTO) {
         //1，处理前端的coordinateList
-        Long courierId = courierScopeSaveDTO.getCourierId();
+        Long courierId = courierScopeSaveDTO.getId();
         List<CoordinateDTO> coordinateList = courierScopeSaveDTO.getCoordinateList();
         //2,转化为list<Point>
         List<Point> list = coordinateList.stream().map(one -> new Point(one.getLongitude(), one.getLatitude()))
@@ -51,6 +51,7 @@ public class CourierScopeServiceImpl implements CourierScopeService {
         CourierScopeEntity courierScopeEntity = BeanUtil.copyProperties(courierScopeDTO, CourierScopeEntity.class);
         //判断是更新or新增
         CourierEntity courierEntity = courierService.getById(courierId);
+
         String name = courierEntity.getName();
         courierEntity.setName(name);
         CourierScopeVO courierScopeVO = getByCourierId(courierId);

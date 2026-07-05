@@ -1,6 +1,5 @@
-package com.github.computer114514.controller.manager;
+package com.github.computer114514.controller.manager.courier;
 
-import cn.hutool.core.util.ObjectUtil;
 import com.github.computer114514.common.entity.ResponseEntity;
 import com.github.computer114514.dto.mongo.CourierScopeSaveDTO;
 import com.github.computer114514.service.mongo.CourierScopeService;
@@ -8,7 +7,6 @@ import com.github.computer114514.vo.mongo.CourierScopeVO;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 

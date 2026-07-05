@@ -3,14 +3,12 @@ package com.github.computer114514.dto.manager.organ;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.NonNull;
+import lombok.*;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class OrganDTO {
     private Long id;
     @NotBlank(message = "请输入机构名称(必须以转运中心/分拣中心/营业部结尾)")

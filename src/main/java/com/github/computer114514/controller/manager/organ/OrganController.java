@@ -1,4 +1,4 @@
-package com.github.computer114514.controller.manager;
+package com.github.computer114514.controller.manager.organ;
 
 import com.github.computer114514.common.entity.ResponseEntity;
 import com.github.computer114514.common.vo.TreeVO;
@@ -8,7 +8,6 @@ import com.github.computer114514.vo.manager.organ.OrganTypeVO;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import lombok.NonNull;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 

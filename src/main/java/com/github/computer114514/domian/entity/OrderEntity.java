@@ -20,6 +20,7 @@ public class OrderEntity extends BaseEntity {
    @TableId("id")
     private String id;
    private OrderStatusEnum status;
+
    private String senderName;
    private String senderPhone;
    private String senderAddress;
@@ -28,24 +29,16 @@ public class OrderEntity extends BaseEntity {
    private String receiverAddress;
    private String itemInfo;
 
-
+   private Long senderOrganId;
    private String senderProvince;
-
    private String senderCity;
-
    private String senderRegion;
-
    private Double senderLongitude;
    private Double senderLatitude;
-
-
-
+   private Long receiverOrganId;
    private String receiverProvince;
-
    private String receiverCity;
-
    private String receiverRegion;
-
    private Double receiverLongitude;
    private Double receiverLatitude;
 

@@ -15,7 +15,7 @@ import java.util.List;
 @AllArgsConstructor
 public class CourierScopeSaveDTO {
     @NotNull(message = "id不能为空")
-    private Long courierId;
+    private Long id;
     @NotEmpty(message = "坐标不能为空")
     @Size(min=4,message = "作业范围必须由四个以上坐标组成!")
     private List<CoordinateDTO> coordinateList;
