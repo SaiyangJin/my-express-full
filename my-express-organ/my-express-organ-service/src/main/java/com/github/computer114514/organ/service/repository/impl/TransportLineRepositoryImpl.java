@@ -1,0 +1,95 @@
+package com.github.computer114514.organ.service.repository.impl;
+
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.map.MapUtil;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.github.computer114514.common.dto.BasePageDTO;
+import com.github.computer114514.common.dto.BasePageRequestDTO;
+import com.github.computer114514.common.vo.BasePageVO;
+import com.github.computer114514.organ.domain.dto.TransportLineDTO;
+import com.github.computer114514.organ.service.repository.TransportLineRepository;
+import jakarta.annotation.Resource;
+import org.neo4j.driver.types.Path;
+import org.neo4j.driver.types.Relationship;
+import org.springframework.data.neo4j.core.Neo4jClient;
+import org.springframework.stereotype.Repository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Map;
+@Repository
+public class TransportLineRepositoryImpl  implements TransportLineRepository {
+    @Resource
+    private Neo4jClient neo4jClient;
+    @Override
+    public void createLine(TransportLineDTO transportLineDTO) {
+        //1,处理数据
+        //2,构建cypher
+        String cypher = "match (n {bid:$firstId}) ,(m {bid:$secondId})\n" +
+                "merge (n)-[p1:IN_LINE]->(m)\n" +
+                "set p1.name=$name,p1.startId=$firstId,p1.endId=$secondId,p1.type=$type,p1.updateTime=$updateTime\n" +
+                "merge (m)-[p2:OUT_LINE]->(n)\n" +
+                "set p2.name=$name,p2.startId=$secondId,p2.endId=$firstId,p2.type=$type,p2.updateTime=$updateTime";
+        //3,执行cypher，要处理返回逻辑？不需要这是创建。
+        neo4jClient.query(cypher).bindAll(BeanUtil.beanToMap(transportLineDTO)).run();
+    }
+
+    @Override
+    public void updateLine(TransportLineDTO transportLineDTO) {
+        //处理数据
+        //转化为map
+        Map<String, Object> lineMap = BeanUtil.beanToMap(transportLineDTO);
+        //处理
+        String cypher = buildQueryCypher(lineMap);
+        neo4jClient.query(cypher).bindAll(BeanUtil.beanToMap(transportLineDTO)).run();
+    }
+
+    @Override
+    public void deleteLine(TransportLineDTO transportLineDTO) {
+        String cypher = "match (n)-[p1]->(m) where n.bid=$secondId and m.bid=$firstId delete p1\n" +
+                "with * match (m)-[p2]->(n)  delete p2";
+        neo4jClient.query(cypher).bindAll(BeanUtil.beanToMap(transportLineDTO)).run();
+    }
+
+    private String buildQueryCypher(Map<String, Object> lineMap) {
+        StringBuilder cypher= new StringBuilder(" match (n)-[p]->(m) where n.bid=$firstId and m.bid=$secondId set ");
+        for ( String key: lineMap.keySet()) {
+            cypher.append("p.").append(key).append(" =$").append(key).append(", ");
+        }
+        cypher.append("n.bid=$firstId return p");
+        return cypher.toString();
+    }
+
+    @Override
+    public BasePageVO<TransportLineDTO> getPageLine(BasePageRequestDTO basePageRequestDTO) {
+        //1,编写cypher语句，orderby，skip，limit
+        String cypher = "match ()-[p]->() order by  p.updateTime desc skip $skip limit $limit return p";
+        //2,赋值上去
+        Integer pageNum = basePageRequestDTO.getPageNum();
+        Integer pageSize = basePageRequestDTO.getPageSize();
+        List<TransportLineDTO> transportLineDTOList = neo4jClient.query(cypher)
+                .bind((pageNum - 1) * pageSize).to("skip")
+                .bind(pageSize).to("limit")
+                .fetchAs(TransportLineDTO.class)
+                .mappedBy((typeSystem, one) -> {
+                    Relationship relationship = one.get("p").asRelationship();
+                    long endId = relationship.get("endId").asLong();
+                    long startId = relationship.get("startId").asLong();
+                    String name = relationship.get("name").asString();
+                    long updateTime = relationship.get("updateTime").asLong();
+                    int type = relationship.get("type").asInt();
+                    return TransportLineDTO.builder()
+                            .name(name)
+                            .firstId(startId)
+                            .secondId(endId)
+                            .type(type)
+                            .updateTime(updateTime)
+                            .build();
+                }).all().stream().toList();
+        BasePageVO<TransportLineDTO> transportLineDTOBasePageVO = new BasePageVO<>();
+        transportLineDTOBasePageVO.setCount(transportLineDTOList.size());
+        transportLineDTOBasePageVO.setList(transportLineDTOList);
+        return transportLineDTOBasePageVO;
+    }
+}

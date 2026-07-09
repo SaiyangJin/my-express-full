@@ -6,9 +6,9 @@ import org.springframework.data.repository.query.Param;
 import java.util.Map;
 
 public interface TTCService extends IService<TTCNodeEntity> {
-    void createTTC(@Param("dto") Map<String,Object> dto);
-
-    void updateTTC(@Param("dto") Map<String,Object> dto);
-
-    void createOrUpdateTTC(@Param("dto") Map<String,Object> dto);
+//    void createTTC(@Param("dto") Map<String,Object> dto);
+//
+//    void updateTTC(@Param("dto") Map<String,Object> dto);
+//
+//    void createOrUpdateTTC(@Param("dto") Map<String,Object> dto);
 }

@@ -11,9 +11,6 @@ public interface BaseRepository<T extends BaseNodeEntity, ID> extends Neo4jRepos
     //1,自定义基础方法，根据bid查询organ实体
     T getByBid(ID bid);
 
-    //2,crud，save？
-    Long deleteByBid(Long bid);
-
-
+    Long deleteByBid(ID bid);
 
 }

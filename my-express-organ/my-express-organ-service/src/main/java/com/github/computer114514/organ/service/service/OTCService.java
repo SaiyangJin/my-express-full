@@ -6,5 +6,5 @@ import org.springframework.data.repository.query.Param;
 import java.util.Map;
 
 public interface OTCService extends IService<OTCNodeEntity> {
-    void createOrUpdateOTC(@Param("dto") Map<String,Object> dto);
+//    void createOrUpdateOTC(@Param("dto") Map<String,Object> dto);
 }

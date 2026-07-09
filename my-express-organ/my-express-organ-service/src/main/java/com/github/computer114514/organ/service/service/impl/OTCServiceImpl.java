@@ -10,10 +10,10 @@ import java.util.Map;
 
 @Service
 public class OTCServiceImpl extends IServiceImpl<OTCRepository, OTCNodeEntity> implements OTCService {
-    @Resource
-    private OTCRepository otcRepository;
-    @Override
-    public void createOrUpdateOTC(Map<String, Object> dto) {
-        otcRepository.createOrUpdateOTC(dto);
-    }
+//    @Resource
+//    private OTCRepository otcRepository;
+//    @Override
+//    public void createOrUpdateOTC(Map<String, Object> dto) {
+//        otcRepository.createOrUpdateOTC(dto);
+//    }
 }
