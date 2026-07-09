@@ -1,0 +1,18 @@
+package com.github.computer114514.courier.api.feign;
+
+import com.github.computer114514.courier.domain.dto.CourierTaskDTO;
+import com.github.computer114514.courier.domain.dto.PickUpDTO;
+import jakarta.validation.constraints.NotNull;
+
+import java.util.List;
+
+public interface CourierTaskFeign {
+
+    void dispatchCourierTask(CourierTaskDTO courierTaskDTO);
+
+    List<CourierTaskDTO> getTaskListByQueryType(@NotNull Integer type);
+
+    CourierTaskDTO getTaskById(Long id);
+
+    void pickUp(PickUpDTO pickUpDTO);
+}

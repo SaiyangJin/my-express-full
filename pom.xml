@@ -7,6 +7,34 @@
     <groupId>com.github.computer114514</groupId>
     <artifactId>my-express</artifactId>
     <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <modules>
+        <module>my-express-web-manager-service</module>
+        <module>my-express-common</module>
+        <module>my-express-web-user-service</module>
+        <module>my-express-courier/my-express-courier-api</module>
+        <module>my-express-courier/my-express-courier-service</module>
+        <module>my-express-courier/my-express-courier-domain</module>
+        <module>my-express-organ/my-express-organ-api</module>
+        <module>my-express-organ/my-express-organ-domain</module>
+        <module>my-express-organ/my-express-organ-service</module>
+        <module>my-express-web-courier-service</module>
+        <module>my-express-user/my-express-user-api</module>
+        <module>my-express-user/my-express-user-domain</module>
+        <module>my-express-user/my-express-user-service</module>
+        <module>my-express-oms/my-express-oms-api</module>
+        <module>my-express-oms/my-express-oms-domain</module>
+        <module>my-express-oms/my-express-oms-service</module>
+        <module>my-express-map/my-express-map-api</module>
+        <module>my-express-map/my-express-map-service</module>
+        <module>my-express-map/my-express-map-domain</module>
+        <module>my-express-scope/my-express-scope-api</module>
+        <module>my-express-scope/my-express-scope-service</module>
+        <module>my-express-scope/my-express-scope-domain</module>
+        <module>my-express-bootstrap</module>
+
+
+    </modules>
 
     <parent>
         <groupId>org.springframework.boot</groupId>

@@ -32,7 +32,6 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
     @Resource
     private GenerateIdUtil generateIdUtil;
     @Resource
-    @Lazy
     private CourierTaskService courierTaskService;
     @Resource
     private AMapService aMapService;
