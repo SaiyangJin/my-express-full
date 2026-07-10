@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    username: ${}
+    password: ${}
+  neo4j:
+    authentication:
+      username: ${}
+      password: ${}
+jwt:
+  secretKey: ${}
+aliyun:
+  oss:
+    access-key-id: ${}
+    access-key-secret: ${}
+amap:
+  api-key: ${}
+#  secret-key: ""
