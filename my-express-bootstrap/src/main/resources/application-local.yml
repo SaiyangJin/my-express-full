@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    username: root
+    password: root
+  neo4j:
+    authentication:
+      username: neo4j
+      password: xiaohuile886
+jwt:
+  secretKey: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
+aliyun:
+  oss:
+    access-key-id: LTAI5t6UbdsxHZjuoAFgnBSV
+    access-key-secret: e48biomoKvTaGU6IKJoMHcmT1zQC6V
+amap:
+  api-key: "a941b8d6bd78fea59d6bd2ae0362a6d0"
+#  secret-key: ""

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest(classes = OrganServiceTestConfig.class)
+@SpringBootTest(classes = com.github.computer114514.organ.service.config.OrganServiceTestConfig.class)
 public class testNeoLine {
     @Autowired
     private TransportLineRepository transportLineRepository;
@@ -26,7 +26,7 @@ public class testNeoLine {
     @Test
     public void testUpdate(){
         transportLineRepository.updateLine(TransportLineDTO.builder().name("测试2路线")
-                .firstId(114514L).secondId(114518L).type(1).build());
+                .firstId(114514L).secondId(114517L).type(1).build());
     }
     @Test
     public void testDelete(){
