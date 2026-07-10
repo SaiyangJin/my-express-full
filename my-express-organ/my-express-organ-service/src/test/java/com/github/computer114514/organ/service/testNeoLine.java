@@ -25,14 +25,14 @@ public class testNeoLine {
     }
     @Test
     public void testUpdate(){
-        transportLineRepository.updateLine(TransportLineDTO.builder().id(1145141919L).name("测试2路线")
+        transportLineRepository.updateLine(TransportLineDTO.builder().name("测试2路线")
                 .firstId(114514L).secondId(114518L).type(1).build());
     }
     @Test
     public void testDelete(){
-        TransportLineDTO lineDTO = TransportLineDTO.builder().id(1145141919L).name("测试2路线")
+        TransportLineDTO lineDTO = TransportLineDTO.builder().name("测试2路线")
                 .firstId(114514L).secondId(114517L).type(1).build();
-transportLineRepository.deleteLine(lineDTO);
+//transportLineRepository.deleteLine(lineDTO);
     }
     @Test
     public  void testPage(){

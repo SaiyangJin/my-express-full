@@ -31,15 +31,14 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+
 @Service
 public class CourierImpl extends ServiceImpl<CourierMapper, CourierEntity> implements CourierFeign {
-    @Resource
-    private CourierMapper courierMapper;
     @Resource
     private JwtUtil jwtUtil;
     @Resource
     private OrganFeign organFeign;
-    private String account_prefix="my_";
+    private final String account_prefix="my_";
 
     @Override
     public CourierLoginResponseDTO login(CourierLoginRequestDTO courierLoginRequestDTO) {
@@ -95,7 +94,7 @@ public class CourierImpl extends ServiceImpl<CourierMapper, CourierEntity> imple
         Page<CourierEntity> courierVOPage = new Page<>(pageNum,pageSize);
         LambdaQueryWrapper<CourierEntity> courierEntityLambdaQueryWrapper = new LambdaQueryWrapper<>();
 
-        Page<CourierEntity> courierEntityPage = courierMapper.selectPage(courierVOPage, courierEntityLambdaQueryWrapper);
+        Page<CourierEntity> courierEntityPage = page(courierVOPage, courierEntityLambdaQueryWrapper);
 
         BasePageDTO<CourierDTO> courierDTOBasePageDTO = new BasePageDTO<>();
         List<CourierDTO> list = courierEntityPage.getRecords().stream().map(one -> BeanUtil.copyProperties(one, CourierDTO.class)).toList();

@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class TransportLineDTO {
-    private Long  id;
+//    private Long  id;
     private String  name ;
     private Long  firstId;
     private Long  secondId;

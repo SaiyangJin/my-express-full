@@ -14,7 +14,7 @@ public interface TransportLineRepository  {
 
     void updateLine(TransportLineDTO transportLineDTO);
 
-    void deleteLine(TransportLineDTO transportLineDTO);
+    void deleteLine(Long firstBid, Long secondBid);
 
     BasePageVO<TransportLineDTO> getPageLine(BasePageRequestDTO basePageRequestDTO);
 

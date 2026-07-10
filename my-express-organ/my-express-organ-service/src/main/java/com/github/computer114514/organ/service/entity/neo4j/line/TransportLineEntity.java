@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TransportLineEntity {
-    private Long id;
+//    private Long id;
     private String  name ;
 //    private Long  cost ;//分
 //    private Long time ;//秒

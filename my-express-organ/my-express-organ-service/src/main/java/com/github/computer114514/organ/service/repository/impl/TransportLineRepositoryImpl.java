@@ -46,10 +46,13 @@ public class TransportLineRepositoryImpl  implements TransportLineRepository {
     }
 
     @Override
-    public void deleteLine(TransportLineDTO transportLineDTO) {
+    public void deleteLine(Long firstBid, Long secondBid) {
         String cypher = "match (n)-[p1]->(m) where n.bid=$secondId and m.bid=$firstId delete p1\n" +
                 "with * match (m)-[p2]->(n)  delete p2";
-        neo4jClient.query(cypher).bindAll(BeanUtil.beanToMap(transportLineDTO)).run();
+        neo4jClient.query(cypher)
+                .bind(firstBid).to("firstId")
+                .bind(secondBid).to("$secondId")
+                .run();
     }
 
     private String buildQueryCypher(Map<String, Object> lineMap) {
