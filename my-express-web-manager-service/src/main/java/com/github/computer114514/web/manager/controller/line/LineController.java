@@ -5,6 +5,7 @@ import com.github.computer114514.common.entity.ResponseEntity;
 import com.github.computer114514.common.vo.BasePageVO;
 import com.github.computer114514.organ.domain.dto.TransportLineDTO;
 import com.github.computer114514.web.manager.service.line.LineService;
+import com.github.computer114514.web.manager.vo.line.TransportLineShowVO;
 import com.github.computer114514.web.manager.vo.line.TransportLineVO;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
@@ -19,9 +20,9 @@ public class LineController {
     @Resource
     private LineService lineService;
     @GetMapping("/getLinePage")
-    public ResponseEntity<BasePageVO<TransportLineDTO>> getPage(
+    public ResponseEntity<BasePageVO<TransportLineShowVO>> getPage(
             @Valid BasePageRequestDTO basePageRequestDTO){
-        BasePageVO<TransportLineDTO> transportLineDTOBasePageVO = lineService.getLinePageList(basePageRequestDTO);
+        BasePageVO<TransportLineShowVO> transportLineDTOBasePageVO = lineService.getLinePageList(basePageRequestDTO);
         return ResponseEntity.success(transportLineDTOBasePageVO);
     }
     @PostMapping("/create")

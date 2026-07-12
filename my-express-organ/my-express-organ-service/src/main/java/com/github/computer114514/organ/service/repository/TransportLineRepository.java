@@ -18,4 +18,7 @@ public interface TransportLineRepository  {
 
     BasePageVO<TransportLineDTO> getPageLine(BasePageRequestDTO basePageRequestDTO);
 
+    TransportLineDTO getOneLine(Long firstBid, Long secondBid);
+
+    Boolean hasLine(Long firstBid, Long secondBid);
 }

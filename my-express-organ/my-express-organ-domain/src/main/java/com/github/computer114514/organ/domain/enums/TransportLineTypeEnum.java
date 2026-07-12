@@ -5,9 +5,9 @@ import com.github.computer114514.common.enums.BaseEnum;
 import com.github.computer114514.common.enums.BaseExceptionEnum;
 
 public enum TransportLineTypeEnum implements BaseEnum {
-    AGENCY(3,"AGENCY"),
-    TTC(2,"TTC"),
-    OTC(1,"OTC");
+    CONNECTION(3,"接驳路线"),
+    BRANCH(2,"支线"),
+    MAIN(1,"干线");
 
     @EnumValue
     private final int code;

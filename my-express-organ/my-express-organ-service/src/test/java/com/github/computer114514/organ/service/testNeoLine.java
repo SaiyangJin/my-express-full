@@ -1,11 +1,8 @@
 package com.github.computer114514.organ.service;
 
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
 import com.github.computer114514.organ.domain.dto.TransportLineDTO;
-import com.github.computer114514.organ.service.config.OrganServiceTestConfig;
 import com.github.computer114514.organ.service.repository.TransportLineRepository;
-import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -40,6 +37,13 @@ public class testNeoLine {
         basePageRequestDTO.setPageNum(1);
         basePageRequestDTO.setPageSize(2);
         transportLineRepository.getPageLine(basePageRequestDTO);
+    }
+    @Test
+    public void testGetOneAndHas(){
+        transportLineRepository.getOneLine(2068882907082412033L,
+                2068882907082412034L);
+        System.out.println(transportLineRepository.hasLine(2068882907082412033L,
+                2068882907082412034L));
     }
 
 }

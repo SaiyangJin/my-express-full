@@ -11,21 +11,4 @@ import java.util.Map;
 
 @Service
 public class AgencyServiceImpl extends IServiceImpl<AgencyRepository, AgencyNodeEntity> implements AgencyService {
-//    @Autowired
-//    private AgencyRepository agencyRepository;
-//
-//
-//    @Override
-//    public void createAgency(Map<String, Object> dto) {
-//        agencyRepository.createAgency(dto);
-//    }
-//    @Override
-//    public void updateAgency(Map<String, Object> dto) {
-//        agencyRepository.updateAgency(dto);
-//    }
-//
-//    @Override
-//    public void createOrUpdateAgency(Map<String, Object> dto) {
-//        agencyRepository.createOrUpdateAgency(dto);
-//    }
 }

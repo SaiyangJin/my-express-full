@@ -5,9 +5,9 @@ import org.springframework.boot.autoconfigure.data.mongo.MongoDataAutoConfigurat
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration;
 import org.springframework.context.annotation.ComponentScan;
-import org.springframework.data.neo4j.repository.config.EnableNeo4jRepositories;
 
-@SpringBootApplication(
+@SpringBootApplication
+        (
         exclude = {
 DataSourceAutoConfiguration .class,           // 排除 MySQL
 MongoAutoConfiguration .class,                // 排除 MongoDB

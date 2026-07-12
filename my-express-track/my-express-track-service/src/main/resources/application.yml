@@ -1,0 +1,11 @@
+spring:
+  profiles:
+    active: local
+  neo4j:
+    url: bolt://localhost:7687
+    authentication:
+      username: ${NEO4J_USERNAME}
+      password: ${NEO4J_PASSWORD}
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/my_express

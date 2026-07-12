@@ -8,6 +8,7 @@ import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
 import com.github.computer114514.common.vo.BasePageVO;
 import com.github.computer114514.organ.domain.dto.TransportLineDTO;
+import com.github.computer114514.organ.domain.dto.TransportLineTempDTO;
 import com.github.computer114514.organ.service.repository.TransportLineRepository;
 import jakarta.annotation.Resource;
 import org.neo4j.driver.types.Path;
@@ -41,6 +42,11 @@ public class TransportLineRepositoryImpl  implements TransportLineRepository {
         //转化为map
         Map<String, Object> lineMap = BeanUtil.beanToMap(transportLineDTO);
         //处理
+        transportLineDTO.setUpdateTime(System.currentTimeMillis());
+        //因为dto和语法的字段不一样(dto是first和second方便创建，语法是start和end表示方向)，所以需要构建一个新的。
+        TransportLineTempDTO transportLineTempDTO = BeanUtil.copyProperties(transportLineDTO, TransportLineTempDTO.class);
+        transportLineTempDTO.setStartId(transportLineDTO.getFirstId());
+        transportLineTempDTO.setEndId(transportLineDTO.getSecondId());
         String cypher = buildQueryCypher(lineMap);
         neo4jClient.query(cypher).bindAll(BeanUtil.beanToMap(transportLineDTO)).run();
     }
@@ -51,7 +57,7 @@ public class TransportLineRepositoryImpl  implements TransportLineRepository {
                 "with * match (m)-[p2]->(n)  delete p2";
         neo4jClient.query(cypher)
                 .bind(firstBid).to("firstId")
-                .bind(secondBid).to("$secondId")
+                .bind(secondBid).to("secondId")
                 .run();
     }
 
@@ -94,5 +100,40 @@ public class TransportLineRepositoryImpl  implements TransportLineRepository {
         transportLineDTOBasePageVO.setCount(transportLineDTOList.size());
         transportLineDTOBasePageVO.setList(transportLineDTOList);
         return transportLineDTOBasePageVO;
+
+
+
+
+    }
+    public TransportLineDTO getOneLine(Long startId, Long endId) {
+        //定义cypher语句
+        String cypher = "match ()-[p]->() where p.startId=$startId and p.endId=$endId return p";
+//        String cypher = "match ()-[p]->() where (p.startId=$startId and p.endId=$endId)or(p.startId=$endId and p.endId=$startId) return p";
+        //
+        return neo4jClient.query(cypher).bind(startId).to("startId")
+                .bind(endId).to("endId")
+                .fetchAs(TransportLineDTO.class)
+                .mappedBy((typeSystem, one) -> {
+                    Relationship relationship = one.get("p").asRelationship();
+                    String name = relationship.get("name").asString();
+                    long updateTime = relationship.get("updateTime").asLong();
+                    int type = relationship.get("type").asInt();
+                    return TransportLineDTO.builder()
+                            .name(name)
+                            .firstId(relationship.get("startId").asLong())
+                            .secondId(relationship.get("endId").asLong())
+                            .type(type)
+                            .updateTime(updateTime)
+                            .build();
+                }).one().orElse(null);
+    }
+
+    public Boolean hasLine(Long firstBid, Long secondBid){
+        String cypher = "match ()-[p]->() where (p.startId=$startId and p.endId=$endId)or(p.startId=$endId and p.endId=$startId) return p limit 1";
+        return neo4jClient.query(cypher)
+                .bind(firstBid).to("startId")
+                .bind(secondBid).to("endId")
+                .fetch()
+                .one().isPresent();
     }
 }

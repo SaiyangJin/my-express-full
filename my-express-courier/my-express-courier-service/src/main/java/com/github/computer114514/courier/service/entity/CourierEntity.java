@@ -3,8 +3,10 @@ package com.github.computer114514.courier.service.entity;
 import com.baomidou.mybatisplus.annotation.*;
 import com.github.computer114514.common.entity.BaseEntity;
 import com.github.computer114514.courier.domain.enums.CourierOnDutyEnum;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 
@@ -13,8 +15,10 @@ import java.io.Serializable;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
+@NoArgsConstructor
+@AllArgsConstructor
 @TableName("courier")
-public class CourierEntity extends BaseEntity implements Serializable{
+public class CourierEntity extends BaseEntity {
 
 
     /**

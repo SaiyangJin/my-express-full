@@ -2,6 +2,7 @@ package com.github.computer114514.common.handler;
 
 import cn.hutool.core.util.ObjectUtil;
 import com.github.computer114514.common.entity.ResponseEntity;
+import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.common.exception.MyWebException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -19,6 +20,13 @@ public class GlobalExceptionHandler {
         log.warn("业务异常：{}", e.getMsg());
         return ResponseEntity.error(e.getMsg(),e.getCode());
     }
+
+    @ExceptionHandler(MyException.class)
+    public ResponseEntity<Void> handleMyException(MyException e){
+        log.warn("业务异常：{}", e.getMsg());
+        return ResponseEntity.error(e.getMsg(),e.getCode());
+    }
+
 
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

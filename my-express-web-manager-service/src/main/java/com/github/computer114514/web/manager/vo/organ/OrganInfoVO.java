@@ -5,6 +5,5 @@ import lombok.Data;
 @Data
 public class OrganInfoVO {
     private Long id;
-    private String organName;
-    private String coordinate;
+    private String name;
 }

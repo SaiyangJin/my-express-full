@@ -1,17 +1,14 @@
 package com.github.computer114514.organ.service.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.github.computer114514.common.exception.MyWebException;
-import com.github.computer114514.common.vo.TreeVO;
 import com.github.computer114514.organ.api.feign.OrganFeign;
 import com.github.computer114514.organ.domain.dto.BaseNodeDTO;
 import com.github.computer114514.organ.domain.dto.OrganDTO;
 import com.github.computer114514.organ.domain.dto.OrganTypeDTO;
-import com.github.computer114514.organ.domain.enums.OrganManagerExceptionEnum;
+import com.github.computer114514.organ.domain.enums.OrganExceptionEnum;
 import com.github.computer114514.organ.domain.enums.OrganTypeEnum;
 import com.github.computer114514.organ.service.entity.neo4j.node.AgencyNodeEntity;
 import com.github.computer114514.organ.service.entity.neo4j.node.BaseNodeEntity;
@@ -22,7 +19,6 @@ import com.github.computer114514.organ.service.service.AgencyService;
 import com.github.computer114514.organ.service.service.OTCService;
 import com.github.computer114514.organ.service.service.TTCService;
 import com.github.computer114514.organ.service.utils.OrganUtil;
-import jakarta.annotation.Nonnull;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import com.github.computer114514.organ.service.service.IService;
@@ -82,12 +78,12 @@ public class OrganServiceImpl implements OrganFeign {
         IService organServiceBean = OrganUtil.getOrganServiceBean(code);
         if(ObjectUtil.isEmpty(organServiceBean)){
 //            return ResponseEntity.error("类型错误");
-            throw new MyWebException(OrganManagerExceptionEnum.ORGAN_TYPE_ERROR);
+            throw new MyWebException(OrganExceptionEnum.ORGAN_TYPE_ERROR);
         }
         BaseNodeEntity specificNodeByOrganDTO = OrganUtil.getSpecificNodeByOrganDTO(organDTO);
         if(ObjectUtil.isEmpty(specificNodeByOrganDTO)){
 //            return ResponseEntity.error("机构名称格式错误");
-            throw new MyWebException(OrganManagerExceptionEnum.ORGAN_NAME_ERROR);
+            throw new MyWebException(OrganExceptionEnum.ORGAN_NAME_ERROR);
         }
         //处理bid，因该自己生成哦，而不是前端传过来，只有修改的时候是前端传过来的
         specificNodeByOrganDTO.setBid(IdWorker.getId());
@@ -101,17 +97,17 @@ public class OrganServiceImpl implements OrganFeign {
         IService organServiceBean = OrganUtil.getOrganServiceBean(code);
         if(ObjectUtil.isEmpty(organServiceBean)){
 //            return ResponseEntity.error("类型错误");
-            throw new MyWebException(OrganManagerExceptionEnum.ORGAN_TYPE_ERROR);
+            throw new MyWebException(OrganExceptionEnum.ORGAN_TYPE_ERROR);
         }
         BaseNodeEntity specificNodeByOrganDTO = OrganUtil.getSpecificNodeByOrganDTO(organDTO);
         //前端应该传过来一个bid
         if(ObjectUtil.isEmpty(specificNodeByOrganDTO)){
 //            return ResponseEntity.error("机构名称格式错误");
-            throw new MyWebException(OrganManagerExceptionEnum.ORGAN_NAME_ERROR);
+            throw new MyWebException(OrganExceptionEnum.ORGAN_NAME_ERROR);
         }
         Long id = organDTO.getId();
         if(ObjectUtil.isEmpty(id)){
-            throw new MyWebException(OrganManagerExceptionEnum.OGRAN_ID_EMPTY);
+            throw new MyWebException(OrganExceptionEnum.OGRAN_ID_EMPTY);
         }
         specificNodeByOrganDTO.setBid(id);
         //直接创建，如果创建失败，怎么办？

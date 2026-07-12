@@ -11,21 +11,5 @@ import java.util.Map;
 
 @Service
 public class TTCServiceImpl extends IServiceImpl<TTCRepository, TTCNodeEntity> implements TTCService {
-//    @Resource
-//    private TTCRepository ttcRepository;
-//
-//    @Override
-//    public void createTTC(@Param("dto") Map<String,Object> dto){
-//        ttcRepository.createTTC(dto);
-//    }
-//
-//    @Override
-//    public void updateTTC(Map<String, Object> dto) {
-//        ttcRepository.updateTTC(dto);
-//    }
-//
-//    @Override
-//    public void createOrUpdateTTC(Map<String, Object> dto) {
-//        ttcRepository.createOrUpdateTTC(dto);
-//    }
+
 }

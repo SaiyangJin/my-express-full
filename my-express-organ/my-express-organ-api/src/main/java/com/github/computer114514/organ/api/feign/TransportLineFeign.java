@@ -12,4 +12,8 @@ public interface TransportLineFeign {
     void deleteLine(Long firstBid,Long secondBid);
 
     BasePageVO<TransportLineDTO> getPageLine(BasePageRequestDTO basePageRequestDTO);
+
+    Boolean hasLine(Long firstBid, Long secondBid);
+
+    TransportLineDTO getOneLine(Long firstBid, Long secondBid);
 }

@@ -10,6 +10,7 @@ import com.github.computer114514.common.vo.TreeVO;
 import com.github.computer114514.organ.api.feign.OrganFeign;
 import com.github.computer114514.organ.domain.dto.BaseNodeDTO;
 import com.github.computer114514.organ.domain.dto.OrganDTO;
+import com.github.computer114514.organ.domain.dto.OrganTypeDTO;
 import com.github.computer114514.organ.domain.enums.OrganTypeEnum;
 import com.github.computer114514.web.manager.service.organ.OrganService;
 import com.github.computer114514.web.manager.vo.organ.NodeTreeVO;
@@ -56,15 +57,8 @@ public class OrganWebServiceImpl implements OrganService {
 
     @Override
     public List<OrganTypeVO> getOrganType() {
-        OrganTypeEnum[] values = OrganTypeEnum.values();
-        ArrayList<OrganTypeVO> organTypeVOS = new ArrayList<>();
-        for (OrganTypeEnum organTypeEnum : values) {
-            OrganTypeVO organTypeVO = new OrganTypeVO();
-            organTypeVO.setCode(organTypeEnum.getCode());
-            organTypeVO.setType(organTypeEnum.getValue());
-            organTypeVOS.add(organTypeVO);
-        }
-        return organTypeVOS;
+        List<OrganTypeDTO> organTypeDTOList = organFeign.getOrganType();
+        return organTypeDTOList.stream().map(one -> BeanUtil.copyProperties(one, OrganTypeVO.class)).toList();
     }
 
     @Override
