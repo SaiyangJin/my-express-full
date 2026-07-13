@@ -6,4 +6,5 @@ import lombok.Data;
 public class OrganInfoVO {
     private Long id;
     private String name;
+    private String coordinate;
 }

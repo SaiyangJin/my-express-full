@@ -2,8 +2,8 @@ package com.github.computer114514.courier.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.github.computer114514.courier.api.feign.CourierFeign;
-import com.github.computer114514.courier.domain.dto.CourierLoginRequestDTO;
-import com.github.computer114514.courier.domain.dto.CourierLoginResponseDTO;
+import com.github.computer114514.courier.domain.dto.login.CourierLoginRequestDTO;
+import com.github.computer114514.courier.domain.dto.login.CourierLoginResponseDTO;
 import com.github.computer114514.courier.service.CourierService;
 import com.github.computer114514.courier.vo.CourierBaseInfoVO;
 import com.github.computer114514.courier.vo.CourierBaseLoginVO;

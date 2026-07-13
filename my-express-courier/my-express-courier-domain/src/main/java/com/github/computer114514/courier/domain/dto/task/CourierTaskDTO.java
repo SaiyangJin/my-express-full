@@ -1,9 +1,7 @@
-package com.github.computer114514.courier.domain.dto;
+package com.github.computer114514.courier.domain.dto.task;
 
 import com.github.computer114514.courier.domain.enums.CourierTaskStatusEnum;
 import com.github.computer114514.courier.domain.enums.CourierTaskTypeEnum;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import lombok.Data;
 @Data

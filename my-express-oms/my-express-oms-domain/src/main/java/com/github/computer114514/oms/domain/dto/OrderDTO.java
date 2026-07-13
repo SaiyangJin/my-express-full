@@ -1,0 +1,31 @@
+package com.github.computer114514.oms.domain.dto;
+
+import com.github.computer114514.oms.domain.enums.OrderStatusEnum;
+import lombok.Data;
+
+@Data
+public class OrderDTO {
+    private String id;
+    private OrderStatusEnum status;
+
+    private String senderName;
+    private String senderPhone;
+    private String senderAddress;
+    private String receiverName;
+    private String receiverPhone;
+    private String receiverAddress;
+    private String itemInfo;
+
+    private Long senderOrganId;
+    private String senderProvince;
+    private String senderCity;
+    private String senderRegion;
+    private Double senderLongitude;
+    private Double senderLatitude;
+    private Long receiverOrganId;
+    private String receiverProvince;
+    private String receiverCity;
+    private String receiverRegion;
+    private Double receiverLongitude;
+    private Double receiverLatitude;
+}

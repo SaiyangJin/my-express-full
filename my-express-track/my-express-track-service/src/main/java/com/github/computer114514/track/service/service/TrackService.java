@@ -1,7 +1,7 @@
 package com.github.computer114514.track.service.service;
 
-import org.springframework.data.repository.query.Param;
+import dto.RouteDTO;
 
 public interface TrackService {
-    void create(Long startBid,Long endBid);
+    void create(RouteDTO routeDTo);
 }

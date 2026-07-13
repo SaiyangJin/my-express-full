@@ -1,18 +1,11 @@
 package com.github.computer114514.courier.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.json.JSONUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.vo.BasePageVO;
 import com.github.computer114514.courier.api.feign.CourierTaskFeign;
-import com.github.computer114514.courier.domain.dto.CourierTaskDTO;
-import com.github.computer114514.courier.domain.dto.PickUpDTO;
-import com.github.computer114514.courier.domain.enums.CourierTaskExceptionEnum;
-import com.github.computer114514.courier.domain.enums.CourierTaskStatusEnum;
+import com.github.computer114514.courier.domain.dto.task.CourierTaskDTO;
+import com.github.computer114514.courier.domain.dto.task.PickUpDTO;
+import com.github.computer114514.courier.domain.dto.task.RouteMsgDTO;
 import com.github.computer114514.courier.service.CourierTaskService;
 import com.github.computer114514.courier.vo.CourierTaskDispatchVO;
 import com.github.computer114514.courier.vo.CourierTaskSimpleVO;
@@ -22,12 +15,14 @@ import com.github.computer114514.oms.api.feign.OrderFeign;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
+
+import static com.github.computer114514.common.constant.RabbitMqConstant.ROUTE_PLAN_CREATE_ROUTE_KEY;
+import static com.github.computer114514.common.constant.RabbitMqConstant.ROUTE_PLAN_EXCHANGE;
 
 @Service
 public class CourierTaskWebServiceImpl  implements CourierTaskService {
@@ -35,6 +30,8 @@ public class CourierTaskWebServiceImpl  implements CourierTaskService {
     private CourierTaskFeign courierTaskFeign;
     @Resource
     private OrderFeign orderFeign;
+    @Resource
+    private RabbitTemplate rabbitTemplate;
     @Override
     public BasePageVO<CourierTaskSimpleVO> getUnPicked(@NotNull Integer type) {
         List<CourierTaskDTO> courierCreateTaskDTOS = courierTaskFeign.getTaskListByQueryType(type);
@@ -78,6 +75,13 @@ public class CourierTaskWebServiceImpl  implements CourierTaskService {
         //2,获取对应的订单信息
         CourierTaskDTO courierTaskDTO = courierTaskFeign.getTaskById(pickUpVO.getTaskId());
         //3,订单状态设置
-        orderFeign.onPickUp(courierTaskDTO.getOrderId());
+        String orderId = courierTaskDTO.getOrderId();
+        orderFeign.onPickUp(orderId);
+        //4,接着，发消息路线规划哦。
+        RouteMsgDTO routeMsgDTO = new RouteMsgDTO();
+        routeMsgDTO.setStartBid(routeMsgDTO.getStartBid());
+        routeMsgDTO.setEndBid(routeMsgDTO.getEndBid());
+        routeMsgDTO.setOrderId(orderId);
+        rabbitTemplate.convertAndSend(ROUTE_PLAN_EXCHANGE,ROUTE_PLAN_CREATE_ROUTE_KEY,routeMsgDTO);
     }
 }

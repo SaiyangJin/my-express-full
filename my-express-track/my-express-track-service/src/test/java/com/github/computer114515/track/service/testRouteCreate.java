@@ -21,7 +21,7 @@ public class testRouteCreate {
     public void testCreate(){
 //        List<Map<String, Object>> shortestPathNodes = routeRepository.findShortestPathNodes(2068882907082412035L, 2068879663379767300L);
 //        System.out.println(shortestPathNodes);
-        trackService.create(2068882907082412035L,2068879663379767300L);
+//        trackService.create(2068882907082412035L,2068879663379767300L);
 
     }
 }

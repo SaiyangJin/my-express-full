@@ -8,7 +8,7 @@ import org.springframework.data.mongodb.core.geo.GeoJsonPolygon;
 import org.springframework.data.mongodb.core.index.GeoSpatialIndexType;
 import org.springframework.data.mongodb.core.index.GeoSpatialIndexed;
 import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.data.neo4j.core.schema.Id;
+import org.springframework.data.mongodb.core.mapping.MongoId;
 
 @Document(collection = "courier_scope")
 @Data
@@ -16,7 +16,7 @@ import org.springframework.data.neo4j.core.schema.Id;
 @Builder
 @AllArgsConstructor
 public class CourierScopeEntity {
-    @Id
+    @MongoId
     private String _id;
 
     private String name;

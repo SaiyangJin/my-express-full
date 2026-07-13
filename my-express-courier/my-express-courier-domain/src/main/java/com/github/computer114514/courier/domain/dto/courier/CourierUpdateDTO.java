@@ -1,4 +1,4 @@
-package com.github.computer114514.courier.domain.dto.save;
+package com.github.computer114514.courier.domain.dto.courier;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.*;

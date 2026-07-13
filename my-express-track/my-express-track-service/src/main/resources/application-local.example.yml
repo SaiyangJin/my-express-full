@@ -3,3 +3,6 @@ spring:
     authentication:
       username: ${}
       password: ${}
+  rabbitmq:
+    username: ${}
+    password: ${}

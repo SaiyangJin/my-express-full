@@ -5,26 +5,34 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.github.computer114514.common.constant.RabbitMqConstant;
 import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.HolderUtil;
 import com.github.computer114514.courier.api.feign.CourierFeign;
 import com.github.computer114514.courier.api.feign.CourierTaskFeign;
 
-import com.github.computer114514.courier.domain.dto.CourierDTO;
-import com.github.computer114514.courier.domain.dto.CourierTaskDTO;
-import com.github.computer114514.courier.domain.dto.PickUpDTO;
+import com.github.computer114514.courier.domain.dto.courier.CourierDTO;
+import com.github.computer114514.courier.domain.dto.task.CourierTaskDTO;
+import com.github.computer114514.courier.domain.dto.task.PickUpDTO;
+import com.github.computer114514.courier.domain.dto.task.RouteMsgDTO;
 import com.github.computer114514.courier.domain.enums.*;
+import com.github.computer114514.oms.api.feign.OrderFeign;
+import com.github.computer114514.oms.domain.dto.OrderDTO;
 import com.github.computer114514.scope.api.feign.CourierScopeFeign;
 import com.github.computer114514.scope.domain.dto.CourierScopeDTO;
 import com.github.computer114514.courier.service.entity.CourierEntity;
 import com.github.computer114514.courier.service.entity.CourierTaskEntity;
 import com.github.computer114514.courier.service.mapper.CourierTaskMapper;
 import jakarta.annotation.Resource;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+
+import static com.github.computer114514.common.constant.RabbitMqConstant.ROUTE_PLAN_CREATE_ROUTE_KEY;
+import static com.github.computer114514.common.constant.RabbitMqConstant.ROUTE_PLAN_EXCHANGE;
 
 @Service
 public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskEntity> implements CourierTaskFeign {
@@ -34,6 +42,8 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
     private CourierScopeFeign courierScopeFeign;
     @Resource
     private HolderUtil holderUtil;
+    @Resource
+    private RabbitTemplate rabbitTemplate;
     @Override
     public void dispatchCourierTask(CourierTaskDTO courierTaskDTO) {
         //1,先找出在岗的快递员id
@@ -65,7 +75,7 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
                 .status(CourierTaskStatusEnum.PROCESSING)
                 .address(courierTaskDTO.getAddress())
                 .name(courierTaskDTO.getName())
-                .taskType(CourierTaskTypeEnum.PICK_UP)
+                .taskType(courierTaskDTO.getTaskType())
                 .phone(courierTaskDTO.getPhone())
                 .itemInfo(courierTaskDTO.getItemInfo())
                 .orderId(courierTaskDTO.getOrderId()).build();
@@ -125,9 +135,10 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
         courierTaskEntity.setStatus(CourierTaskStatusEnum.COMPLETED);
         courierTaskEntity.setCredImages(JSONUtil.toJsonStr(credList));
         //4,把订单设置为已签收状态。
-        String orderId = courierTaskEntity.getOrderId();
-        //5,更新订单状态和任务状态，结束
-
+//        String orderId = courierTaskEntity.getOrderId();
+        //5.3更新任务状态
         updateById(courierTaskEntity);
+
+
     }
 }

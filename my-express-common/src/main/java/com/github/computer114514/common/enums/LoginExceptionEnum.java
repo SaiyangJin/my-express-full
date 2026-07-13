@@ -1,6 +1,5 @@
 package com.github.computer114514.common.enums;
 
-import com.baomidou.mybatisplus.annotation.EnumValue;
 import com.github.computer114514.common.enums.BaseEnum;
 import com.github.computer114514.common.enums.BaseExceptionEnum;
 

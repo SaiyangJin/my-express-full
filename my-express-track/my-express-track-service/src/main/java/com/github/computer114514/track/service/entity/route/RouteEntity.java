@@ -16,6 +16,7 @@ public class RouteEntity {
     @Id
     private String _id;
     private Long startId;
+    private String orderId;
     private GeoJsonLineString line;
     private Long endId;
 }

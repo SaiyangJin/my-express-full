@@ -1,6 +1,5 @@
 package com.github.computer114514.courier.service;
 
-import com.baomidou.mybatisplus.extension.service.IService;
 import com.github.computer114514.common.vo.BasePageVO;
 
 

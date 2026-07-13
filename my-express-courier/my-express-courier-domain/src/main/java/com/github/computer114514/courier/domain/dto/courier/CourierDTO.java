@@ -1,4 +1,4 @@
-package com.github.computer114514.courier.domain.dto;
+package com.github.computer114514.courier.domain.dto.courier;
 
 import com.github.computer114514.courier.domain.enums.CourierOnDutyEnum;
 import lombok.AllArgsConstructor;

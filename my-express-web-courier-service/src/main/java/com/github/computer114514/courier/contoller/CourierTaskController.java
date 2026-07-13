@@ -6,7 +6,6 @@ import com.github.computer114514.courier.service.CourierTaskService;
 import com.github.computer114514.courier.vo.CourierTaskSimpleVO;
 import com.github.computer114514.courier.vo.CourierTaskVO;
 import com.github.computer114514.courier.vo.PickUpVO;
-import jakarta.annotation.Nonnull;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;

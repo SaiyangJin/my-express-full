@@ -1,5 +1,6 @@
 package com.github.computer114514.oms.service.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.PhoneUtil;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -10,20 +11,26 @@ import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.GenerateIdUtil;
 
 import com.github.computer114514.courier.api.feign.CourierTaskFeign;
-import com.github.computer114514.courier.domain.dto.CourierTaskDTO;
+import com.github.computer114514.courier.domain.dto.task.CourierTaskDTO;
+import com.github.computer114514.courier.domain.dto.task.DispatchTaskMsgDTO;
+import com.github.computer114514.courier.domain.enums.CourierTaskTypeEnum;
 import com.github.computer114514.dto.AmapGeoCodeResult;
 import com.github.computer114514.oms.api.feign.OrderFeign;
 import com.github.computer114514.oms.domain.dto.MailingSaveDTO;
+import com.github.computer114514.oms.domain.dto.OrderDTO;
 import com.github.computer114514.oms.domain.enums.OrderExceptionEnum;
 import com.github.computer114514.oms.domain.enums.OrderStatusEnum;
 import com.github.computer114514.oms.service.entity.OrderEntity;
 import com.github.computer114514.oms.service.mapper.OrderMapper;
-import com.github.computer114514.scope.api.feign.CourierScopeFeign;
 import com.github.computer114514.scope.api.feign.OrganScopeFeign;
 import com.github.computer114514.scope.domain.dto.OrganScopeDTO;
 import jakarta.annotation.Resource;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import static com.github.computer114514.common.constant.RabbitMqConstant.COURIER_TASK_CREATE_ROUTE_KEY;
+import static com.github.computer114514.common.constant.RabbitMqConstant.COURIER_TASK_EXCHANGE;
 
 @Service
 public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> implements OrderFeign {
@@ -31,11 +38,11 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
     @Resource
     private GenerateIdUtil generateIdUtil;
     @Resource
-    private CourierTaskFeign courierTaskFeign;
-    @Resource
     private MapFeign mapFeign;
     @Resource
     private OrganScopeFeign organScopeFeign;
+    @Resource
+    private RabbitTemplate rabbitTemplate;
     @Override
     @Transactional
     public void save(MailingSaveDTO mailingSaveDTO) {
@@ -101,23 +108,17 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
         //3,存入数据库
         save(orderEntity);
         //4，存入成功，给运递员分发任务
-//        CourierTaskEntity courierTaskEntity = CourierTaskEntity.builder()
-//                .address(mailingSaveDTO.getReceiverAddress())
-//                .status(CourierTaskStatusEnum.CREATED)
-//                .itemInfo(mailingSaveDTO.getItemInfo())
-//                .courierId(1145141919810L)
-//                .build();
-        //你可以发消息后面。
-        CourierTaskDTO courierCreateTaskDTO = CourierTaskDTO.builder()
+        DispatchTaskMsgDTO dispatchTaskMsgDTO = DispatchTaskMsgDTO.builder()
                 .address(senderAddress)
                 .latitude(senderLatitude)
                 .longitude(senderLongitude)
                 .phone(senderPhone)
                 .itemInfo(itemInfo)
                 .name(senderName)
-                .orderId(id).build();
-        courierTaskFeign.dispatchCourierTask(courierCreateTaskDTO);
-
+                .orderId(id)
+                .taskType(CourierTaskTypeEnum.PICK_UP)
+                .build();
+        rabbitTemplate.convertAndSend(COURIER_TASK_EXCHANGE,COURIER_TASK_CREATE_ROUTE_KEY,dispatchTaskMsgDTO);
         //不要判断成功与否，因为失败的话，就走全局异常处理器了。（简单场景下）
 //        courierTaskService.save(courierTaskEntity);
     }
@@ -127,6 +128,16 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
         update(new LambdaUpdateWrapper<OrderEntity>()
                 .eq(OrderEntity::getId,orderId)
                 .set(OrderEntity::getStatus, OrderStatusEnum.PROCESSING.getCode()));
+    }
+
+    @Override
+    public OrderDTO getByOrderId(String orderId) {
+        return toDTO(getById(orderId)) ;
+    }
+
+
+    public OrderDTO toDTO(OrderEntity orderEntity){
+        return BeanUtil.copyProperties(orderEntity, OrderDTO.class);
     }
 
 

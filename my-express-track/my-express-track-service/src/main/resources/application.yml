@@ -9,3 +9,7 @@ spring:
   data:
     mongodb:
       uri: mongodb://localhost:27017/my_express
+  rabbitmq:
+    host: localhost
+    port: 5672
+

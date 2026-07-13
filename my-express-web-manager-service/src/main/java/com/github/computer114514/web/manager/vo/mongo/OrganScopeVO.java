@@ -12,6 +12,6 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 public class OrganScopeVO {
-    private Long organId;
+    private Long id;
     private List<CoordinateDTO> coordinateList;
 }

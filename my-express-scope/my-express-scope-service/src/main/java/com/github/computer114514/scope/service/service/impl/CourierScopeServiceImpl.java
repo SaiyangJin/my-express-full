@@ -5,14 +5,13 @@ import cn.hutool.core.collection.CollUtil;
 import com.github.computer114514.common.dto.CoordinateDTO;
 
 import com.github.computer114514.courier.api.feign.CourierFeign;
-import com.github.computer114514.courier.domain.dto.CourierDTO;
+import com.github.computer114514.courier.domain.dto.courier.CourierDTO;
 import com.github.computer114514.scope.api.feign.CourierScopeFeign;
 import com.github.computer114514.scope.domain.dto.CourierScopeDTO;
 import com.github.computer114514.scope.domain.dto.CourierScopeSaveDTO;
 import com.github.computer114514.scope.service.entity.CourierScopeEntity;
 import com.github.computer114514.scope.service.repository.CourierScopeRepository;
 import jakarta.annotation.Resource;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.geo.Point;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.geo.GeoJsonPolygon;
@@ -21,7 +20,7 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 import org.springframework.data.mongodb.core.geo.GeoJsonPoint;
-import java.util.Collections;
+
 import java.util.List;
 
 @Service

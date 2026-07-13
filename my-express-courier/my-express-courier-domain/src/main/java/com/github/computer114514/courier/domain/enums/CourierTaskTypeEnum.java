@@ -1,7 +1,11 @@
 package com.github.computer114514.courier.domain.enums;
 
 import com.baomidou.mybatisplus.annotation.EnumValue;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import com.github.computer114514.common.enums.BaseEnum;
+
+import java.util.Objects;
 
 public enum CourierTaskTypeEnum implements BaseEnum {
     PICK_UP(1,"取件"),
@@ -17,6 +21,7 @@ public enum CourierTaskTypeEnum implements BaseEnum {
     }
 
     @Override
+    @JsonValue
     public Integer getCode() {
         return this.code;
     }
@@ -26,11 +31,11 @@ public enum CourierTaskTypeEnum implements BaseEnum {
         return this.type;
     }
 
-
-    public static CourierTaskQueryTypeEnum getByCode(int code){
-        CourierTaskQueryTypeEnum[] values = CourierTaskQueryTypeEnum.values();
-        for (CourierTaskQueryTypeEnum value : values) {
-            if(value.getCode()==code){
+    @JsonCreator
+    public static CourierTaskTypeEnum getByCode(Integer code){
+        CourierTaskTypeEnum[] values = CourierTaskTypeEnum.values();
+        for (CourierTaskTypeEnum value : values) {
+            if(Objects.equals(value.getCode(), code)){
                 return value;
             }
         }

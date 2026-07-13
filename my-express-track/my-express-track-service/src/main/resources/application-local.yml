@@ -3,3 +3,6 @@ spring:
     authentication:
       username: neo4j
       password: xiaohuile886
+  rabbitmq:
+    username: computer114514
+    password: 123456

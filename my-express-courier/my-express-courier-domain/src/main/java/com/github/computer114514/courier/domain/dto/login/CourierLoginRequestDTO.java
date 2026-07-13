@@ -1,4 +1,4 @@
-package com.github.computer114514.courier.domain.dto;
+package com.github.computer114514.courier.domain.dto.login;
 
 import lombok.Data;
 

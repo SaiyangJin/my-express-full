@@ -2,10 +2,11 @@ package com.github.computer114514.courier.api.feign;
 
 import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
-import com.github.computer114514.courier.domain.dto.*;
-import com.github.computer114514.courier.domain.dto.save.CourierCreateDTO;
-import com.github.computer114514.courier.domain.dto.save.CourierUpdateDTO;
-import org.springframework.stereotype.Component;
+import com.github.computer114514.courier.domain.dto.courier.CourierDTO;
+import com.github.computer114514.courier.domain.dto.login.CourierLoginRequestDTO;
+import com.github.computer114514.courier.domain.dto.login.CourierLoginResponseDTO;
+import com.github.computer114514.courier.domain.dto.courier.CourierCreateDTO;
+import com.github.computer114514.courier.domain.dto.courier.CourierUpdateDTO;
 
 import java.util.List;
 public interface CourierFeign {

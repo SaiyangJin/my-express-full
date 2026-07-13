@@ -80,6 +80,11 @@
             <artifactId>my-express-user-service</artifactId>
             <version>1.0-SNAPSHOT</version>
         </dependency>
+        <!--   获取签名用的阿里云依赖     -->
+        <dependency>
+            <groupId>com.aliyun.oss</groupId>
+            <artifactId>aliyun-sdk-oss</artifactId>
+        </dependency>
     </dependencies>
 
 </project>
