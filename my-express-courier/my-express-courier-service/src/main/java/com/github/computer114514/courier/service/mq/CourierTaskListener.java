@@ -11,7 +11,7 @@ import static com.github.computer114514.common.constant.RabbitMqConstant.COURIER
 public class CourierTaskListener {
     @Resource
     private CourierTaskFeign courierTaskFeign;
-//    @RabbitListener(queues = COURIER_TASK_CREATE_QUEUE)
+    @RabbitListener(queues = COURIER_TASK_CREATE_QUEUE)
     public void dispatchTaskListener(DispatchTaskMsgDTO dispatchTaskMsgDTO){
         CourierTaskDTO courierTaskDTO = BeanUtil.copyProperties(dispatchTaskMsgDTO, CourierTaskDTO.class);
         courierTaskFeign.dispatchCourierTask(courierTaskDTO);

@@ -8,9 +8,9 @@ public class BaseInfoVO {
 
     private String account;
 
-    private  String userName;
+    private  String name;
 
-    private String phoneNumber;
+    private String phone;
 
     private String image;
 }

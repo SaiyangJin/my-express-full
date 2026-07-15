@@ -4,11 +4,10 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.digest.DigestUtil;
-import com.baomidou.mybatisplus.extension.service.IService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.computer114514.common.enums.LoginExceptionEnum;
 import com.github.computer114514.common.exception.MyWebException;
-import com.github.computer114514.common.utils.JwtUtil;
+import com.github.computer114514.common.utils.JwtUtils.JwtUtil;
 import com.github.computer114514.user.api.feign.UserFeign;
 import com.github.computer114514.user.domain.dto.UserInfoDTO;
 import com.github.computer114514.user.domain.dto.UserLoginDTO;
@@ -51,9 +50,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
         }
         //6,成功，生成token，封装实体类一并返回
         UserInfoDTO userInfoVO = new UserInfoDTO();
-        userInfoVO.setUserName(userEntity.getUserName());
+        userInfoVO.setName(userEntity.getUserName());
         userInfoVO.setAccount(userEntity.getAccount());
-        userInfoVO.setPhoneNumber(userEntity.getPhoneNumber());
+        userInfoVO.setPhone(userEntity.getPhoneNumber());
         userInfoVO.setId(userEntity.getId());
         String token=null;
         try {

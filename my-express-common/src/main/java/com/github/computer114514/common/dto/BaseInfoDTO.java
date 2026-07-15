@@ -15,9 +15,9 @@ public class BaseInfoDTO {
     /**
      * 用户名
      */
-    private  String userName;
+    private  String name;
     /**
      * 手机号
      */
-    private String phoneNumber;
+    private String phone;
 }

@@ -1,0 +1,16 @@
+package com.github.computer114514.domain.dto;
+
+import lombok.Data;
+
+@Data
+public class DriverUpdateDTO {
+    private Long id;
+
+    private String name;
+
+    private Long organId; // 所属机构
+
+    private String phone;
+
+
+}

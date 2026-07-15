@@ -5,6 +5,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.github.computer114514.common.dto.BaseInfoDTO;
 import com.github.computer114514.common.utils.HolderUtil;
+import com.github.computer114514.common.utils.JwtProperties;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -14,44 +15,24 @@ import org.springframework.web.servlet.HandlerInterceptor;
 
 @Component
 public abstract class TokenInterceptor implements HandlerInterceptor {
-
     @Resource
-    private HolderUtil holderUtil;
+    protected JwtProperties jwtProperties;
+
+
 
      String[] whiteLists=new String[]{
-             "/auth/login",
-        "/courier/login"
+                "/auth/login",
+            "/courier/login",
+             "/driver/login",
+             "/driver/captcha"
      };
     @Override
-    public  boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-        //request请求中，如果是登录请求，直接放行，如果不在白名单，就要验证token哦。
-        String requestURI = request.getRequestURI();
-        if(ArrayUtil.contains(whiteLists,requestURI)){
-            return true;
-        }
-        //注意！token一定要截取。因为有bearer
-        if(ObjectUtil.isEmpty(request.getHeader("Authorization"))){
-            return false;
-        }
-        String token=request.getHeader("Authorization");
-        if(StrUtil.startWith(token,"Bearer ")){
-            token = StrUtil.sub(token,7,request.getHeader("Authorization").length());
-        }
-        //校验token咯。
-        BaseInfoDTO baseInfoDTO;
-        try {
-            baseInfoDTO = checkToken(token);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        if(ObjectUtil.isEmpty(baseInfoDTO)){
-            return false;
-        }
-        //恭喜，校验通过，存储到线程中
-        holderUtil.save(baseInfoDTO);
-        //放行
-        return true;
+    public abstract   boolean  preHandle(HttpServletRequest request, HttpServletResponse response, Object handler);
+
+    abstract public <T extends BaseInfoDTO> T checkToken(String token);
+
+    public boolean inWhiteList(String url){
+        return ArrayUtil.contains(whiteLists, url);
     }
 
-    abstract public BaseInfoDTO checkToken(String token);
 }

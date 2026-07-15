@@ -1,7 +1,9 @@
-package com.github.computer114514.common.utils;
+package com.github.computer114514.common.utils.JwtUtils;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.convert.Convert;
 import com.github.computer114514.common.dto.BaseInfoDTO;
+import com.github.computer114514.common.utils.JwtProperties;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -12,29 +14,19 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Map;
 
 @Component
-public class JwtUtil {
+public class JwtUtil <T extends BaseInfoDTO>{
     @Resource
-    private JwtProperties jwtProperties;
+    protected JwtProperties jwtProperties;
 
-    public String generateToken(BaseInfoDTO baseInfoDTO){
-        //那么到底怎么制作token?
-//        JwtBuilder jwtBuilder = new JwtBuilder();
-//        jwtBuilder.setHeaderParam("userInfo",);
-
-        String userName = baseInfoDTO.getUserName();
-        String account = baseInfoDTO.getAccount();
-        String phoneNumber = baseInfoDTO.getPhoneNumber();
-
-        HashMap<String, Object> claims = new HashMap<>();
-        claims.put("userName",userName);
-        claims.put("account",account);
-        claims.put("phoneNumber",phoneNumber);
-
+    public String generateToken(T baseInfoDTO){
+        Map<String, Object> baseInfoDTOMap = BeanUtil.beanToMap(baseInfoDTO);
+        //这样就可以把BaseInfoDTO变成Claims了
+        HashMap<String, Object> claims = new HashMap<>(baseInfoDTOMap);
         //生成sk,不接受铭文字符串了，必须要转化为sk，才能签名。。。。
         SecretKey secretKey = Keys.hmacShaKeyFor(jwtProperties.getJwtSecretKey().getBytes(StandardCharsets.UTF_8));
-
 
         return Jwts.builder()
 //                .setPayload(userInfoDTO.toString())
@@ -70,9 +62,9 @@ public class JwtUtil {
         String id = claims.getSubject();
 
         BaseInfoDTO userInfoDTO = new BaseInfoDTO();
-        userInfoDTO.setUserName(userName);
+        userInfoDTO.setName(userName);
         userInfoDTO.setAccount(account);
-        userInfoDTO.setPhoneNumber(phoneNumber);
+        userInfoDTO.setPhone(phoneNumber);
         userInfoDTO.setId(Convert.toLong(id));
 
         return  userInfoDTO;

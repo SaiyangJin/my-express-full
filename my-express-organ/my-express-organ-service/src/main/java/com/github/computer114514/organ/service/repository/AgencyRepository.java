@@ -2,6 +2,7 @@ package com.github.computer114514.organ.service.repository;
 
 
 //营业部的crud操作
+
 import com.github.computer114514.organ.service.entity.neo4j.node.AgencyNodeEntity;
 import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;

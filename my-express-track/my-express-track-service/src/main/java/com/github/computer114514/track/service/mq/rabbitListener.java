@@ -12,7 +12,7 @@ import static com.github.computer114514.common.constant.RabbitMqConstant.ROUTE_P
 public class rabbitListener {
     @Resource
     private TrackService trackService;
-//    @RabbitListener(queues = ROUTE_PLAN_CREATE_QUEUE)
+    @RabbitListener(queues = ROUTE_PLAN_CREATE_QUEUE)
     public void routePlan(RouteMsgDTO routeMsgDTO){
         System.out.println(routeMsgDTO);
         RouteDTO routeDTO = BeanUtil.copyProperties(routeMsgDTO, RouteDTO.class);

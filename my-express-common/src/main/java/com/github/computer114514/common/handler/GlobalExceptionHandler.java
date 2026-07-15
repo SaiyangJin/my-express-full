@@ -4,6 +4,7 @@ import cn.hutool.core.util.ObjectUtil;
 import com.github.computer114514.common.entity.ResponseEntity;
 import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.common.exception.MyWebException;
+import io.jsonwebtoken.ExpiredJwtException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -38,5 +39,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Void> handleRuntimeException(RuntimeException e){
         log.warn("系统错误！",e);
         return ResponseEntity.error("系统错误~",500);
+    }
+    @ExceptionHandler(ExpiredJwtException.class)
+    public ResponseEntity<Void> handleExpiredJwtException(ExpiredJwtException e){
+        return ResponseEntity.error("登录超时~请重新登录",401);
     }
 }

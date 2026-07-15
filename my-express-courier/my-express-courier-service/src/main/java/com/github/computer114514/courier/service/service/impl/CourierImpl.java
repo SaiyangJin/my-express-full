@@ -13,7 +13,7 @@ import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
 import com.github.computer114514.common.enums.LoginExceptionEnum;
 import com.github.computer114514.common.exception.MyWebException;
-import com.github.computer114514.common.utils.JwtUtil;
+import com.github.computer114514.common.utils.JwtUtils.JwtUtil;
 import com.github.computer114514.courier.api.feign.CourierFeign;
 import com.github.computer114514.courier.domain.dto.courier.CourierBaseInfoDTO;
 import com.github.computer114514.courier.domain.dto.courier.CourierDTO;
@@ -70,9 +70,9 @@ public class CourierImpl extends ServiceImpl<CourierMapper, CourierEntity> imple
         }
         //6,成功，生成token，封装实体类一并返回
         CourierBaseInfoDTO courierInfoVO = new CourierBaseInfoDTO();
-        courierInfoVO.setUserName(courierEntity.getName());
+        courierInfoVO.setName(courierEntity.getName());
         courierInfoVO.setAccount(courierEntity.getAccount());
-        courierInfoVO.setPhoneNumber(courierEntity.getPhone());
+        courierInfoVO.setPhone(courierEntity.getPhone());
         courierInfoVO.setId(courierEntity.getId());
         courierInfoVO.setImage(courierEntity.getAppImage());
         String token=null;

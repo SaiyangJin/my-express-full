@@ -11,6 +11,7 @@ import com.github.computer114514.common.utils.HolderUtil;
 import com.github.computer114514.courier.api.feign.CourierFeign;
 import com.github.computer114514.courier.api.feign.CourierTaskFeign;
 
+import com.github.computer114514.courier.domain.dto.courier.CourierBaseInfoDTO;
 import com.github.computer114514.courier.domain.dto.courier.CourierDTO;
 import com.github.computer114514.courier.domain.dto.task.CourierTaskDTO;
 import com.github.computer114514.courier.domain.dto.task.PickUpDTO;
@@ -41,7 +42,7 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
     @Resource
     private CourierScopeFeign courierScopeFeign;
     @Resource
-    private HolderUtil holderUtil;
+    private HolderUtil<CourierBaseInfoDTO> holderUtil;
     @Resource
     private RabbitTemplate rabbitTemplate;
     @Override
