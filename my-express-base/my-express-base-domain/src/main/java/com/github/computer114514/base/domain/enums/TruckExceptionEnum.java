@@ -1,0 +1,35 @@
+package com.github.computer114514.base.domain.enums;
+
+import com.github.computer114514.common.enums.BaseExceptionEnum;
+
+public enum TruckExceptionEnum implements BaseExceptionEnum {
+    //顺延就是3吧，运递员错误码
+    NUMBER_EXIST(11001,"操作失败：车牌号已存在"),
+    CAR_NOT_FOUND(11002,"删除失败：车辆不存在或已被删除");
+
+    private final int code;
+    private final String msg;
+    private final int status;
+
+    TruckExceptionEnum(int code, String msg){
+        this.code=code;
+        this.msg=msg;
+        this.status=500;
+        //一直是500，有需要再
+    }
+
+    @Override
+    public Integer getStatus() {
+        return this.status;
+    }
+
+    @Override
+    public Integer getCode() {
+        return this.code;
+    }
+
+    @Override
+    public String getValue() {
+        return this.msg;
+    }
+}

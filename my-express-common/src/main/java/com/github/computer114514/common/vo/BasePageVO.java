@@ -7,7 +7,7 @@ import lombok.experimental.SuperBuilder;
 import java.util.List;
 @Data
 public class BasePageVO<T>{
-    private Integer count;
+    private Long count;
 
     private List<T> list;
 }

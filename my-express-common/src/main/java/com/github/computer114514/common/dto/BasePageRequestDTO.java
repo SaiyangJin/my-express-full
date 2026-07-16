@@ -9,8 +9,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class BasePageRequestDTO {
-    @NotNull(message = "请输入一页数据量")
     private Integer pageSize;
-    @NotNull(message = "请输入页码")
     private Integer pageNum;
 }

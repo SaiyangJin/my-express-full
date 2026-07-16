@@ -39,6 +39,9 @@
         <module>my-express-driver/my-express-driver-api</module>
         <module>my-express-driver/my-express-driver-service</module>
         <module>my-express-driver/my-express-driver-domain</module>
+        <module>my-express-base/my-express-base-api</module>
+        <module>my-express-base/my-express-base-domain</module>
+        <module>my-express-base/my-express-base-service</module>
 
 
     </modules>

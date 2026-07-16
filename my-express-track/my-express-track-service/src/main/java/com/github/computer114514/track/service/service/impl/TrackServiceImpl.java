@@ -5,9 +5,9 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.github.computer114514.organ.api.feign.OrganFeign;
 import com.github.computer114514.organ.domain.dto.OrganDTO;
+import com.github.computer114514.track.api.TrackFeign;
 import com.github.computer114514.track.service.entity.route.RouteEntity;
 import com.github.computer114514.track.service.repository.RouteRepository;
-import com.github.computer114514.track.service.service.TrackService;
 import dto.RouteDTO;
 import enums.TrackExceptionEnum;
 import jakarta.annotation.Resource;
@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-public class TrackServiceImpl implements TrackService {
+public class TrackServiceImpl implements TrackFeign {
 @Resource
 private RouteRepository routeRepository;
 @Resource

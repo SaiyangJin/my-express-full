@@ -97,7 +97,7 @@ public class TransportLineRepositoryImpl  implements TransportLineRepository {
                             .build();
                 }).all().stream().toList();
         BasePageVO<TransportLineDTO> transportLineDTOBasePageVO = new BasePageVO<>();
-        transportLineDTOBasePageVO.setCount(transportLineDTOList.size());
+        transportLineDTOBasePageVO.setCount((long)transportLineDTOList.size());
         transportLineDTOBasePageVO.setList(transportLineDTOList);
         return transportLineDTOBasePageVO;
 

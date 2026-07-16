@@ -1,7 +1,7 @@
 package com.github.computer114514.track.service.mq;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.github.computer114514.track.service.service.TrackService;
+import com.github.computer114514.track.api.TrackFeign;
 import dto.RouteDTO;
 import dto.RouteMsgDTO;
 import jakarta.annotation.Resource;
@@ -11,7 +11,7 @@ import static com.github.computer114514.common.constant.RabbitMqConstant.ROUTE_P
 
 public class rabbitListener {
     @Resource
-    private TrackService trackService;
+    private TrackFeign trackService;
     @RabbitListener(queues = ROUTE_PLAN_CREATE_QUEUE)
     public void routePlan(RouteMsgDTO routeMsgDTO){
         System.out.println(routeMsgDTO);
