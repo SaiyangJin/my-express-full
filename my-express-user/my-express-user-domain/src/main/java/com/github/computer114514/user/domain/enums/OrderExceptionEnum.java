@@ -1,6 +1,6 @@
 package com.github.computer114514.user.domain.enums;
 
-import com.github.computer114514.common.enums.BaseExceptionEnum;
+import com.github.computer114514.common.enums.interfaces.BaseExceptionEnum;
 
 public enum OrderExceptionEnum implements BaseExceptionEnum {
     SENDER_NOT_SERVICE(7001,"您的位置不在服务范围,抱歉!"),

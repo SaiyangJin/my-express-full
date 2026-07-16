@@ -1,7 +1,6 @@
 package com.github.computer114514.common.enums;
 
-import com.github.computer114514.common.enums.BaseEnum;
-import com.github.computer114514.common.enums.BaseExceptionEnum;
+import com.github.computer114514.common.enums.interfaces.BaseExceptionEnum;
 
 public enum LoginExceptionEnum implements BaseExceptionEnum {
     ACCOUNT_PASSWORD_ERROR(1001,"账号或密码错误！"),

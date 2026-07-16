@@ -1,6 +1,6 @@
 package com.github.computer114514.scope.domain.enums;
 
-import com.github.computer114514.common.enums.BaseExceptionEnum;
+import com.github.computer114514.common.enums.interfaces.BaseExceptionEnum;
 
 public enum OrganScopeException implements BaseExceptionEnum {
     ORGAN_NOT_FOUND(6001,"机构不存在!"),

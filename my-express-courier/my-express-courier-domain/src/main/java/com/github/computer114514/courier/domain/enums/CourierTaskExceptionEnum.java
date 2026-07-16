@@ -1,8 +1,7 @@
 package com.github.computer114514.courier.domain.enums;
 
 import com.baomidou.mybatisplus.annotation.EnumValue;
-import com.github.computer114514.common.enums.BaseEnum;
-import com.github.computer114514.common.enums.BaseExceptionEnum;
+import com.github.computer114514.common.enums.interfaces.BaseExceptionEnum;
 
 public enum CourierTaskExceptionEnum implements BaseExceptionEnum {
     TASK_BELONG_ERROR(5001,"无权限处理当前任务"),

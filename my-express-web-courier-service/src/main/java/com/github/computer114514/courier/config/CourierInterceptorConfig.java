@@ -2,10 +2,12 @@ package com.github.computer114514.courier.config;
 
 import com.github.computer114514.courier.interceptor.CourierInterceptor;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @RequiredArgsConstructor
-public class InterceptorConfig implements WebMvcConfigurer {
+@Configuration
+public class CourierInterceptorConfig implements WebMvcConfigurer {
     private final  CourierInterceptor courierInterceptor;
 
     @Override

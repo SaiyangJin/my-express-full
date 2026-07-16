@@ -1,6 +1,6 @@
 package com.github.computer114514.organ.domain.enums;
 
-import com.github.computer114514.common.enums.BaseExceptionEnum;
+import com.github.computer114514.common.enums.interfaces.BaseExceptionEnum;
 
 public enum OrganExceptionEnum implements BaseExceptionEnum {
     //顺延就是4吧，机构错误码

@@ -79,6 +79,8 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
                 .taskType(courierTaskDTO.getTaskType())
                 .phone(courierTaskDTO.getPhone())
                 .itemInfo(courierTaskDTO.getItemInfo())
+                .estimateVolume(courierTaskDTO.getEstimateVolume())
+                .estimateWeight(courierTaskDTO.getEstimateWeight())
                 .orderId(courierTaskDTO.getOrderId()).build();
         save(courierTaskEntity);
     }
@@ -139,7 +141,6 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
 //        String orderId = courierTaskEntity.getOrderId();
         //5.3更新任务状态
         updateById(courierTaskEntity);
-
 
     }
 }

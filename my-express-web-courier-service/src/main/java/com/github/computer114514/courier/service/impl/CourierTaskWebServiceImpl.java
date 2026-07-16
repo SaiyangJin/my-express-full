@@ -12,6 +12,7 @@ import com.github.computer114514.courier.vo.CourierTaskSimpleVO;
 import com.github.computer114514.courier.vo.CourierTaskVO;
 import com.github.computer114514.courier.vo.PickUpVO;
 import com.github.computer114514.oms.api.feign.OrderFeign;
+import com.github.computer114514.oms.domain.dto.OrderDTO;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -21,8 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-import static com.github.computer114514.common.constant.RabbitMqConstant.ROUTE_PLAN_CREATE_ROUTE_KEY;
-import static com.github.computer114514.common.constant.RabbitMqConstant.ROUTE_PLAN_EXCHANGE;
+import static com.github.computer114514.common.constant.RabbitMqConstant.*;
 
 @Service
 public class CourierTaskWebServiceImpl  implements CourierTaskService {
@@ -77,10 +77,11 @@ public class CourierTaskWebServiceImpl  implements CourierTaskService {
         //3,订单状态设置
         String orderId = courierTaskDTO.getOrderId();
         orderFeign.onPickUp(orderId);
+        OrderDTO orderDTO = orderFeign.getByOrderId(orderId);
         //4,接着，发消息路线规划哦。
         RouteMsgDTO routeMsgDTO = new RouteMsgDTO();
-        routeMsgDTO.setStartBid(routeMsgDTO.getStartBid());
-        routeMsgDTO.setEndBid(routeMsgDTO.getEndBid());
+        routeMsgDTO.setStartBid(orderDTO.getSenderOrganId());
+        routeMsgDTO.setEndBid(orderDTO.getReceiverOrganId());
         routeMsgDTO.setOrderId(orderId);
         rabbitTemplate.convertAndSend(ROUTE_PLAN_EXCHANGE,ROUTE_PLAN_CREATE_ROUTE_KEY,routeMsgDTO);
     }

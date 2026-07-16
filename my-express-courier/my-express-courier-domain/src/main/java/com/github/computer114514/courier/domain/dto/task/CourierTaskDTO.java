@@ -19,4 +19,6 @@ public class CourierTaskDTO {
     private Double latitude;
     private String credImages;
     private CourierTaskStatusEnum status;
+    private Integer estimateWeight;
+    private Integer estimateVolume;
 }

@@ -14,4 +14,6 @@ public class MailingSaveDTO {
     private String receiverPhone;
     private String receiverAddress;
     private String itemInfo;
+    private Integer weight;
+    private Integer volume;
 }

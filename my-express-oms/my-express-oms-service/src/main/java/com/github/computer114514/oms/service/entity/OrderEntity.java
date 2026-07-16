@@ -41,4 +41,9 @@ public class OrderEntity extends BaseEntity {
    private Double receiverLongitude;
    private Double receiverLatitude;
 
+   private Integer estimateWeight;
+   private Integer estimateVolume;
+   private Integer weight;
+   private Integer volume;
+
 }

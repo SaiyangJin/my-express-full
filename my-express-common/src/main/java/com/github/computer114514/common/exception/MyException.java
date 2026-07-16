@@ -1,6 +1,6 @@
 package com.github.computer114514.common.exception;
 
-import com.github.computer114514.common.enums.BaseExceptionEnum;
+import com.github.computer114514.common.enums.interfaces.BaseExceptionEnum;
 import lombok.Getter;
 
 @Getter

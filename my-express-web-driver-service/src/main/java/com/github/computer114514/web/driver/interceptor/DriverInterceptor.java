@@ -4,11 +4,14 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.github.computer114514.common.dto.BaseInfoDTO;
+import com.github.computer114514.common.enums.BaseException;
+import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.interceptor.TokenInterceptor;
 import com.github.computer114514.common.utils.HolderUtil;
 import com.github.computer114514.common.utils.JwtProperties;
 import com.github.computer114514.common.utils.JwtUtils.JwtUtil;
 import com.github.computer114514.domain.dto.DriverBaseInfoDTO;
+import com.github.computer114514.domain.enums.DriverManagerExceptionEnum;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -21,6 +24,7 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.sql.Driver;
 @Component
+
 public class DriverInterceptor extends TokenInterceptor {
     @Resource
     private JwtProperties jwtProperties;
@@ -35,7 +39,7 @@ public class DriverInterceptor extends TokenInterceptor {
         }
         //注意！token一定要截取。因为有bearer
         if(ObjectUtil.isEmpty(request.getHeader("Authorization"))){
-            return false;
+            throw new MyWebException(BaseException.TOKEN_VALID_FAILED);
         }
         String token=request.getHeader("Authorization");
         if(StrUtil.startWith(token,"Bearer ")){
@@ -47,10 +51,10 @@ public class DriverInterceptor extends TokenInterceptor {
         try {
             driverBaseInfoDTO = checkToken(token);
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new MyWebException(BaseException.TOKEN_VALID_FAILED);
         }
         if(ObjectUtil.isEmpty(driverBaseInfoDTO)){
-            return false;
+            throw new MyWebException(BaseException.TOKEN_VALID_FAILED);
         }
         //恭喜，校验通过，存储到线程中
         holderUtil.save(driverBaseInfoDTO);

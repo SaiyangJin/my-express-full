@@ -27,7 +27,6 @@ public class UserTokenInterceptor extends TokenInterceptor {
     private JwtProperties jwtProperties;
     @Resource
     private HolderUtil<UserBaseInfoDTO> holderUtil;
-
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         //request请求中，如果是登录请求，直接放行，如果不在白名单，就要验证token哦。

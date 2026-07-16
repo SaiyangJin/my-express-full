@@ -1,7 +1,7 @@
 package com.github.computer114514.organ.domain.enums;
 
 import com.baomidou.mybatisplus.annotation.EnumValue;
-import com.github.computer114514.common.enums.BaseEnum;
+import com.github.computer114514.common.enums.interfaces.BaseEnum;
 
 public enum OrganTypeEnum implements BaseEnum {
     AGENCY(3,"AGENCY"),

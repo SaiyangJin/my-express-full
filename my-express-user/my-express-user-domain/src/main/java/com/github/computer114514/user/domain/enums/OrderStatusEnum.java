@@ -1,7 +1,7 @@
 package com.github.computer114514.user.domain.enums;
 
 import com.baomidou.mybatisplus.annotation.EnumValue;
-import com.github.computer114514.common.enums.BaseEnum;
+import com.github.computer114514.common.enums.interfaces.BaseEnum;
 
 public enum OrderStatusEnum implements BaseEnum {
     CREATED(1,"未取件"),

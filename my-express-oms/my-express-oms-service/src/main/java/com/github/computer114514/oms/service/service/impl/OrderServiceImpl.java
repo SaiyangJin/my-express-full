@@ -1,6 +1,7 @@
 package com.github.computer114514.oms.service.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.PhoneUtil;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -55,6 +56,8 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
         String senderName = mailingSaveDTO.getSenderName();
         String senderAddress = mailingSaveDTO.getSenderAddress();
         String senderPhone = mailingSaveDTO.getSenderPhone();
+        Integer weight = mailingSaveDTO.getWeight();
+        Integer volume = mailingSaveDTO.getVolume();
 
 
         //检查手机号
@@ -104,6 +107,8 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
                 .receiverLongitude(receiverLongitude)
                 .receiverName(receiverName)
                 .receiverPhone(receiverPhone)
+                .estimateWeight(weight)
+                .estimateVolume(volume)
                 .itemInfo(itemInfo).build();
         //3,存入数据库
         save(orderEntity);
@@ -117,6 +122,8 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
                 .name(senderName)
                 .orderId(id)
                 .taskType(CourierTaskTypeEnum.PICK_UP)
+                .estimateWeight(weight)
+                .estimateVolume(volume)
                 .build();
         rabbitTemplate.convertAndSend(COURIER_TASK_EXCHANGE,COURIER_TASK_CREATE_ROUTE_KEY,dispatchTaskMsgDTO);
         //不要判断成功与否，因为失败的话，就走全局异常处理器了。（简单场景下）

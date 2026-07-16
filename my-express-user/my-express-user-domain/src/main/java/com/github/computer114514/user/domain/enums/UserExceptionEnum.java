@@ -1,6 +1,6 @@
 package com.github.computer114514.user.domain.enums;
 
-import com.github.computer114514.common.enums.BaseExceptionEnum;
+import com.github.computer114514.common.enums.interfaces.BaseExceptionEnum;
 
 public enum UserExceptionEnum implements BaseExceptionEnum {
     //一个中转站

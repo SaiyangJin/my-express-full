@@ -1,14 +1,12 @@
 package com.github.computer114514.courier.interceptor;
 
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import com.github.computer114514.common.dto.BaseInfoDTO;
+import com.github.computer114514.common.enums.BaseException;
+import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.interceptor.TokenInterceptor;
 import com.github.computer114514.common.utils.HolderUtil;
-import com.github.computer114514.common.utils.JwtProperties;
-import com.github.computer114514.common.utils.JwtUtils.JwtUtil;
 import com.github.computer114514.courier.domain.dto.courier.CourierBaseInfoDTO;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -35,7 +33,8 @@ public class CourierInterceptor extends TokenInterceptor {
         }
         //注意！token一定要截取。因为有bearer
         if(ObjectUtil.isEmpty(request.getHeader("Authorization"))){
-            return false;
+            throw new MyWebException(BaseException.TOKEN_VALID_FAILED);
+
         }
         String token=request.getHeader("Authorization");
         if(StrUtil.startWith(token,"Bearer ")){

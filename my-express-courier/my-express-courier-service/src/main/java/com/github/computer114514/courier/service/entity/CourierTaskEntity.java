@@ -65,6 +65,11 @@ public class CourierTaskEntity extends BaseEntity {
     @TableField("item_info")
     private String itemInfo;
 
+    @TableField("estimate_weight")
+    private Integer estimateWeight;
+
+    @TableField("estimate_volume")
+    private Integer estimateVolume;
     /**
      * 凭证列表
      */

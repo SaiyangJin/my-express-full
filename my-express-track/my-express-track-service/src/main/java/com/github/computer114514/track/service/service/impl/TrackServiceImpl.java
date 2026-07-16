@@ -1,5 +1,7 @@
 package com.github.computer114514.track.service.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -26,24 +28,30 @@ public class TrackServiceImpl implements TrackFeign {
 private RouteRepository routeRepository;
 @Resource
 private MongoTemplate mongoTemplate;
-
+@Resource
+private OrganFeign organFeign;
 
     @Override
 //    public void create(Long startBid, Long endBid) {
-    public void create(RouteDTO routeDTO) {
+    public void create(RouteDTO routeDTO) throws RuntimeException{
         //你这可以在前端校验啊，机构问题，如果不是营业部就返回不在营业范围，这是前端干的事情哦，不应该在rabbitmq的接受者干，因为不好返回错误给前端。
-
+        Long startBid = routeDTO.getStartBid();
+        Long endBid = routeDTO.getEndBid();
+        String orderId = routeDTO.getOrderId();
         //1,处理机构
-//        if(ObjectUtil.hasEmpty(startBid,endBid)){
-//            //如果有空的，就抛异常错误。
-//            throw new RuntimeException(TrackExceptionEnum.ORGAN_ERROR.getValue());
-//        }
-//        OrganDTO startOrgan = organFeign.getById(startBid);
-//        OrganDTO endOrgan = organFeign.getById(endBid);
-//        if(startOrgan.getType())
+        if(ObjectUtil.hasEmpty(startBid,endBid, orderId)){
+            throw new RuntimeException();
+        }
 
-        //2,调用规划路线
-        List<Map<String, Object>> organList = routeRepository.findShortestPathNodes(routeDTO.getStartBid(), routeDTO.getEndBid());
+        OrganDTO startOrganId = organFeign.getById(startBid);
+        OrganDTO endOrganId = organFeign.getById(endBid);
+        if(ObjectUtil.hasEmpty(startOrganId,endOrganId)){
+            throw new RuntimeException();
+        }
+        List<Map<String, Object>> organList = routeRepository.findShortestPathNodes(startBid, endBid);
+        if(CollUtil.isEmpty(organList)){
+            throw new RuntimeException();
+        }
         //3,把存储之后的实体对象存入MongoDB(GeoStrLineString)
         RouteEntity routeEntity = new RouteEntity();
         //3.1构建geoJsonLineString
@@ -58,7 +66,7 @@ private MongoTemplate mongoTemplate;
         routeEntity.setLine(geoJsonLineString);
         routeEntity.setStartId(routeEntity.getStartId());
         routeEntity.setEndId(routeEntity.getEndId());
-        routeEntity.setOrderId(routeDTO.getOrderId());
+        routeEntity.setOrderId(orderId);
         //4，存入数据库
         mongoTemplate.save(routeEntity);
     }

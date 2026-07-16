@@ -26,4 +26,8 @@ public class CourierTaskVO {
     private String phone;
 
     private String address;
+
+    private Integer estimateVolume;
+
+    private Integer estimateWeight;
 }

@@ -1,6 +1,6 @@
 package com.github.computer114514.courier.domain.enums;
 
-import com.github.computer114514.common.enums.BaseExceptionEnum;
+import com.github.computer114514.common.enums.interfaces.BaseExceptionEnum;
 
 public enum CourierManagerExceptionEnum implements BaseExceptionEnum {
     //顺延就是3吧，运递员错误码

@@ -3,7 +3,7 @@ package com.github.computer114514.courier.domain.enums;
 import com.baomidou.mybatisplus.annotation.EnumValue;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import com.github.computer114514.common.enums.BaseEnum;
+import com.github.computer114514.common.enums.interfaces.BaseEnum;
 
 import java.util.Objects;
 

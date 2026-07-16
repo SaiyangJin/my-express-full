@@ -1,7 +1,9 @@
 package com.github.computer114514.user.vo;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 @Data
@@ -25,4 +27,8 @@ public class MailingSaveVO {
     private String receiverAddress;
     @NotBlank(message = "物品信息不能为空")
     private String itemInfo;
+    @NotNull(message = "物品重量不能为空")
+    private Integer weight;
+    @NotNull(message = "物品体积不能为空")
+    private Integer volume;
 }

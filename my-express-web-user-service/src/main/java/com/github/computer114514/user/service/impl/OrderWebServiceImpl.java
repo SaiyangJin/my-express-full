@@ -16,7 +16,6 @@ public class OrderWebServiceImpl implements OrderService {
     @Override
     public void mailingSave(MailingSaveVO mailingSaveVO) {
         MailingSaveDTO mailingSaveDTO = BeanUtil.copyProperties(mailingSaveVO, MailingSaveDTO.class);
-
         orderFeign.save(mailingSaveDTO);
 
     }
