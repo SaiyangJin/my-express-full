@@ -11,10 +11,11 @@ export const courierInfoStore=defineStore("courierInfo",()=>{
 	//不能重新赋值
 	const setInfo=(info)=>{
 		// courierInfo=info;
+		console.log("info",info)
 		courierInfo.id=info.id;
 		courierInfo.account=info.account;
-		courierInfo.userName=info.userName;
-		courierInfo.phoneNumber=info.phoneNumber;
+		courierInfo.userName=info.name;
+		courierInfo.phoneNumber=info.phone;
 		courierInfo.image=info.image;
 	}
 	const getInfo=async ()=>{

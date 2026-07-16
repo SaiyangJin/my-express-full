@@ -48,7 +48,17 @@
         <view class="info-item no-border">
           <text class="info-label">取件地址</text>
           <text class="info-value address-text">{{ taskDetail.address }}</text>
+		</view>
+        <view class="info-item no-border" >
+          <text class="info-label">预估重量</text>
+          <text class="info-value address-text">{{ taskDetail.estimateWeight }}</text>
+		  <text class="info-label">g</text>
         </view>
+		<view class="info-item no-border">
+		  <text class="info-label">预估体积</text>
+		  <text class="info-value address-text">{{ taskDetail.estimateVolume }}</text>
+		  <text class="info-label">cm^3</text>
+		</view>
       </view>
       <!-- 【上传取件图片组件 - 占位区域】 -->
       <view class="upload-card" v-if="taskDetail.status==1"> 
@@ -458,7 +468,6 @@ onLoad((options) => {
   .info-label {
     font-size: 28rpx;
     color: #888;
-    width: 160rpx;
     flex-shrink: 0; // 防止被挤压
   }
   
@@ -469,7 +478,10 @@ onLoad((options) => {
     flex: 1;
     
     &.phone-text { color: #2196f3; }
-    &.address-text { line-height: 1.5; }
+    &.address-text { 
+		line-height: 1.5; 
+		margin-right:60rpx
+		 ;}
   }
   
   .phone-box {
