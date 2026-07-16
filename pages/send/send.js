@@ -16,7 +16,9 @@ Page({
     receiverDetailAddress: '',
     
     // 物品数据
-    itemInfo: ''
+    itemInfo: '',
+    weight:'',
+    volume:''
   },
 
   // ================= 1. 寄件人输入事件 =================
@@ -55,6 +57,12 @@ Page({
   onItemInfoInput(e) {
     this.setData({ itemInfo: e.detail.value })
   },
+  onWeightInput(e){
+    this.setData({ weight: e.detail.value })
+  },
+  onVolumeInput(e){
+    this.setData({ volume: e.detail.value })
+  },
 
   // ================= 4. 提交表单 =================
   async handleSubmit() {
@@ -67,8 +75,8 @@ Page({
     if (!data.receiverName || !data.receiverPhone || data.receiverRegion.length === 0 || !data.receiverDetailAddress) {
       return wx.showToast({ title: '请完善收件人信息', icon: 'none' })
     }
-    if (!data.itemInfo) {
-      return wx.showToast({ title: '请输入物品名称', icon: 'none' })
+    if (!data.itemInfo||!data.weight||!data.volume) {
+      return wx.showToast({ title: '请输入物品完整信息', icon: 'none' })
     }
 
     // 将省市区数组和详细地址拼接成完整字符串 (例如: "浙江省杭州市西湖区文一西路1号")
@@ -86,7 +94,9 @@ Page({
       receiverPhone: data.receiverPhone,
       receiverAddress: fullReceiverAddress,
       
-      itemInfo: data.itemInfo
+      itemInfo: data.itemInfo,
+      weight: data.weight,
+      volume: data.volume,
     }
 
     wx.showLoading({ title: '提交中...' })

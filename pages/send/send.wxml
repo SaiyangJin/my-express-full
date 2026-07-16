@@ -69,6 +69,14 @@
       <text class="label">物品名称</text>
       <input class="input" placeholder="如：文件、衣物、数码产品" value="{{itemInfo}}" bindinput="onItemInfoInput" />
     </view>
+    <view class="input-group">
+      <text class="label">物品重量</text>
+      <input class="input" placeholder="预估物品重量(g)" value="{{weight}}" bindinput="onWeightInput" />
+    </view>
+    <view class="input-group">
+      <text class="label">物品体积</text>
+      <input class="input" placeholder="预估物品体积(平方厘米)" value="{{volume}}" bindinput="onVolumeInput" />
+    </view>
     
     <button class="submit-btn" bindtap="handleSubmit">确认提交订单</button>
   </view>
