@@ -1,4 +1,4 @@
-package com.github114514.base.service.entity;
+package com.github.computer114514.base.service.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
 import com.github.computer114514.base.domain.enums.TruckTypeEnum;
@@ -23,6 +23,8 @@ public class TruckEntity {
      */
     private String number;
 
+    private Long organId;
+
     /**
      * 车辆类型: 1-微卡, 2-轻卡, 3-中卡, 4-重卡, 5-半挂车
      */
@@ -41,13 +43,11 @@ public class TruckEntity {
     /**
      * 创建时间
      */
-    @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
     /**
      * 更新时间
      */
-    @TableField(fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updateTime;
 
     /**

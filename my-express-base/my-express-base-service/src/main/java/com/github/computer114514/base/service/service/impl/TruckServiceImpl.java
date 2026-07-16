@@ -1,7 +1,9 @@
-package com.github114514.base.service.service.impl;
+package com.github.computer114514.base.service.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.computer114514.base.api.feign.TruckFeign;
 import com.github.computer114514.base.domain.dto.TruckDTO;
 
@@ -9,8 +11,8 @@ import com.github.computer114514.base.domain.enums.TruckExceptionEnum;
 import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
 import com.github.computer114514.common.exception.MyException;
-import com.github114514.base.service.entity.TruckEntity;
-import com.github114514.base.service.mapper.TruckMapper;
+import com.github.computer114514.base.service.entity.TruckEntity;
+import com.github.computer114514.base.service.mapper.TruckMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
@@ -19,9 +21,9 @@ import org.springframework.util.StringUtils;
 import java.util.List;
 import java.util.stream.Collectors;
 
-@Service
 @RequiredArgsConstructor // 使用 Lombok 自动注入 final 字段
-public class TruckServiceImpl implements TruckFeign {
+@Service
+public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity> implements TruckFeign {
 
     private final TruckMapper truckMapper;
 
@@ -36,7 +38,7 @@ public class TruckServiceImpl implements TruckFeign {
         // 注意：createTime, updateTime, isDeleted 由 MyBatis-Plus 自动填充或数据库默认值处理
 
         // 3. 插入数据库
-        truckMapper.insert(entity);
+        save(entity);
     }
 
     @Override
@@ -81,7 +83,7 @@ public class TruckServiceImpl implements TruckFeign {
                 .collect(Collectors.toList());
 
         // 5. 封装返回结果
-        return new BasePageDTO<>(entityPage.getTotal(),dtoList);
+        return new BasePageDTO<>((long) dtoList.size(),dtoList);
     }
 
     @Override

@@ -5,7 +5,7 @@ import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
 
 public interface TruckFeign {
-    public void createTruck(TruckDTO truckDTO);
+    void createTruck(TruckDTO truckDTO);
 
     void updateTruck(TruckDTO truckDTO);
 

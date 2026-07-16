@@ -45,7 +45,7 @@ public class CourierTaskWebServiceImpl  implements CourierTaskService {
         int size = courierTaskVOS.size();
 
         BasePageVO<CourierTaskSimpleVO> courierTaskVOBasePageVO = new BasePageVO<>();
-        courierTaskVOBasePageVO.setCount(size);
+        courierTaskVOBasePageVO.setCount((long) size);
         courierTaskVOBasePageVO.setList(courierTaskVOS);
 
         return courierTaskVOBasePageVO;

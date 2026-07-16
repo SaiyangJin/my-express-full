@@ -12,6 +12,8 @@ public class TruckDTO {
 
     private TruckTypeEnum type;
 
+    private Long organId;
+
     private Double weight;
 
     private Double volume;

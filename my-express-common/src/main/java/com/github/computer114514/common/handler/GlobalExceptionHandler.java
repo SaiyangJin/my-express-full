@@ -28,8 +28,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.error(e.getMsg(),e.getCode());
     }
 
-
-
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Void> handleMethodArgumentNotValidException(MethodArgumentNotValidException e){
         log.warn("业务异常",e);

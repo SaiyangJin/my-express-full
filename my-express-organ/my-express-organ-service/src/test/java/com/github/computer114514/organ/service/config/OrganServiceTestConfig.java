@@ -15,8 +15,8 @@ MongoDataAutoConfiguration .class             // 排除 MongoDB Data
     }
 )
 // 充当本模块的"假启动类"
-@ComponentScan(basePackages = {
-        "com.github.computer114514.organ.service.repository"
-})
+//@ComponentScan(basePackages = {
+//        "com.github.computer114514.organ.service.repository"
+//})
 public class OrganServiceTestConfig {
 }

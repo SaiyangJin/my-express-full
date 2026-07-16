@@ -56,7 +56,7 @@ public class DriverWebWebServiceImpl implements DriverWebService {
 
         BasePageVO<DriverVO> driverVOBasePageVO = new BasePageVO<>();
         driverVOBasePageVO.setList(list);
-        driverVOBasePageVO.setCount(list.size());
+        driverVOBasePageVO.setCount((long) list.size());
         return driverVOBasePageVO;
     }
 }

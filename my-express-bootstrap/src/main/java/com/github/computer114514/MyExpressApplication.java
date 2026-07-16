@@ -3,12 +3,14 @@ package com.github.computer114514;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.ConfigurableApplicationContext;
 
 @SpringBootApplication
-@MapperScan("com.github.computer114514.**.mapper")
 public class MyExpressApplication {
     public static void main(String[] args) {
-        SpringApplication.run(MyExpressApplication.class,args);
+        ConfigurableApplicationContext context = SpringApplication.run(MyExpressApplication.class, args);
+        System.out.println("====== Bean 是否存在？ ======");
+        System.out.println(context.containsBean("TruckFeign"));
+
     }
 }
