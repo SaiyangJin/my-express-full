@@ -10,4 +10,6 @@ public interface OrganRepository {
     OrganDTO getByBid(Long bid);
 
     Long delete(Long bid);
+
+    OrganDTO getByCoordinate(double x, double y);
 }

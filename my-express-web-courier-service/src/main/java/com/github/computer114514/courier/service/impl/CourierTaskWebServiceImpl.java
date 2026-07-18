@@ -53,7 +53,6 @@ public class CourierTaskWebServiceImpl  implements CourierTaskService {
 
     @Override
     public void dispatchCourierTask(@Valid CourierTaskDispatchVO courierTaskDispatchVO) {
-        //1,先找出在岗的快递员id
         CourierTaskDTO courierCreateTaskDTO = BeanUtil.copyProperties(courierTaskDispatchVO, CourierTaskDTO.class);
         courierTaskFeign.dispatchCourierTask(courierCreateTaskDTO);
     }
@@ -76,12 +75,12 @@ public class CourierTaskWebServiceImpl  implements CourierTaskService {
         CourierTaskDTO courierTaskDTO = courierTaskFeign.getTaskById(pickUpVO.getTaskId());
         //3,订单状态设置
         String orderId = courierTaskDTO.getOrderId();
-        orderFeign.onPickUp(orderId);
+        orderFeign.onPickUp(orderId,pickUpVO.getWeight(),pickUpVO.getVolume());
         OrderDTO orderDTO = orderFeign.getByOrderId(orderId);
         //4,接着，发消息路线规划哦。
         RouteMsgDTO routeMsgDTO = new RouteMsgDTO();
-        routeMsgDTO.setStartBid(orderDTO.getSenderOrganId());
-        routeMsgDTO.setEndBid(orderDTO.getReceiverOrganId());
+        routeMsgDTO.setStartId(orderDTO.getSenderOrganId());
+        routeMsgDTO.setEndId(orderDTO.getReceiverOrganId());
         routeMsgDTO.setOrderId(orderId);
         rabbitTemplate.convertAndSend(ROUTE_PLAN_EXCHANGE,ROUTE_PLAN_CREATE_ROUTE_KEY,routeMsgDTO);
     }

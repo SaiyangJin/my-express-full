@@ -32,9 +32,9 @@
         <module>my-express-scope/my-express-scope-service</module>
         <module>my-express-scope/my-express-scope-domain</module>
         <module>my-express-bootstrap</module>
-        <module>my-express-track/my-express-track-api</module>
-        <module>my-express-track/my-express-track-service</module>
-        <module>my-express-track/my-express-track-domain</module>
+        <module>my-express-transport/my-express-transport-api</module>
+        <module>my-express-transport/my-express-transport-service</module>
+        <module>my-express-transport/my-express-transport-domain</module>
         <module>my-express-web-driver-service</module>
         <module>my-express-driver/my-express-driver-api</module>
         <module>my-express-driver/my-express-driver-service</module>

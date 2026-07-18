@@ -6,7 +6,9 @@ import cn.hutool.core.util.StrUtil;
 import com.github.computer114514.organ.domain.dto.OrganDTO;
 import com.github.computer114514.organ.domain.enums.OrganTypeEnum;
 import com.github.computer114514.organ.service.repository.OrganRepository;
+import jakarta.annotation.Nonnull;
 import jakarta.annotation.Resource;
+import org.neo4j.driver.Record;
 import org.neo4j.driver.types.Node;
 import org.springframework.data.neo4j.core.Neo4jClient;
 import org.springframework.stereotype.Service;
@@ -27,24 +29,7 @@ public class OrganRepositoryImpl implements OrganRepository {
                 //3,作为OrganDTO.class
                 .fetchAs(OrganDTO.class)
                 //4,手动翻译处理了
-                .mappedBy((type, record) -> {
-                    //得到节点对象properties
-                    //一般都是先map化记录的
-                    Node node = record.get("n").asNode();
-//                OrganDTO organDTO = BeanUtil.copyProperties(map, OrganDTO.class);
-                    OrganDTO organDTO = new OrganDTO();
-                    organDTO.setName(node.get("name").asString());
-                    organDTO.setLatitude(node.get("latitude").asDouble());
-                    organDTO.setLongitude(node.get("longitude").asDouble());
-                    if(node.containsKey("parentId")){
-                        organDTO.setParentId(node.get("parentId").asLong());
-                    }
-                    organDTO.setId(node.get("bid").asLong());
-                    //然后是标签了
-                    Integer code = OrganTypeEnum.valueOf(ListUtil.toList(node.labels()).get(0)).getCode();
-                    organDTO.setType(code);
-                    return organDTO;
-                }).all());
+                .mappedBy((type, record) -> handleOrganDTO(record)).all());
         if(ObjectUtil.isEmpty(list)){
             return null;
         }
@@ -57,7 +42,31 @@ public class OrganRepositoryImpl implements OrganRepository {
 //        String cypher = StrUtil.format();
         return neo4jClient.query(cypher).bind(bid).to("bid").fetchAs(Long.class).one().orElse(0L);
     }
-//    private void executeCypher(String cypher) {
-//        //执行cypher
-//    }
+
+    @Override
+    public OrganDTO getByCoordinate(double x, double y) {
+        String cypher = "match (n) where n.longitude=$longitude and n.latitude=$latitude return n";
+        return neo4jClient.query(cypher).bind(x).to("longitude").bind(y).to("latitude").fetchAs(OrganDTO.class)
+                .mappedBy((type, record) -> handleOrganDTO(record)).one().orElse(null);
+    }
+
+    @Nonnull
+    private static OrganDTO handleOrganDTO(Record record) {
+        //得到节点对象properties
+        //一般都是先map化记录的
+        Node node = record.get("n").asNode();
+        //                OrganDTO organDTO = BeanUtil.copyProperties(map, OrganDTO.class);
+        OrganDTO organDTO = new OrganDTO();
+        organDTO.setName(node.get("name").asString());
+        organDTO.setLatitude(node.get("latitude").asDouble());
+        organDTO.setLongitude(node.get("longitude").asDouble());
+        if (node.containsKey("parentId")) {
+            organDTO.setParentId(node.get("parentId").asLong());
+        }
+        organDTO.setId(node.get("bid").asLong());
+        //然后是标签了
+        Integer code = OrganTypeEnum.valueOf(ListUtil.toList(node.labels()).get(0)).getCode();
+        organDTO.setType(code);
+        return organDTO;
+    }
 }

@@ -1,0 +1,32 @@
+package com.github.computer114514.common.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
+import org.springframework.data.redis.serializer.StringRedisSerializer;
+
+
+@Configuration
+public class RedisConfig {
+    @Bean
+    public RedisTemplate<String,Object> redisTemplate(RedisConnectionFactory redisConnectionFactory){
+        //redisTemplate设置上连接器，才可以连接上redis
+        RedisTemplate<String, Object> stringObjectRedisTemplate = new RedisTemplate<>();
+        stringObjectRedisTemplate.setConnectionFactory(redisConnectionFactory);
+        //不写配置类的redisTemplate，就是默认的redisTemplate
+
+
+        //==========================key序列化==============================
+        StringRedisSerializer stringRedisSerializer = new StringRedisSerializer();
+        stringObjectRedisTemplate.setKeySerializer(stringRedisSerializer);
+        stringObjectRedisTemplate.setHashKeySerializer(stringRedisSerializer);
+        //==========================value序列化==============================//
+        GenericJackson2JsonRedisSerializer genericJackson2JsonRedisSerializer = new GenericJackson2JsonRedisSerializer();
+        stringObjectRedisTemplate.setValueSerializer(genericJackson2JsonRedisSerializer);
+        stringObjectRedisTemplate.setHashValueSerializer(genericJackson2JsonRedisSerializer);
+
+        return stringObjectRedisTemplate;
+    }
+}

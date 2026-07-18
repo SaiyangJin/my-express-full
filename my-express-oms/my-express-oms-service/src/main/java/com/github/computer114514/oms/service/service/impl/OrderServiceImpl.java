@@ -26,6 +26,7 @@ import com.github.computer114514.oms.service.mapper.OrderMapper;
 import com.github.computer114514.scope.api.feign.OrganScopeFeign;
 import com.github.computer114514.scope.domain.dto.OrganScopeDTO;
 import jakarta.annotation.Resource;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +45,8 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
     private OrganScopeFeign organScopeFeign;
     @Resource
     private RabbitTemplate rabbitTemplate;
+    @Resource
+    private CourierTaskFeign courierTaskFeign;
     @Override
     @Transactional
     public void save(MailingSaveDTO mailingSaveDTO) {
@@ -125,16 +128,18 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
                 .estimateWeight(weight)
                 .estimateVolume(volume)
                 .build();
-        rabbitTemplate.convertAndSend(COURIER_TASK_EXCHANGE,COURIER_TASK_CREATE_ROUTE_KEY,dispatchTaskMsgDTO);
+        courierTaskFeign.sendDispatchTaskMsg(dispatchTaskMsgDTO);
         //不要判断成功与否，因为失败的话，就走全局异常处理器了。（简单场景下）
 //        courierTaskService.save(courierTaskEntity);
     }
 
     @Override
-    public void onPickUp(String orderId) {
+    public void onPickUp(String orderId, Integer weight, Integer volume) {
         update(new LambdaUpdateWrapper<OrderEntity>()
                 .eq(OrderEntity::getId,orderId)
-                .set(OrderEntity::getStatus, OrderStatusEnum.PROCESSING.getCode()));
+                .set(OrderEntity::getStatus, OrderStatusEnum.PROCESSING.getCode())
+                .set(OrderEntity::getWeight,weight)
+                .set(OrderEntity::getVolume, volume));
     }
 
     @Override

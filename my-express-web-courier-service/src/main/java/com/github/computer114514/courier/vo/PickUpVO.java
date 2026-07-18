@@ -17,4 +17,9 @@ public class PickUpVO {
     List<String> credList;
     @NotNull(message = "请选择您的任务")
     Long taskId;
+    @NotNull(message = "请输入物品总量")
+    Integer weight;
+    @NotNull(message = "请输入物品体积")
+    Integer volume;
+
 }

@@ -14,7 +14,6 @@ public class OrderDTO {
     private String receiverName;
     private String receiverPhone;
     private String receiverAddress;
-    private String itemInfo;
 
     private Long senderOrganId;
     private String senderProvince;
@@ -28,4 +27,11 @@ public class OrderDTO {
     private String receiverRegion;
     private Double receiverLongitude;
     private Double receiverLatitude;
+
+    private String itemInfo;
+    private Integer estimateWeight;
+    private Integer estimateVolume;
+    private Integer weight;
+    private Integer volume;
+    private Integer totalPrice;
 }

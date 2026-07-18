@@ -4,7 +4,7 @@ import lombok.Data;
 
 @Data
 public class RouteMsgDTO {
-    private  Long startBid;
+    private  Long startId;
     private String orderId;
-    private  Long endBid;
+    private  Long endId;
 }

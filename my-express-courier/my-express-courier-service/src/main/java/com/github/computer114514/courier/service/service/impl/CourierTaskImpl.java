@@ -14,6 +14,7 @@ import com.github.computer114514.courier.api.feign.CourierTaskFeign;
 import com.github.computer114514.courier.domain.dto.courier.CourierBaseInfoDTO;
 import com.github.computer114514.courier.domain.dto.courier.CourierDTO;
 import com.github.computer114514.courier.domain.dto.task.CourierTaskDTO;
+import com.github.computer114514.courier.domain.dto.task.DispatchTaskMsgDTO;
 import com.github.computer114514.courier.domain.dto.task.PickUpDTO;
 import com.github.computer114514.courier.domain.dto.task.RouteMsgDTO;
 import com.github.computer114514.courier.domain.enums.*;
@@ -32,8 +33,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static com.github.computer114514.common.constant.RabbitMqConstant.ROUTE_PLAN_CREATE_ROUTE_KEY;
-import static com.github.computer114514.common.constant.RabbitMqConstant.ROUTE_PLAN_EXCHANGE;
+import static com.github.computer114514.common.constant.RabbitMqConstant.*;
+import static com.github.computer114514.common.constant.RabbitMqConstant.COURIER_TASK_CREATE_ROUTE_KEY;
 
 @Service
 public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskEntity> implements CourierTaskFeign {
@@ -124,6 +125,8 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
     public void pickUp(PickUpDTO pickUpDTO) {
         List<String> credList = pickUpDTO.getCredList();
         Long taskId = pickUpDTO.getTaskId();
+        Integer volume = pickUpDTO.getVolume();
+        Integer weight = pickUpDTO.getWeight();
         //1,先校验这个任务存不存在吧
         CourierTaskEntity courierTaskEntity = this.getById(taskId);
         //2,校验任务是否已经完成，已完成就抛异常说已经完成
@@ -142,5 +145,10 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
         //5.3更新任务状态
         updateById(courierTaskEntity);
 
+    }
+
+    @Override
+    public void sendDispatchTaskMsg(DispatchTaskMsgDTO dispatchTaskMsgDTO) {
+        rabbitTemplate.convertAndSend(COURIER_TASK_EXCHANGE,COURIER_TASK_CREATE_ROUTE_KEY,dispatchTaskMsgDTO);
     }
 }

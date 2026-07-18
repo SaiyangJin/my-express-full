@@ -27,4 +27,6 @@ public interface OrganFeign {
     void update(OrganDTO organDTO);
 
     void delete(Long bid);
+
+    OrganDTO getByCoordinate(double x, double y);
 }

@@ -119,4 +119,9 @@ public class OrganServiceImpl implements OrganFeign {
         organRepository.delete(bid);
     }
 
+    @Override
+    public OrganDTO getByCoordinate(double x, double y) {
+        return organRepository.getByCoordinate(x,y);
+    }
+
 }

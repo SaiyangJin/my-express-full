@@ -14,8 +14,8 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class PickUpDTO {
-    @NotEmpty(message ="请提交凭证")
     List<String> credList;
-    @NotNull(message = "请选择您的任务")
     Long taskId;
+    Integer weight;
+    Integer volume;
 }

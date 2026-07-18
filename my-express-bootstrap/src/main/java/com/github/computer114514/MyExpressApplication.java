@@ -9,8 +9,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 public class MyExpressApplication {
     public static void main(String[] args) {
         ConfigurableApplicationContext context = SpringApplication.run(MyExpressApplication.class, args);
-        System.out.println("====== Bean 是否存在？ ======");
-        System.out.println(context.containsBean("TruckFeign"));
+        System.out.println("欢迎光临我的物流项目114514臭首🤗");
 
     }
 }
