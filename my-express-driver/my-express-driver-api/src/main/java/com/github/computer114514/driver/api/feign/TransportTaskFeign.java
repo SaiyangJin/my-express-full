@@ -17,4 +17,5 @@ public interface TransportTaskFeign {
 
     BasePageDTO<TransportTaskDTO> getPage(Integer pageNum, Integer pageSize, DriverQueryTypeEnum driverQueryTypeEnum);
 
+    TransportTaskDTO getTransportTaskDetail(Long taskId);
 }

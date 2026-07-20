@@ -8,6 +8,7 @@ import com.github.computer114514.dispatch.service.entity.TaskWaybillEntity;
 import com.github.computer114514.dispatch.service.mapper.TaskWaybillMapper;
 import com.github.computer114514.driver.api.feign.TransportTaskFeign;
 import com.github.computer114514.transport.api.TransportFeign;
+import com.github.computer114514.transport.domain.dto.WayBillDTO;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -51,5 +52,15 @@ public class TaskWaybillImpl extends ServiceImpl<TaskWaybillMapper, TaskWaybillE
     public void saveBatch(List<TaskWaybillDTO> list) {
         List<TaskWaybillEntity> taskWaybillEntityList = list.stream().map(one -> BeanUtil.copyProperties(one, TaskWaybillEntity.class)).toList();
         saveBatch(taskWaybillEntityList);
+    }
+
+    @Override
+    public List<TaskWaybillDTO> getFreightListByTaskId(Long taskId) {
+        //1,从taskwaybill查到waybillList
+        return lambdaQuery()
+                .eq(TaskWaybillEntity::getTaskId, taskId)
+                .select(TaskWaybillEntity::getWaybillId)
+                .list().stream().map(one->BeanUtil.copyProperties(one, TaskWaybillDTO.class)).toList();
+
     }
 }

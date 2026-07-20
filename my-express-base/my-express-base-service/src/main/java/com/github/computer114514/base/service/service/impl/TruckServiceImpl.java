@@ -34,7 +34,6 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity> imple
     private final TruckMapper truckMapper;
 
 
-
     @Resource
     private CourierFeign courierFeign;
 

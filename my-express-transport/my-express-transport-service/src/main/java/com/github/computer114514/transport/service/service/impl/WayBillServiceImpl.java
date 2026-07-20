@@ -106,7 +106,6 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
 
     @Override
     public WayBillDTO getWaybillById(Long waybillId) {
-
         return BeanUtil.copyProperties(lambdaQuery().eq(WaybillEntity::getId, waybillId).one(), WayBillDTO.class);
     }
 

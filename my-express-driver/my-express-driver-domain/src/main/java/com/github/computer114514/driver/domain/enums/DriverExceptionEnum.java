@@ -3,7 +3,7 @@ package com.github.computer114514.driver.domain.enums;
 import com.github.computer114514.common.enums.interfaces.BaseExceptionEnum;
 
 public enum DriverExceptionEnum implements BaseExceptionEnum {
-    TYPE_ERROR(14001,"查询类型异常");
+    ;
     private final int code;
     private final String msg;
     private final int status;

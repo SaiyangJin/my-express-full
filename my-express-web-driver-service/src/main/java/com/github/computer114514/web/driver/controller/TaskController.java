@@ -7,6 +7,7 @@ import com.github.computer114514.driver.domain.enums.DriverExceptionEnum;
 import com.github.computer114514.driver.domain.enums.DriverQueryTypeEnum;
 import com.github.computer114514.driver.domain.enums.DriverStatusEnum;
 import com.github.computer114514.web.driver.service.TransportTaskService;
+import com.github.computer114514.web.driver.vo.TransportTaskDetailVO;
 import com.github.computer114514.web.driver.vo.TransportTaskVO;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
@@ -28,5 +29,11 @@ public class TaskController {
             @RequestParam("type") @NotNull(message="请选择查询类型") Integer type){
         BasePageVO<TransportTaskVO> page = transportTaskService.getPage(pageNum, pageSize, DriverQueryTypeEnum.getByCode(type));
         return ResponseEntity.success(page);
+    }
+    @GetMapping("/detail/{id}")
+    ResponseEntity<TransportTaskDetailVO> getDetail(
+            @PathVariable("id") @NotNull(message="id不能为空") Long taskId){
+        TransportTaskDetailVO transportTaskDetailVO= transportTaskService.getTransportTaskDetail(taskId);
+        return ResponseEntity.success(transportTaskDetailVO);
     }
 }

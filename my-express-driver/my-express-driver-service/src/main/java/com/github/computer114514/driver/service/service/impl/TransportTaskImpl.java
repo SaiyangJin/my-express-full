@@ -16,6 +16,7 @@ import com.github.computer114514.driver.domain.dto.DriverBaseInfoDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
 import com.github.computer114514.driver.domain.enums.DriverExceptionEnum;
 import com.github.computer114514.driver.domain.enums.DriverQueryTypeEnum;
+import com.github.computer114514.driver.domain.enums.TransportTaskExceptionEnum;
 import com.github.computer114514.driver.domain.enums.TransportTaskStatusEnum;
 import com.github.computer114514.driver.api.feign.TransportTaskFeign;
 import com.github.computer114514.driver.service.entity.TransportTaskEntity;
@@ -93,7 +94,7 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
     @Override
     public BasePageDTO<TransportTaskDTO> getPage(Integer pageNum, Integer pageSize, DriverQueryTypeEnum driverQueryTypeEnum) {
         if(ObjectUtil.isEmpty(driverQueryTypeEnum)){
-            throw new MyWebException(DriverExceptionEnum.TYPE_ERROR);
+            throw new MyWebException(TransportTaskExceptionEnum.TYPE_ERROR);
         }
         Page<TransportTaskEntity> transportTaskEntityPage = new Page<>(pageNum,pageSize);
         //分页查询，构建条件
@@ -104,7 +105,7 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
             case READY -> transportTaskEntityLambdaQueryWrapper.eq(TransportTaskEntity::getStatus,TransportTaskStatusEnum.CREATED);
             case TRANSPORTING -> transportTaskEntityLambdaQueryWrapper.eq(TransportTaskEntity::getStatus,TransportTaskStatusEnum.PROCESSING);
             case ARRIVED -> transportTaskEntityLambdaQueryWrapper.eq(TransportTaskEntity::getStatus,TransportTaskStatusEnum.COMPLETED);
-            default -> throw new MyWebException(DriverExceptionEnum.TYPE_ERROR);
+            default -> throw new MyWebException(TransportTaskExceptionEnum.TYPE_ERROR);
         }
         Page<TransportTaskEntity> page = page(transportTaskEntityPage,transportTaskEntityLambdaQueryWrapper);
         List<TransportTaskEntity> records = page.getRecords();
@@ -114,5 +115,15 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
         transportTaskEntityBasePageDTO.setList(list);
         transportTaskEntityBasePageDTO.setCount((long) list.size());
         return transportTaskEntityBasePageDTO;
+    }
+
+    @Override
+    public TransportTaskDTO getTransportTaskDetail(Long taskId) {
+        //1,校验taskId是否有对应任务
+        TransportTaskEntity transportTaskEntity = getById(taskId);
+        if(ObjectUtil.isEmpty(transportTaskEntity)){
+            throw new MyWebException(TransportTaskExceptionEnum.TASK_NOT_FOUND);
+        }
+        return BeanUtil.copyProperties(transportTaskEntity,TransportTaskDTO.class);
     }
 }

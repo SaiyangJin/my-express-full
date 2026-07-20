@@ -30,7 +30,5 @@ public class TransportTaskVO {
     /** 货物体积(cm³) */
     private Integer volume;
 
-    private LocalDateTime createTime;
 
-    private LocalDateTime updateTime;
 }

@@ -1,17 +1,31 @@
 package com.github.computer114514.web.driver.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.ObjectUtil;
+import com.github.computer114514.base.api.feign.TruckFeign;
+import com.github.computer114514.base.domain.dto.TruckDTO;
 import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
 import com.github.computer114514.common.entity.ResponseEntity;
+import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.vo.BasePageVO;
+import com.github.computer114514.dispatch.api.feign.TaskWayBillFeign;
+import com.github.computer114514.dispatch.domain.dto.TaskWaybillDTO;
 import com.github.computer114514.driver.api.feign.TransportTaskFeign;
 import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
 import com.github.computer114514.driver.domain.enums.DriverQueryTypeEnum;
+import com.github.computer114514.oms.api.feign.OrderFeign;
+import com.github.computer114514.oms.domain.dto.OrderDTO;
 import com.github.computer114514.organ.api.feign.OrganFeign;
 import com.github.computer114514.organ.domain.dto.OrganDTO;
+import com.github.computer114514.transport.api.TransportFeign;
+import com.github.computer114514.transport.domain.dto.FreightDTO;
+import com.github.computer114514.transport.domain.dto.FreightVO;
+import com.github.computer114514.transport.domain.dto.WayBillDTO;
 import com.github.computer114514.web.driver.service.TransportTaskService;
+import com.github.computer114514.web.driver.vo.TransportTaskDetailVO;
 import com.github.computer114514.web.driver.vo.TransportTaskVO;
+import com.github.computer114514.web.driver.vo.TruckSimpleVO;
 import com.github.computer114514.web.manager.vo.organ.OrganVO;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -25,6 +39,14 @@ public class TransportTaskWebServiceImpl implements TransportTaskService {
     private TransportTaskFeign transportTaskFeign;
     @Resource
     private OrganFeign organFeign;
+    @Resource
+    private TruckFeign truckFeign;
+    @Resource
+    private TaskWayBillFeign taskWayBillFeign;
+    @Resource
+    private TransportFeign transportFeign;
+    @Resource
+    private OrderFeign orderFeign;
 
     @Override
     public BasePageVO<TransportTaskVO> getPage(Integer pageNum, Integer pageSize, DriverQueryTypeEnum driverQueryTypeEnum) {
@@ -46,5 +68,40 @@ public class TransportTaskWebServiceImpl implements TransportTaskService {
         transportTaskDTOBasePageVO.setList(list);
         transportTaskDTOBasePageVO.setCount((long) list.size());
         return transportTaskDTOBasePageVO;
+    }
+
+    @Override
+    public TransportTaskDetailVO getTransportTaskDetail(Long taskId) {
+        //1,查到对应任务
+        TransportTaskDTO transportTaskDTO =transportTaskFeign.getTransportTaskDetail(taskId);
+        TransportTaskDetailVO transportTaskDetailVO = BeanUtil.copyProperties(transportTaskDTO, TransportTaskDetailVO.class);
+        //2,封装对应的起止机构信息
+        transportTaskDetailVO.setStartOrganVO(BeanUtil.copyProperties(organFeign.getById(transportTaskDTO.getStartId()), OrganVO.class));
+        //封裝endOrganVO
+        transportTaskDetailVO.setEndOrganVO(BeanUtil.copyProperties(organFeign.getById(transportTaskDTO.getEndId()), OrganVO.class));
+        //3,查到货物信息。封装list
+        List<FreightVO> freightVOList = taskWayBillFeign.getFreightListByTaskId(taskId).stream().map(one -> {
+            //查到对应的任务运单关系表
+            WayBillDTO wayBillById = transportFeign.getWayBillById(one.getWaybillId());
+            //查到运单
+            FreightVO freightVO = new FreightVO();
+            //查到订单
+            String orderId = wayBillById.getOrderId();
+            OrderDTO orderDTO = orderFeign.getByOrderId(orderId);
+            freightVO.setItemInfo(orderDTO.getItemInfo());
+            freightVO.setWaybillId(wayBillById.getId());
+            freightVO.setVolume(orderDTO.getVolume());
+            freightVO.setWeight(orderDTO.getWeight());
+            return freightVO;
+        }).toList();
+        //4,卡车信息
+        TruckDTO truckDTO = truckFeign.getByTruckId(transportTaskDTO.getTruckId());
+        TruckSimpleVO truckSimpleVO = BeanUtil.copyProperties(truckDTO, TruckSimpleVO.class);
+        transportTaskDetailVO.setTruckSimpleVO(truckSimpleVO);
+        //5，返回信息。
+        transportTaskDetailVO.setFreightList(freightVOList);
+
+        return transportTaskDetailVO;
+
     }
 }

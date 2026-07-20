@@ -19,7 +19,6 @@ public interface TruckFeign {
 
     void bindCourier2Truck(Long truckId, Long courierId);
 
-    TruckDTO getById();
 
 //    BindCourier();
 }
