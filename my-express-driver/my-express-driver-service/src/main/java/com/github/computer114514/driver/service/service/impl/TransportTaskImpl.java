@@ -1,11 +1,21 @@
 package com.github.computer114514.driver.service.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.computer114514.base.api.feign.TruckFeign;
+import com.github.computer114514.common.dto.BasePageDTO;
+import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.GenerateIdUtil;
+import com.github.computer114514.common.utils.HolderUtil;
+import com.github.computer114514.common.vo.BasePageVO;
+import com.github.computer114514.driver.domain.dto.DriverBaseInfoDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
+import com.github.computer114514.driver.domain.enums.DriverExceptionEnum;
+import com.github.computer114514.driver.domain.enums.DriverQueryTypeEnum;
 import com.github.computer114514.driver.domain.enums.TransportTaskStatusEnum;
 import com.github.computer114514.driver.api.feign.TransportTaskFeign;
 import com.github.computer114514.driver.service.entity.TransportTaskEntity;
@@ -15,6 +25,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, TransportTaskEntity> implements TransportTaskFeign {
@@ -25,6 +36,8 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
     @Resource
     private TruckFeign truckFeign;
 
+    @Resource
+    private HolderUtil<DriverBaseInfoDTO> holderUtil;
 
     @Override
     public Long dispatchTransportTask(TransportTaskDTO transportTaskDTO) {
@@ -47,6 +60,7 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
         if(ObjectUtil.isEmpty(truckFeign.getByTruckId(truckId))){
             throw new RuntimeException("卡车id错误!");
         }
+
         //3,构建返回
         TransportTaskEntity transportTaskEntity = new TransportTaskEntity();
         transportTaskEntity.setTaskNo(taskNo);
@@ -74,5 +88,31 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
     @Override
     public boolean hasTask(long taskId) {
         return lambdaQuery().eq(TransportTaskEntity::getId, taskId).count() > 0;
+    }
+
+    @Override
+    public BasePageDTO<TransportTaskDTO> getPage(Integer pageNum, Integer pageSize, DriverQueryTypeEnum driverQueryTypeEnum) {
+        if(ObjectUtil.isEmpty(driverQueryTypeEnum)){
+            throw new MyWebException(DriverExceptionEnum.TYPE_ERROR);
+        }
+        Page<TransportTaskEntity> transportTaskEntityPage = new Page<>(pageNum,pageSize);
+        //分页查询，构建条件
+        LambdaQueryWrapper<TransportTaskEntity> transportTaskEntityLambdaQueryWrapper = new LambdaQueryWrapper<>();
+        Long id = holderUtil.get().getId();
+        transportTaskEntityLambdaQueryWrapper.eq(TransportTaskEntity::getDriverId,id);
+        switch (driverQueryTypeEnum){
+            case READY -> transportTaskEntityLambdaQueryWrapper.eq(TransportTaskEntity::getStatus,TransportTaskStatusEnum.CREATED);
+            case TRANSPORTING -> transportTaskEntityLambdaQueryWrapper.eq(TransportTaskEntity::getStatus,TransportTaskStatusEnum.PROCESSING);
+            case ARRIVED -> transportTaskEntityLambdaQueryWrapper.eq(TransportTaskEntity::getStatus,TransportTaskStatusEnum.COMPLETED);
+            default -> throw new MyWebException(DriverExceptionEnum.TYPE_ERROR);
+        }
+        Page<TransportTaskEntity> page = page(transportTaskEntityPage,transportTaskEntityLambdaQueryWrapper);
+        List<TransportTaskEntity> records = page.getRecords();
+        List<TransportTaskDTO> list = records.stream().map(one -> BeanUtil.copyProperties(one, TransportTaskDTO.class)).toList();
+        //分页对象
+        BasePageDTO<TransportTaskDTO> transportTaskEntityBasePageDTO = new BasePageDTO<>();
+        transportTaskEntityBasePageDTO.setList(list);
+        transportTaskEntityBasePageDTO.setCount((long) list.size());
+        return transportTaskEntityBasePageDTO;
     }
 }

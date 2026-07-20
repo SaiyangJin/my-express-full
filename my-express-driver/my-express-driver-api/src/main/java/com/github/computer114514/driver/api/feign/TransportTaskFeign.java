@@ -1,6 +1,8 @@
 package com.github.computer114514.driver.api.feign;
 
+import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
+import com.github.computer114514.driver.domain.enums.DriverQueryTypeEnum;
 
 import java.util.List;
 
@@ -12,5 +14,7 @@ public interface TransportTaskFeign {
 
     boolean hasTask(long taskId);
 
+
+    BasePageDTO<TransportTaskDTO> getPage(Integer pageNum, Integer pageSize, DriverQueryTypeEnum driverQueryTypeEnum);
 
 }

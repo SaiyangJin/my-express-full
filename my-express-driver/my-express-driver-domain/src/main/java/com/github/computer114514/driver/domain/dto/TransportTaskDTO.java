@@ -21,4 +21,6 @@ public class TransportTaskDTO {
     private Integer weight;
     private Integer volume;
     private TransportTaskStatusEnum status;
+    private LocalDateTime createTime;
+    private LocalDateTime updateTime;
 }
