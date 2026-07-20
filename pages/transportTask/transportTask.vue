@@ -212,7 +212,7 @@ const handleAction = (item) => {
   
   // 跳转到详情页
   uni.navigateTo({
-    url: `/pages/taskDetail/taskDetail?taskId=${item.id}&status=${currentPage.value}`
+    url: `/pages/TaskDetail/TaskDetail?taskId=${item.id}&status=${currentPage.value}`
   });
 };
 </script>
