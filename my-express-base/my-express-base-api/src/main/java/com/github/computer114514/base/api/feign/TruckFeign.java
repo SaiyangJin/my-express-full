@@ -13,4 +13,12 @@ public interface TruckFeign {
 
     void deleteTruck(Long id);
 
+    TruckDTO getByTruckId(Long truckId);
+
+    TruckDTO getUnDispatchedTruck(Long organId);
+
+    void bindCourier2Truck(Long truckId, Long courierId);
+
+
+//    BindCourier();
 }

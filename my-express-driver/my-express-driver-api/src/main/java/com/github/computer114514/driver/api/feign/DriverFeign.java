@@ -2,7 +2,7 @@ package com.github.computer114514.driver.api.feign;
 
 import com.github.computer114514.common.dto.BasePageRequestDTO;
 import com.github.computer114514.common.vo.BaseLoginVO;
-import com.github.computer114514.domain.dto.*;
+import com.github.computer114514.driver.domain.dto.*;
 
 import java.util.List;
 
@@ -19,4 +19,14 @@ public interface DriverFeign{
     String getCaptcha(String sign);
 
     BaseLoginVO<DriverBaseInfoDTO> login(DriverLoginRequestDTO driverLoginRequestDTO);
+
+    DriverDTO getRelaxDriver();
+
+    /**
+     * 获取当前机构空闲的司机列表
+     * @param organId
+     * @return
+     */
+    List<DriverDTO> getRelaxDriverList(Long organId);
+
 }

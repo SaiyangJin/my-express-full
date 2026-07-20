@@ -8,7 +8,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 @SpringBootApplication
 public class MyExpressApplication {
     public static void main(String[] args) {
-        ConfigurableApplicationContext context = SpringApplication.run(MyExpressApplication.class, args);
+        SpringApplication.run(MyExpressApplication.class, args);
         System.out.println("欢迎光临我的物流项目114514臭首🤗");
 
     }

@@ -1,6 +1,7 @@
 package com.github.computer114514.base.service.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.github.computer114514.base.domain.enums.TruckStatusEnum;
 import com.github.computer114514.base.domain.enums.TruckTypeEnum;
 import lombok.Data;
 import java.time.LocalDateTime;
@@ -26,6 +27,11 @@ public class TruckEntity {
     private Long organId;
 
     /**
+     * 下一个机构Id
+     */
+    private Long nextOrganId;
+
+    /**
      * 车辆类型: 1-微卡, 2-轻卡, 3-中卡, 4-重卡, 5-半挂车
      */
     private TruckTypeEnum type;
@@ -33,13 +39,14 @@ public class TruckEntity {
     /**
      * 最大载重(吨)
      */
-    private Double weight;
+    private Integer weight;
 
     /**
      * 车厢体积(立方米)
      */
-    private Double volume;
+    private Integer volume;
 
+    private TruckStatusEnum status;
     /**
      * 创建时间
      */

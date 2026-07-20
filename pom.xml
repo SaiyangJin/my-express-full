@@ -42,6 +42,9 @@
         <module>my-express-base/my-express-base-api</module>
         <module>my-express-base/my-express-base-domain</module>
         <module>my-express-base/my-express-base-service</module>
+        <module>my-express-dispatch/my-express-dispatch-api</module>
+        <module>my-express-dispatch/my-express-dispatch-domain</module>
+        <module>my-express-dispatch/my-express-dispatch-service</module>
 
 
     </modules>

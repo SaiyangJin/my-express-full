@@ -1,5 +1,6 @@
-package com.github.computer114514.domain.dto;
+package com.github.computer114514.driver.domain.dto;
 
+import com.github.computer114514.driver.domain.enums.DriverStatusEnum;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -10,6 +11,8 @@ public class DriverDTO {
     private String name;
 
     private Long organId; // 所属机构
+
+    private DriverStatusEnum status;
 
     private String phone;
 

@@ -17,4 +17,7 @@ public interface TruckWebService {
     void updateCourier(@Valid TruckUpdateVO driverUpdateVO);
 
     void delete(@NotNull(message = "id不能为空") Long id);
+
+    void bindCourier2Truck(@NotNull(message="请选择卡车") Long truckId, @NotNull(message="请选择司机") Long courierId);
+
 }

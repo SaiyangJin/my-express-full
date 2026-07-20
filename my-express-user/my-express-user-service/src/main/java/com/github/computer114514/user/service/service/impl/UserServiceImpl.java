@@ -9,6 +9,7 @@ import com.github.computer114514.common.enums.LoginExceptionEnum;
 import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.JwtUtils.JwtUtil;
 import com.github.computer114514.user.api.feign.UserFeign;
+import com.github.computer114514.user.domain.dto.UserBaseInfoDTO;
 import com.github.computer114514.user.domain.dto.UserInfoDTO;
 import com.github.computer114514.user.domain.dto.UserLoginDTO;
 import com.github.computer114514.user.domain.dto.UserLoginResponseDTO;
@@ -68,5 +69,17 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
         userLoginResponseDTO.setToken(token);
 
         return userLoginResponseDTO;
+    }
+
+    @Override
+    public UserBaseInfoDTO getByUserId(Long userId) {
+
+        UserEntity byId = getById(userId);
+
+        UserBaseInfoDTO userBaseInfoDTO = BeanUtil.copyProperties(byId, UserBaseInfoDTO.class);
+        userBaseInfoDTO.setName(byId.getUserName());
+        userBaseInfoDTO.setPhone(byId.getPhoneNumber());
+
+        return userBaseInfoDTO;
     }
 }

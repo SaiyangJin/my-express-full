@@ -5,7 +5,8 @@ import com.github.computer114514.common.enums.interfaces.BaseExceptionEnum;
 public enum TruckExceptionEnum implements BaseExceptionEnum {
     //顺延就是3吧，运递员错误码
     NUMBER_EXIST(11001,"操作失败：车牌号已存在"),
-    CAR_NOT_FOUND(11002,"删除失败：车辆不存在或已被删除");
+    CAR_NOT_FOUND(11002,"车辆不存在或已被删除"),
+    COURIER_NOT_FOUND(11003,"快递员找不到");
 
     private final int code;
     private final String msg;

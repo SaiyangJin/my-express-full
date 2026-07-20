@@ -6,7 +6,7 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 public class FreightDTO {
-    String orderId;
+    Long waybillId;
     Integer weight;
     Integer volume;
     String itemInfo;

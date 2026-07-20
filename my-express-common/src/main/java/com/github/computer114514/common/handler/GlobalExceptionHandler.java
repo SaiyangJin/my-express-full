@@ -33,13 +33,14 @@ public class GlobalExceptionHandler {
         log.warn("业务异常",e);
         return ResponseEntity.error("参数错误:"+ (ObjectUtil.isNotEmpty(e.getFieldError())?e.getFieldError().getDefaultMessage():"参数错误"),400);
     }
+    @ExceptionHandler(ExpiredJwtException.class)
+    public ResponseEntity<Void> handleExpiredJwtException(ExpiredJwtException e){
+        return ResponseEntity.error("登录超时~请重新登录",401);
+    }
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<Void> handleRuntimeException(RuntimeException e){
         log.warn("系统错误！",e);
         return ResponseEntity.error("系统错误~",500);
     }
-    @ExceptionHandler(ExpiredJwtException.class)
-    public ResponseEntity<Void> handleExpiredJwtException(ExpiredJwtException e){
-        return ResponseEntity.error("登录超时~请重新登录",401);
-    }
+
 }

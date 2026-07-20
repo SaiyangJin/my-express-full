@@ -18,12 +18,16 @@ public class GenerateIdUtil {
     private String baseUrl;
 
     private final String myLog="MY";
+    private final String  TRANSPORT_TASK_PREFIX="DTT";
 
     private final Integer timeOut=3000;
 
     private final String OrderBizType="user_order";
-
     private final String OrderToken="0f673adf80504e2eaa552f5d791b644c";
+
+
+    private final String TransportTaskBizType="transport_task";
+    private final String TransportTaskToken="0f673adf80504e2eaa552f5d791b644c";
 
     /**
      * 专门生产用户订单id的工具类
@@ -45,5 +49,27 @@ public class GenerateIdUtil {
         }
         String id = response.body();
         return myLog+id;
+    }
+
+    /**
+     * 生产运输任务id的工具类
+     * @return
+     */
+    public String generateTransportTaskId(){
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("bizType",TransportTaskBizType);
+        params.put("token",TransportTaskToken);
+        HttpResponse response;
+        try {
+            response = HttpRequest.get(baseUrl).form(params).timeout(timeOut).execute();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        if(!response.isOk()){
+            return "";
+        }
+        String id = response.body();
+        return TRANSPORT_TASK_PREFIX+id;
     }
 }

@@ -1,5 +1,7 @@
 package com.github.computer114514.base.service.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -8,11 +10,15 @@ import com.github.computer114514.base.api.feign.TruckFeign;
 import com.github.computer114514.base.domain.dto.TruckDTO;
 
 import com.github.computer114514.base.domain.enums.TruckExceptionEnum;
+import com.github.computer114514.base.domain.enums.TruckStatusEnum;
 import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
 import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.base.service.entity.TruckEntity;
 import com.github.computer114514.base.service.mapper.TruckMapper;
+import com.github.computer114514.courier.api.feign.CourierFeign;
+import com.github.computer114514.courier.domain.dto.courier.CourierDTO;
+import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
@@ -27,6 +33,11 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity> imple
 
     private final TruckMapper truckMapper;
 
+
+
+    @Resource
+    private CourierFeign courierFeign;
+
     @Override
     public void createTruck(TruckDTO truckDTO) {
         // 1. 校验车牌号是否已存在 (排除了已逻辑删除的数据)
@@ -36,7 +47,8 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity> imple
         TruckEntity entity = new TruckEntity();
         BeanUtils.copyProperties(truckDTO, entity);
         // 注意：createTime, updateTime, isDeleted 由 MyBatis-Plus 自动填充或数据库默认值处理
-
+        entity.setStatus(TruckStatusEnum.RELAX);
+        entity.setNextOrganId(null);
         // 3. 插入数据库
         save(entity);
     }
@@ -93,6 +105,40 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity> imple
         if (rows == 0) {
             throw new MyException(TruckExceptionEnum.CAR_NOT_FOUND);
         }
+    }
+
+    @Override
+    public TruckDTO getByTruckId(Long truckId) {
+        TruckEntity truckEntity = getById(truckId);
+        if (ObjectUtil.isEmpty(truckEntity)) {
+            return null;
+        }
+        return BeanUtil.copyProperties(truckEntity, TruckDTO.class);
+    }
+
+    @Override
+    public TruckDTO getUnDispatchedTruck(Long organId) {
+        //1,通过organId获取到没有删除的，空闲的卡车返回
+        TruckEntity truckEntity = lambdaQuery().eq(TruckEntity::getOrganId, organId).one();
+        if(ObjectUtil.isEmpty(truckEntity)){
+            return null;
+        }
+        return BeanUtil.copyProperties(truckEntity,TruckDTO.class);
+    }
+
+    @Override
+    public void bindCourier2Truck(Long truckId, Long courierId) {
+        //1,逻辑第一步，教研两个参数合理性。
+        TruckDTO truckDTO = getByTruckId(truckId);
+        if(ObjectUtil.isEmpty(truckDTO)){
+            throw new MyException(TruckExceptionEnum.CAR_NOT_FOUND);
+        }
+        CourierDTO courierDTO = courierFeign.getByCourierId(courierId);
+        if(ObjectUtil.isEmpty(courierDTO)){
+            throw new MyException(TruckExceptionEnum.COURIER_NOT_FOUND);
+        }
+        //2,合理那就再次校验机构是否一致
+
     }
 
     /**

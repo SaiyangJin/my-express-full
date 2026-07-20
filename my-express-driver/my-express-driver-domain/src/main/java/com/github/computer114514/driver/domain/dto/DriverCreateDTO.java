@@ -1,4 +1,4 @@
-package com.github.computer114514.domain.dto;
+package com.github.computer114514.driver.domain.dto;
 
 import lombok.Data;
 

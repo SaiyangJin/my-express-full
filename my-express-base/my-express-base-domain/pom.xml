@@ -27,5 +27,10 @@
         <artifactId>my-express-common</artifactId>
         <version>1.0-SNAPSHOT</version>
     </dependency>
+    <dependency>
+        <groupId>com.github.computer114514</groupId>
+        <artifactId>my-express-user-api</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </dependency>
 </dependencies>
 </project>

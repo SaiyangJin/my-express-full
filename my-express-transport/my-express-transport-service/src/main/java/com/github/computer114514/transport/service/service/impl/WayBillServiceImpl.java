@@ -1,5 +1,6 @@
 package com.github.computer114514.transport.service.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.metadata.OrderFieldInfo;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -11,6 +12,7 @@ import com.github.computer114514.oms.domain.dto.OrderDTO;
 import com.github.computer114514.organ.api.feign.OrganFeign;
 import com.github.computer114514.organ.domain.dto.OrganDTO;
 import com.github.computer114514.transport.domain.dto.FreightDTO;
+import com.github.computer114514.transport.domain.dto.WayBillDTO;
 import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
 import com.github.computer114514.transport.service.entity.WaybillEntity;
 import com.github.computer114514.transport.service.mapper.WayBillMapper;
@@ -95,14 +97,23 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
         //4,然后再把货物数据存入redis数据库
         Integer weight = waybillEntity.getWeight();
         Integer volume = waybillEntity.getVolume();
-        FreightDTO freightDTO = new FreightDTO(orderId, weight, volume, itemInfo);
+        FreightDTO freightDTO = new FreightDTO(waybillEntity.getId(), weight, volume, itemInfo);
         redisTemplate.opsForList()
                 .leftPush(FREIGHT_PREFIX+waybillEntity.getCurrentOrganId()+":"+waybillEntity.getNextOrganId()+":",freightDTO);
         log.info("重量为:{}.体积为:{}的物品放入Redis成功",weight,volume);
 
     }
 
+    @Override
+    public WayBillDTO getWaybillById(Long waybillId) {
 
+        return BeanUtil.copyProperties(lambdaQuery().eq(WaybillEntity::getId, waybillId).one(), WayBillDTO.class);
+    }
+
+    @Override
+    public boolean has(long waybillId) {
+        return lambdaQuery().eq(WaybillEntity::getId, waybillId).count() > 0;
+    }
 
 
 }

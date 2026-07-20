@@ -11,7 +11,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.github.computer114514.common.dto.BaseInfoDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
 import com.github.computer114514.common.enums.LoginExceptionEnum;
 import com.github.computer114514.common.exception.MyException;
@@ -19,9 +18,10 @@ import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.HolderUtil;
 import com.github.computer114514.common.utils.JwtUtils.JwtUtil;
 import com.github.computer114514.common.vo.BaseLoginVO;
-import com.github.computer114514.domain.dto.*;
-import com.github.computer114514.domain.enums.DriverManagerExceptionEnum;
+import com.github.computer114514.driver.domain.dto.*;
+import com.github.computer114514.driver.domain.enums.DriverManagerExceptionEnum;
 import com.github.computer114514.driver.api.feign.DriverFeign;
+import com.github.computer114514.driver.domain.enums.DriverStatusEnum;
 import com.github.computer114514.driver.service.entity.DriverEntity;
 import com.github.computer114514.driver.service.mapper.DriverMapper;
 import jakarta.annotation.Resource;
@@ -59,6 +59,7 @@ public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> i
         driver.setIsDeleted(0);
         driver.setAccount(account);
         driver.setSalt(salt);
+        driver.setStatus(DriverStatusEnum.RELAX);
         driver.setPassword(password);
         save(driver);
     }
@@ -72,10 +73,15 @@ public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> i
             throw new MyWebException(DriverManagerExceptionEnum.DRIVER_NOT_FOUND);
         }
         LambdaUpdateWrapper<DriverEntity> courierEntityLambdaUpdateWrapper = new LambdaUpdateWrapper<>();
+        String name = driverUpdateDTO.getName();
+        Long organId = driverUpdateDTO.getOrganId();
+        String phone = driverUpdateDTO.getPhone();
+        DriverStatusEnum status = driverUpdateDTO.getStatus();
         courierEntityLambdaUpdateWrapper.eq(DriverEntity::getId, driverUpdateDTO.getId())
-                .set(ObjectUtil.isNotEmpty(driverUpdateDTO.getName()), DriverEntity::getName, driverUpdateDTO.getName())
-                .set(ObjectUtil.isNotEmpty(driverUpdateDTO.getOrganId()), DriverEntity::getOrganId, driverUpdateDTO.getOrganId())
-                .set(ObjectUtil.isNotEmpty(driverUpdateDTO.getPhone()), DriverEntity::getPhone, driverUpdateDTO.getPhone());
+                .set(ObjectUtil.isNotEmpty(name), DriverEntity::getName, name)
+                .set(ObjectUtil.isNotEmpty(organId), DriverEntity::getOrganId, organId)
+                .set(ObjectUtil.isNotEmpty(phone), DriverEntity::getPhone, phone)
+                .set(ObjectUtil.isNotEmpty(status), DriverEntity::getStatus, status);
         //3，更新
         update(courierEntityLambdaUpdateWrapper);
     }
@@ -150,5 +156,22 @@ public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> i
         driverBaseInfoDTOBaseLoginVO.setInfoVO(driverBaseInfoDTO);
 
         return driverBaseInfoDTOBaseLoginVO;
+    }
+
+    @Override
+    public DriverDTO getRelaxDriver() {
+
+        return null;
+    }
+
+    @Override
+    public List<DriverDTO> getRelaxDriverList(Long organId) {
+        return lambdaQuery()
+                .eq(DriverEntity::getStatus, DriverStatusEnum.RELAX)
+                .eq(DriverEntity::getOrganId,organId)
+                .select(DriverEntity::getId)
+                .list().stream()
+                .map(one->BeanUtil.copyProperties(one,DriverDTO.class))
+                .toList();
     }
 }

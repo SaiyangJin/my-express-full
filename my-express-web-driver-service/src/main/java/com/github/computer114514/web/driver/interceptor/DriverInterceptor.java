@@ -3,15 +3,12 @@ package com.github.computer114514.web.driver.interceptor;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import com.github.computer114514.common.dto.BaseInfoDTO;
 import com.github.computer114514.common.enums.BaseException;
 import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.interceptor.TokenInterceptor;
 import com.github.computer114514.common.utils.HolderUtil;
 import com.github.computer114514.common.utils.JwtProperties;
-import com.github.computer114514.common.utils.JwtUtils.JwtUtil;
-import com.github.computer114514.domain.dto.DriverBaseInfoDTO;
-import com.github.computer114514.domain.enums.DriverManagerExceptionEnum;
+import com.github.computer114514.driver.domain.dto.DriverBaseInfoDTO;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -22,7 +19,7 @@ import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
-import java.sql.Driver;
+
 @Component
 
 public class DriverInterceptor extends TokenInterceptor {

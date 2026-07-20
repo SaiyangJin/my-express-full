@@ -43,4 +43,13 @@ public class TruckController {
         //创造先判空
         return ResponseEntity.success();
     }
+
+    @PostMapping("/bind")
+    public ResponseEntity<Void> bindCourierToTruck(
+            @RequestParam("truckId") @NotNull(message="请选择卡车") Long truckId,
+            @RequestParam("courierId") @NotNull(message="请选择司机") Long courierId){
+        truckWebService.bindCourier2Truck(truckId,courierId);
+        //创造先判空
+        return ResponseEntity.success();
+    }
 }

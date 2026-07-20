@@ -2,8 +2,8 @@ package com.github.computer114514.web.driver.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.github.computer114514.common.vo.BaseLoginVO;
-import com.github.computer114514.domain.dto.DriverBaseInfoDTO;
-import com.github.computer114514.domain.dto.DriverLoginRequestDTO;
+import com.github.computer114514.driver.domain.dto.DriverBaseInfoDTO;
+import com.github.computer114514.driver.domain.dto.DriverLoginRequestDTO;
 import com.github.computer114514.driver.api.feign.DriverFeign;
 import com.github.computer114514.web.driver.service.LoginService;
 import com.github.computer114514.web.driver.vo.DriverBaseInfoVO;

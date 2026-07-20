@@ -1,6 +1,7 @@
 package com.github.computer114514.web.manager.vo.truck;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.github.computer114514.base.domain.enums.TruckStatusEnum;
 import com.github.computer114514.base.domain.enums.TruckTypeEnum;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -37,7 +38,7 @@ public class TruckCreateVO {
      */
     @NotNull(message = "最大载重不能为空")
     @Positive(message = "最大载重必须大于 0")
-    private Double weight;
+    private Integer weight;
 
     /**
      * 所属机构/网点 ID
@@ -45,12 +46,15 @@ public class TruckCreateVO {
     @NotNull(message = "所属机构ID不能为空")
     private Long organId;
 
+    @NotNull(message = "状态不能为空")
+    
+    private TruckStatusEnum status;
     /**
      * 车厢体积(立方米)
      */
     @NotNull(message = "车厢体积不能为空")
     @Positive(message = "车厢体积必须大于 0")
-    private Double volume;
+    private Integer volume;
 
 
 

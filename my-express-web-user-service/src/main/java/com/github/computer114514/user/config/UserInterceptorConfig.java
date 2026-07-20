@@ -11,6 +11,6 @@ public class UserInterceptorConfig implements WebMvcConfigurer {
     private final UserTokenInterceptor userTokenInterceptor;
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(userTokenInterceptor).addPathPatterns("/user/**");
+        registry.addInterceptor(userTokenInterceptor).addPathPatterns("/user/**").addPathPatterns("/addressBook/**");
     }
 }

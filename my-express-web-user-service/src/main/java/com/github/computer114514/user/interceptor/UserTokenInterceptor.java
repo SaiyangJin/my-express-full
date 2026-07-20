@@ -45,11 +45,8 @@ public class UserTokenInterceptor extends TokenInterceptor {
         //校验token咯。
 
         UserBaseInfoDTO userBaseInfoDTO;
-        try {
-            userBaseInfoDTO = checkToken(token);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        userBaseInfoDTO = checkToken(token);
+
         if(ObjectUtil.isEmpty(userBaseInfoDTO)){
             return false;
         }
