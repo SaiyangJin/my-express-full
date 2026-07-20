@@ -27,7 +27,7 @@ public class GenerateIdUtil {
 
 
     private final String TransportTaskBizType="transport_task";
-    private final String TransportTaskToken="0f673adf80504e2eaa552f5d791b644c";
+    private final String TransportTaskToken="0f673adf80504e2eaa552f5d791b644b";
 
     /**
      * 专门生产用户订单id的工具类
@@ -62,7 +62,7 @@ public class GenerateIdUtil {
         params.put("token",TransportTaskToken);
         HttpResponse response;
         try {
-            response = HttpRequest.get(baseUrl).form(params).timeout(timeOut).execute();
+            response = HttpRequest.post(baseUrl).form(params).timeout(timeOut).execute();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

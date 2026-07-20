@@ -53,6 +53,7 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
         transportTaskEntity.setStartId(startId);
         transportTaskEntity.setEndId(endId);
         transportTaskEntity.setTruckId(truckId);
+        transportTaskEntity.setDriverId(transportTaskDTO.getDriverId());
         //TODO 这边的预计到达时间应该取决于路线要花费的时间。
         transportTaskEntity.setPlanArrivingTime(LocalDateTime.now().plusHours(4));
         transportTaskEntity.setPlanLeavingTime(LocalDateTime.now().plusHours(2));

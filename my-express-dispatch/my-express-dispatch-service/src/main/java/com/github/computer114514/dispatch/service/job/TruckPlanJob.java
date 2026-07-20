@@ -17,14 +17,17 @@ import com.github.computer114514.transport.api.TransportFeign;
 import com.github.computer114514.transport.domain.dto.FreightDTO;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-
+@Component
+@Slf4j
 public class TruckPlanJob {
     @Resource
     private RedisTemplate<String,Object> redisTemplate;
@@ -62,20 +65,28 @@ public class TruckPlanJob {
             Integer volume=0;
             ArrayList<FreightDTO> freightDTOS = new ArrayList<>();
             while(true){
-                FreightDTO freightDTO = (FreightDTO) redisTemplate.opsForList().rightPop(key);
-                if (!(ObjectUtil.isNotEmpty(freightDTO)
-                                    && (freightDTO).getWeight()+weight<maxWeight
-                                    && (freightDTO).getVolume()+volume<maxVolume))
-                {
-                    if(ObjectUtil.isNotEmpty(freightDTO)){
+                FreightDTO freightDTO=null;
+                try{
+                    freightDTO = (FreightDTO) redisTemplate.opsForList().rightPop(key);
+                    if (ObjectUtil.isEmpty(freightDTO)
+                            || (freightDTO).getWeight()+weight>maxWeight
+                            || (freightDTO).getVolume()+volume>maxVolume)
+                    {
+                        if(ObjectUtil.isNotEmpty(freightDTO)){
+                            redisTemplate.opsForList().rightPush(key,freightDTO);
+                        }
+                        break;
+                    }
+                    //条件都满足才能继续取
+                    weight+=freightDTO.getWeight();
+                    volume+=freightDTO.getVolume();
+                    freightDTOS.add(freightDTO);
+                }catch (Exception e){
+                    log.error("处理redis货物信息错误：{}",e.getMessage());
+                    if (freightDTO != null) {
                         redisTemplate.opsForList().rightPush(key,freightDTO);
                     }
-                    break;
                 }
-                //条件都满足才能继续取
-                weight+=freightDTO.getWeight();
-                volume+=freightDTO.getVolume();
-                freightDTOS.add(freightDTO);
             }
             //2,给司机分配任务：TransportTaskDTO构建
             //2.1找到当前机构最空闲的司机

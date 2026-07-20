@@ -99,7 +99,7 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
         Integer volume = waybillEntity.getVolume();
         FreightDTO freightDTO = new FreightDTO(waybillEntity.getId(), weight, volume, itemInfo);
         redisTemplate.opsForList()
-                .leftPush(FREIGHT_PREFIX+waybillEntity.getCurrentOrganId()+":"+waybillEntity.getNextOrganId()+":",freightDTO);
+                .leftPush(FREIGHT_PREFIX+waybillEntity.getCurrentOrganId()+":"+waybillEntity.getNextOrganId(),freightDTO);
         log.info("重量为:{}.体积为:{}的物品放入Redis成功",weight,volume);
 
     }
