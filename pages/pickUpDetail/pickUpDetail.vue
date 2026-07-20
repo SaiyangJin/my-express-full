@@ -77,6 +77,25 @@
 			/>
 			<!-- </view> -->
       </view>
+	  <view class="upload-card" v-if="taskDetail.status==1">
+		  <view class="card-title">物品重量</view>
+			<view style="display: flex; justify-content: space-between;align-items: center;padding:0 10px;">
+				<view >
+					<input type="text" v-model="weight"/>
+				</view>
+				<view >g</view>
+			</view>
+	  </view>
+	  <view class="upload-card" v-if="taskDetail.status==1">
+	  		  <view class="card-title">物品体积</view>
+	  			<view style="display: flex; justify-content: space-between;align-items: center;padding:0 10px;">
+	  				<view>
+	  					<input type="text" v-model="volume"/>
+	  				</view>
+	  				<view >cm^3</view>
+	  			</view>
+	  </view>
+
       <!-- 底部留白，防止固定按钮遮挡内容 -->
       <view class="bottom-safe-space"></view>
     </view>
@@ -123,6 +142,9 @@ const submitting = ref(false);
 const taskDetail = ref(null);
 // 存储从上一个页面传过来的 taskId
 const taskId = ref('');
+//存储总量体积
+const weight = ref();
+const volume = ref();
 //上传文件数据
 const ossData = ref({
     host: '', //上传地址9
@@ -253,7 +275,9 @@ const onPickedUp = async () => {
 		"/courier/task/pickUp",
 		{
 			"taskId": taskId.value,
-			"credList": Object.values(finalUrls.value)
+			"credList": Object.values(finalUrls.value),
+			"weight": weight.value,
+			"volume": volume.value
 		}
 	)
 	//下一步,跳转到下一界面
@@ -398,6 +422,13 @@ onLoad((options) => {
 </script>
 
 <style lang="scss" scoped>
+input{
+	margin: 40rpx 0;
+	border: 2px solid #d1d1d1;
+	height: 60rpx;
+	border-radius: 10rpx;
+	padding: 10rpx;
+}
 // 页面全局背景
 .pickup-detail-container {
   min-height: 100vh;
