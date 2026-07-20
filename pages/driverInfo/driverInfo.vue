@@ -70,7 +70,7 @@
 import { ref, onMounted, onBeforeMount } from 'vue';
 import { driverInfoStore } from "../../pinia/driverInfoStore";
 	
-const {driverInfo, setInfo, getInfo } = driverInfoStore();
+const {driverInfo, setInfo, getInfo,loginOut } = driverInfoStore();
 // 模拟用户数据
 const isOnline = ref(true);
 

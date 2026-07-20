@@ -1,0 +1,23 @@
+{
+  "id": "5212913",
+  "name": "my-express-driver",
+  "font_family": "iconfont",
+  "css_prefix_text": "icon-",
+  "description": "",
+  "glyphs": [
+    {
+      "icon_id": "658017",
+      "name": "个人",
+      "font_class": "geren",
+      "unicode": "e657",
+      "unicode_decimal": 58967
+    },
+    {
+      "icon_id": "15686660",
+      "name": "运输",
+      "font_class": "yunshu",
+      "unicode": "e6e2",
+      "unicode_decimal": 59106
+    }
+  ]
+}

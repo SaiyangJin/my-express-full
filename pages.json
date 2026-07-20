@@ -11,6 +11,12 @@
 			"style": {
 				"navigationBarTitleText": "个人中心"
 			}
+		},
+		{
+			"path": "pages/transportTask/transportTask",
+			"style": {
+				"navigationBarTitleText": ""
+			}
 		}
 	],
 	"globalStyle": {
@@ -26,10 +32,16 @@
 		"height":"65px",
 		"list":[
 			{
-				"iconPath": "static/tabbar/icon_d4ss6tb6jpo/geren.png",
-				"selectedIconPath": "static/tabbar/icon_d4ss6tb6jpo/geren-copy-copy.png",
-				"pagePath": "pages/driverInfo/driverInfo",
+				"iconPath": "/static/tabbar/icon_a8nszw3zu4a/yunshu.png",
+				"selectedIconPath": "/static/tabbar/icon_a8nszw3zu4a/yunshu-copy.png",
+				"pagePath": "pages/transportTask/transportTask",
 				"text":"我的"
+			},
+			{
+				"iconPath": "/static/tabbar/icon_a8nszw3zu4a/geren.png",
+				"selectedIconPath": "/static/tabbar/icon_a8nszw3zu4a/geren-copy.png",
+				"pagePath": "pages/driverInfo/driverInfo",
+				"text":"运输"
 			}
 
 		]
