@@ -2,6 +2,12 @@
 import { api } from '../../utils/request' // request 没必要导入，只用 api 即可
 
 Page({
+  
+  // onLoad(){
+  //   if(token!=null){
+  //     wx.redirectTo({ url: '/pages/home/home' })
+  //   }
+  // },
   data: {
     account: '',
     password: '',

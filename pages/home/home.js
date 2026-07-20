@@ -48,6 +48,7 @@ Page({
   handleLogout(){
     // wx.setStorageSync('token', res.token)
     wx.removeStorageSync('token');
+    console.log("退出登錄",wx.getStorageSync('token'))
     wx.removeStorageSync('userInfo');
     wx.showToast({
       title:'退出成功',

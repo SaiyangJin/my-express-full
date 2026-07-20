@@ -3,7 +3,8 @@
     "pages/login/login",
     "pages/send/send",
     "pages/form/form",
-    "pages/home/home"
+    "pages/home/home",
+    "pages/addressBook/addressBook"
   ],
   "window": {
     "navigationBarTextStyle": "black",
