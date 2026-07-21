@@ -122,7 +122,7 @@ const pageNum = 1;
 const statusMap = {
   0: { buttonText: '开始运输' },
   1: { buttonText: '确认到站' },
-  2: { buttonText: '查看详情' }
+  2: { buttonText: '回车登记' }
 };
 
 const currentStatus = computed(() => {

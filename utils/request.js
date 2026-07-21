@@ -71,12 +71,25 @@ uni.addInterceptor("request",{
 		})
 	},
 	success: (e) => {
+		
 		const data=e.data;
+		console.log(data);
 		if(data.code!=200){
 			uni.showToast({
 				title:data.msg||"未知错误",
 				icon:"none"
 			})
+			if(data.code==401){
+				uni.reLaunch({
+					url:"/pages/login/login"
+				})
+				uni.removeStorage({
+					key:"token",
+				})
+				uni.removeStorage({
+					key:"userInfo",
+				})
+			}
 			return Promise.reject(new Error(data.msg||"业务错误"));
 			
 		}

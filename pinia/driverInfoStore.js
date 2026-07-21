@@ -22,13 +22,13 @@ export const driverInfoStore=defineStore("driverInfo",()=>{
 	const getInfo=async ()=>{
 		const storage=await uni.getStorage({key:'userInfo'});
 		const token=await uni.getStorage({key:'token'});
-			
+		
 		if(storage==null||token==null){
-			loginOut();
 			uni.showToast({
 			  title: '登录过期,请重新登录',
 			  icon: 'fail'
 			});
+			loginOut();
 		}
 		const userInfo= JSON.parse(storage.data);
 		setInfo(userInfo);
@@ -38,7 +38,7 @@ export const driverInfoStore=defineStore("driverInfo",()=>{
 	}
 	const loginOut=()=>{
 		uni.reLaunch({
-			url:"../login/login"
+			url:"/pages/login/login"
 		})
 		uni.removeStorage({
 			key:"token",
