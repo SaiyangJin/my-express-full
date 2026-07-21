@@ -10,7 +10,8 @@ import java.util.Objects;
 public enum TransportTaskStatusEnum implements BaseEnum {
     CREATED(1,"待出发"),
     PROCESSING(2,"运输中"),
-    COMPLETED(3,"已完成");
+    ARRIVED(3,"已到站"),
+    COMPLETED(4,"已完成");
 
     @EnumValue
     private final int code;

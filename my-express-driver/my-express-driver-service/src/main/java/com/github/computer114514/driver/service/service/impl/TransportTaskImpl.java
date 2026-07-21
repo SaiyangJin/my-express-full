@@ -7,15 +7,18 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.computer114514.base.api.feign.TruckFeign;
+import com.github.computer114514.base.domain.enums.TruckStatusEnum;
 import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.GenerateIdUtil;
 import com.github.computer114514.common.utils.HolderUtil;
-import com.github.computer114514.common.vo.BasePageVO;
+import com.github.computer114514.driver.api.feign.DriverFeign;
 import com.github.computer114514.driver.domain.dto.DriverBaseInfoDTO;
+import com.github.computer114514.driver.domain.dto.TransportTaskArriveDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
-import com.github.computer114514.driver.domain.enums.DriverExceptionEnum;
+import com.github.computer114514.driver.domain.dto.TransportTaskStartTransportDTO;
 import com.github.computer114514.driver.domain.enums.DriverQueryTypeEnum;
+import com.github.computer114514.driver.domain.enums.DriverStatusEnum;
 import com.github.computer114514.driver.domain.enums.TransportTaskExceptionEnum;
 import com.github.computer114514.driver.domain.enums.TransportTaskStatusEnum;
 import com.github.computer114514.driver.api.feign.TransportTaskFeign;
@@ -36,6 +39,8 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
     private OrganFeign organFeign;
     @Resource
     private TruckFeign truckFeign;
+    @Resource
+    private DriverFeign driverFeign;
 
     @Resource
     private HolderUtil<DriverBaseInfoDTO> holderUtil;
@@ -46,19 +51,19 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
 
         //2,校验一些关键的数据
         String taskNo = generateIdUtil.generateTransportTaskId();
-        if(StrUtil.isBlank(taskNo)){
+        if (StrUtil.isBlank(taskNo)) {
             throw new RuntimeException("运输任务id生成失败!");
         }
         Long startId = transportTaskDTO.getStartId();
-        if(ObjectUtil.isEmpty(organFeign.getById(startId))){
+        if (ObjectUtil.isEmpty(organFeign.getById(startId))) {
             throw new RuntimeException("起点id错误!");
         }
         Long endId = transportTaskDTO.getEndId();
-        if(ObjectUtil.isEmpty(organFeign.getById(endId))){
+        if (ObjectUtil.isEmpty(organFeign.getById(endId))) {
             throw new RuntimeException("终点id错误!");
         }
         Long truckId = transportTaskDTO.getTruckId();
-        if(ObjectUtil.isEmpty(truckFeign.getByTruckId(truckId))){
+        if (ObjectUtil.isEmpty(truckFeign.getByTruckId(truckId))) {
             throw new RuntimeException("卡车id错误!");
         }
 
@@ -93,21 +98,24 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
 
     @Override
     public BasePageDTO<TransportTaskDTO> getPage(Integer pageNum, Integer pageSize, DriverQueryTypeEnum driverQueryTypeEnum) {
-        if(ObjectUtil.isEmpty(driverQueryTypeEnum)){
+        if (ObjectUtil.isEmpty(driverQueryTypeEnum)) {
             throw new MyWebException(TransportTaskExceptionEnum.TYPE_ERROR);
         }
-        Page<TransportTaskEntity> transportTaskEntityPage = new Page<>(pageNum,pageSize);
+        Page<TransportTaskEntity> transportTaskEntityPage = new Page<>(pageNum, pageSize);
         //分页查询，构建条件
         LambdaQueryWrapper<TransportTaskEntity> transportTaskEntityLambdaQueryWrapper = new LambdaQueryWrapper<>();
         Long id = holderUtil.get().getId();
-        transportTaskEntityLambdaQueryWrapper.eq(TransportTaskEntity::getDriverId,id);
-        switch (driverQueryTypeEnum){
-            case READY -> transportTaskEntityLambdaQueryWrapper.eq(TransportTaskEntity::getStatus,TransportTaskStatusEnum.CREATED);
-            case TRANSPORTING -> transportTaskEntityLambdaQueryWrapper.eq(TransportTaskEntity::getStatus,TransportTaskStatusEnum.PROCESSING);
-            case ARRIVED -> transportTaskEntityLambdaQueryWrapper.eq(TransportTaskEntity::getStatus,TransportTaskStatusEnum.COMPLETED);
+        transportTaskEntityLambdaQueryWrapper.eq(TransportTaskEntity::getDriverId, id);
+        switch (driverQueryTypeEnum) {
+            case READY ->
+                    transportTaskEntityLambdaQueryWrapper.eq(TransportTaskEntity::getStatus, TransportTaskStatusEnum.CREATED);
+            case TRANSPORTING ->
+                    transportTaskEntityLambdaQueryWrapper.eq(TransportTaskEntity::getStatus, TransportTaskStatusEnum.PROCESSING);
+            case ARRIVED ->
+                    transportTaskEntityLambdaQueryWrapper.eq(TransportTaskEntity::getStatus, TransportTaskStatusEnum.ARRIVED);
             default -> throw new MyWebException(TransportTaskExceptionEnum.TYPE_ERROR);
         }
-        Page<TransportTaskEntity> page = page(transportTaskEntityPage,transportTaskEntityLambdaQueryWrapper);
+        Page<TransportTaskEntity> page = page(transportTaskEntityPage, transportTaskEntityLambdaQueryWrapper);
         List<TransportTaskEntity> records = page.getRecords();
         List<TransportTaskDTO> list = records.stream().map(one -> BeanUtil.copyProperties(one, TransportTaskDTO.class)).toList();
         //分页对象
@@ -121,9 +129,62 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
     public TransportTaskDTO getTransportTaskDetail(Long taskId) {
         //1,校验taskId是否有对应任务
         TransportTaskEntity transportTaskEntity = getById(taskId);
-        if(ObjectUtil.isEmpty(transportTaskEntity)){
+        if (ObjectUtil.isEmpty(transportTaskEntity)) {
             throw new MyWebException(TransportTaskExceptionEnum.TASK_NOT_FOUND);
         }
-        return BeanUtil.copyProperties(transportTaskEntity,TransportTaskDTO.class);
+        return BeanUtil.copyProperties(transportTaskEntity, TransportTaskDTO.class);
+    }
+
+    @Override
+    public void startTransport(TransportTaskStartTransportDTO transportTaskStartTransportDTO) {
+        //1,获取校验参数
+        Long taskId = transportTaskStartTransportDTO.getTaskId();
+        String credList = transportTaskStartTransportDTO.getStartCredList();
+        if (!hasTask(taskId)) {
+            throw new MyWebException(TransportTaskExceptionEnum.TASK_NOT_FOUND);
+        }
+        //2,存入数据库。
+        lambdaUpdate().eq(TransportTaskEntity::getId, taskId)
+                .set(TransportTaskEntity::getStartCredList, credList)
+                .set(TransportTaskEntity::getLeavingTime, LocalDateTime.now())
+                .set(TransportTaskEntity::getStatus,TransportTaskStatusEnum.PROCESSING)
+                .update();
+        //3,设置人员动态
+        DriverBaseInfoDTO driverBaseInfoDTO = holderUtil.get();
+        driverFeign.setDriverStatus(driverBaseInfoDTO.getId(),DriverStatusEnum.TRANSPORTING);
+    }
+
+    @Override
+    public void arrive(TransportTaskArriveDTO transportTaskArriveDTO) {
+        //1,获取校验参数
+        Long taskId = transportTaskArriveDTO.getTaskId();
+        String credList = transportTaskArriveDTO.getEndCredList();
+        if (!hasTask(taskId)) {
+            throw new MyWebException(TransportTaskExceptionEnum.TASK_NOT_FOUND);
+        }
+        //2,存入数据库。
+        lambdaUpdate().eq(TransportTaskEntity::getId, taskId)
+                .set(TransportTaskEntity::getEndCredList, credList)
+                .set(TransportTaskEntity::getArrivingTime, LocalDateTime.now())
+                .set(TransportTaskEntity::getStatus,TransportTaskStatusEnum.ARRIVED)
+                .update();
+    }
+
+    @Override
+    public void comeBackRegistry(Long taskId) {
+        //1,检查任务
+        TransportTaskEntity transportTaskEntity = getById(taskId);
+        if (ObjectUtil.isEmpty(transportTaskEntity)) {
+            throw new MyWebException(TransportTaskExceptionEnum.TASK_NOT_FOUND);
+        }
+        //2,设置回车时间,更新
+        lambdaUpdate().eq(TransportTaskEntity::getId, taskId)
+                .set(TransportTaskEntity::getBackTime, LocalDateTime.now())
+                .set(TransportTaskEntity::getStatus,TransportTaskStatusEnum.COMPLETED)
+                .update();
+        //3,设置人员状态和车辆状态。
+        DriverBaseInfoDTO driverBaseInfoDTO = holderUtil.get();
+        driverFeign.setDriverStatus(driverBaseInfoDTO.getId(),DriverStatusEnum.RELAX);
+        truckFeign.setTruckStatus(transportTaskEntity.getTruckId(), TruckStatusEnum.RELAX);
     }
 }

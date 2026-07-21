@@ -1,10 +1,10 @@
 package com.github.computer114514.driver.api.feign;
 
 import com.github.computer114514.common.dto.BasePageDTO;
+import com.github.computer114514.driver.domain.dto.TransportTaskArriveDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
+import com.github.computer114514.driver.domain.dto.TransportTaskStartTransportDTO;
 import com.github.computer114514.driver.domain.enums.DriverQueryTypeEnum;
-
-import java.util.List;
 
 public interface TransportTaskFeign {
     //分配运输任务
@@ -18,4 +18,10 @@ public interface TransportTaskFeign {
     BasePageDTO<TransportTaskDTO> getPage(Integer pageNum, Integer pageSize, DriverQueryTypeEnum driverQueryTypeEnum);
 
     TransportTaskDTO getTransportTaskDetail(Long taskId);
+
+    void startTransport(TransportTaskStartTransportDTO transportTaskStartTransportDTO);
+
+    void arrive(TransportTaskArriveDTO transportTaskArriveDTO);
+
+    void comeBackRegistry(Long taskId);
 }

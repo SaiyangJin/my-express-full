@@ -174,4 +174,11 @@ public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> i
                 .map(one->BeanUtil.copyProperties(one,DriverDTO.class))
                 .toList();
     }
+
+    @Override
+    public void setDriverStatus(Long driverId,DriverStatusEnum driverStatusEnum) {
+        lambdaUpdate().eq(DriverEntity::getId,driverId)
+                .set(DriverEntity::getStatus,driverStatusEnum)
+                .update();
+    }
 }

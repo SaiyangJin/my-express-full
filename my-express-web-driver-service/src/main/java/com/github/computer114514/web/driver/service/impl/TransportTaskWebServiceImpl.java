@@ -1,35 +1,28 @@
 package com.github.computer114514.web.driver.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.json.JSONUtil;
 import com.github.computer114514.base.api.feign.TruckFeign;
 import com.github.computer114514.base.domain.dto.TruckDTO;
 import com.github.computer114514.common.dto.BasePageDTO;
-import com.github.computer114514.common.dto.BasePageRequestDTO;
-import com.github.computer114514.common.entity.ResponseEntity;
-import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.vo.BasePageVO;
 import com.github.computer114514.dispatch.api.feign.TaskWayBillFeign;
-import com.github.computer114514.dispatch.domain.dto.TaskWaybillDTO;
 import com.github.computer114514.driver.api.feign.TransportTaskFeign;
+import com.github.computer114514.driver.domain.dto.TransportTaskArriveDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
+import com.github.computer114514.driver.domain.dto.TransportTaskStartTransportDTO;
 import com.github.computer114514.driver.domain.enums.DriverQueryTypeEnum;
 import com.github.computer114514.oms.api.feign.OrderFeign;
 import com.github.computer114514.oms.domain.dto.OrderDTO;
 import com.github.computer114514.organ.api.feign.OrganFeign;
-import com.github.computer114514.organ.domain.dto.OrganDTO;
 import com.github.computer114514.transport.api.TransportFeign;
-import com.github.computer114514.transport.domain.dto.FreightDTO;
 import com.github.computer114514.transport.domain.dto.FreightVO;
 import com.github.computer114514.transport.domain.dto.WayBillDTO;
 import com.github.computer114514.web.driver.service.TransportTaskService;
-import com.github.computer114514.web.driver.vo.TransportTaskDetailVO;
-import com.github.computer114514.web.driver.vo.TransportTaskVO;
-import com.github.computer114514.web.driver.vo.TruckSimpleVO;
+import com.github.computer114514.web.driver.vo.*;
 import com.github.computer114514.web.manager.vo.organ.OrganVO;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -45,6 +38,7 @@ public class TransportTaskWebServiceImpl implements TransportTaskService {
     private TaskWayBillFeign taskWayBillFeign;
     @Resource
     private TransportFeign transportFeign;
+
     @Resource
     private OrderFeign orderFeign;
 
@@ -103,5 +97,25 @@ public class TransportTaskWebServiceImpl implements TransportTaskService {
 
         return transportTaskDetailVO;
 
+    }
+
+    @Override
+    public void startTransport(TransportTaskStartTransportVO transportTaskStartTransportVO) {
+        //1,处理参数，交给taskFeign
+        TransportTaskStartTransportDTO transportTaskStartTransportDTO = BeanUtil.copyProperties(transportTaskStartTransportVO, TransportTaskStartTransportDTO.class);
+        List<String> credList = transportTaskStartTransportVO.getStartCredList();
+        transportTaskStartTransportDTO.setStartCredList(JSONUtil.toJsonStr(credList));
+        transportTaskFeign.startTransport(transportTaskStartTransportDTO);
+    }
+
+    @Override
+    public void arrive(TransportTaskArriveVO transportTaskArriveVO) {
+        TransportTaskArriveDTO transportTaskArriveDTO = BeanUtil.copyProperties(transportTaskArriveVO, TransportTaskArriveDTO.class);
+        transportTaskFeign.arrive(transportTaskArriveDTO);
+    }
+
+    @Override
+    public void comeBackRegistry(Long taskId) {
+        transportTaskFeign.comeBackRegistry(taskId);
     }
 }

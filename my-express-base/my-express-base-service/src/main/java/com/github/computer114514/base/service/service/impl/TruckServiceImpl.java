@@ -140,6 +140,14 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity> imple
 
     }
 
+
+    @Override
+    public void setTruckStatus(Long truckId, TruckStatusEnum truckStatusEnum) {
+        lambdaUpdate().eq(TruckEntity::getId,truckId)
+                .set(TruckEntity::getStatus,truckStatusEnum)
+                .update();
+    }
+
     /**
      * 私有方法：校验车牌号唯一性
      * @param number 车牌号

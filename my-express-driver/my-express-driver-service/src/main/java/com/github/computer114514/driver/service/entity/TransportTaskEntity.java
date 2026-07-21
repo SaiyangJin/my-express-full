@@ -47,6 +47,10 @@ public class TransportTaskEntity {
 
     /** 实际到达时间 */
     private LocalDateTime arrivingTime;
+    /**
+     * 回车时间
+     */
+    private LocalDateTime backTime;
 
     /** 载重(kg) */
     private Integer weight;
@@ -58,6 +62,13 @@ public class TransportTaskEntity {
      * 状态: 1-待出发 2-运输中 3-已到达
      */
     private TransportTaskStatusEnum status;
+
+    /**
+     * 运输凭证
+     */
+    private String startCredList;
+
+    private String endCredList;
 
     /**
      * 逻辑删除: 0-未删除 1-已删除
