@@ -28,9 +28,7 @@ public class DispatchFeignImpl implements DispatchFeign {
             throw new MyException(DispatchExceptionEnum.ORGAN_NOT_FOUND);
         }
         //1,找到当前机构的快递员们。
-        List<DriverDTO> driverDTOS=driverFeign.getRelaxDriverList(organId);
-        //2,根据调度策略找到最空闲的。
-        //3,然后返回就是了
-        return driverDTOS.get(0);
+
+        return driverFeign.getRelaxDriverList(organId);
     }
 }

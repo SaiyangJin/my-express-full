@@ -31,6 +31,8 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+
 import static com.github.computer114514.common.constant.RabbitMqConstant.COURIER_TASK_CREATE_ROUTE_KEY;
 import static com.github.computer114514.common.constant.RabbitMqConstant.COURIER_TASK_EXCHANGE;
 
@@ -140,6 +142,14 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
                 .set(OrderEntity::getStatus, OrderStatusEnum.PROCESSING.getCode())
                 .set(OrderEntity::getWeight,weight)
                 .set(OrderEntity::getVolume, volume));
+    }
+
+    @Override
+    public void setOrderStatusList(ArrayList<String> longs, OrderStatusEnum orderStatusEnum) {
+        lambdaUpdate()
+                .set(OrderEntity::getStatus,orderStatusEnum)
+                .in(OrderEntity::getId,longs)
+                .update();
     }
 
     @Override

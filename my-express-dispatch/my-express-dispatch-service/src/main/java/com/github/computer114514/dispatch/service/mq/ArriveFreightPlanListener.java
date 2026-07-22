@@ -14,6 +14,7 @@ import com.github.computer114514.dispatch.domain.dto.ArriveFreightPlanMsgDTO;
 import com.github.computer114514.dispatch.domain.enums.DispatchExceptionEnum;
 import com.github.computer114514.oms.api.feign.OrderFeign;
 import com.github.computer114514.oms.domain.dto.OrderDTO;
+import com.github.computer114514.oms.domain.enums.OrderStatusEnum;
 import com.github.computer114514.organ.api.feign.OrganFeign;
 import com.github.computer114514.organ.domain.dto.OrganDTO;
 import com.github.computer114514.organ.domain.enums.OrganTypeEnum;
@@ -21,14 +22,17 @@ import com.github.computer114514.transport.api.TransportFeign;
 import com.github.computer114514.transport.domain.dto.FreightDTO;
 import com.github.computer114514.transport.domain.dto.WayBillDTO;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
+import java.sql.Array;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @Component
 public class ArriveFreightPlanListener {
     @Resource
@@ -45,63 +49,69 @@ public class ArriveFreightPlanListener {
 
     @RabbitListener(queues = RabbitMqConstant.DISPATCH_ARRIVE_FREIGHT_PLAN_QUEUE)
     public void arriveFreightPlan(ArriveFreightPlanMsgDTO arriveFreightPlanMsgDTO){
-        //1,处理校验参数
-        Long organId = arriveFreightPlanMsgDTO.getOrganId();
-        List<Long> wayBillIdList = arriveFreightPlanMsgDTO.getWayBillIdList();
-        if(ObjectUtil.isEmpty(organId)|| CollUtil.isEmpty(wayBillIdList)){
-            throw new MyException(DispatchExceptionEnum.PARAMS_ERROR);
-        }
-        OrganDTO organDTO = organFeign.getById(organId);
-        if(ObjectUtil.isEmpty(organDTO)){
-            throw new MyException(DispatchExceptionEnum.ORGAN_NOT_FOUND);
-        }
-        //2,便利运单表
-        for (Long l : wayBillIdList) {
-            //2.1获取对应的运单
-            WayBillDTO wayBillDTO = transportFeign.getWayBillById(l);
-            //如果没有运单，异常
-            if(ObjectUtil.isEmpty(wayBillDTO)){
-                throw new RuntimeException("系统异常，redis出现空数据");
+        try{
+            //1,处理校验参数
+            Long organId = arriveFreightPlanMsgDTO.getOrganId();
+            List<Long> wayBillIdList = arriveFreightPlanMsgDTO.getWayBillIdList();
+            if(ObjectUtil.isEmpty(organId)|| CollUtil.isEmpty(wayBillIdList)){
+                throw new MyException(DispatchExceptionEnum.PARAMS_ERROR);
             }
-            OrderDTO orderDTO = orderFeign.getByOrderId(wayBillDTO.getOrderId());
-            //2.2如果是营业部，需要做特别判断
-            if(OrganTypeEnum.getByCode(organDTO.getType())==OrganTypeEnum.AGENCY){
-                //需要做一个特殊的判断
-                //2.2.1遍历list
-                if(ObjectUtil.equal(wayBillDTO.getEndOrganId(),organId)){
-                    //如果到达了，那就要给快递员分配任务了(rabbit)。
-                    //找到订单。
-                    //构建发送
-                    DispatchTaskMsgDTO dispatchTaskMsgDTO = DispatchTaskMsgDTO.builder()
-                            .name(orderDTO.getReceiverName())
-                            .orderId(orderDTO.getId())
-                            .phone(orderDTO.getReceiverPhone())
-                            .address(orderDTO.getReceiverAddress())
-                            .itemInfo(orderDTO.getItemInfo())
-                            .longitude(orderDTO.getReceiverLongitude())
-                            .latitude(orderDTO.getReceiverLatitude())
-                            .taskType(CourierTaskTypeEnum.DISPATCH)
-                            .estimateWeight(orderDTO.getWeight())
-                            .estimateVolume(orderDTO.getVolume())
-                            .build();
-                    rabbitTemplate.convertAndSend(RabbitMqConstant.COURIER_TASK_EXCHANGE,RabbitMqConstant.COURIER_TASK_CREATE_ROUTE_KEY,dispatchTaskMsgDTO);
-                    //到达终点了，就不用再进入了
-                    continue;
+            OrganDTO organDTO = organFeign.getById(organId);
+            if(ObjectUtil.isEmpty(organDTO)){
+                throw new MyException(DispatchExceptionEnum.ORGAN_NOT_FOUND);
+            }
+            transportFeign.waybillOnArriveList(wayBillIdList,organId);
+            //2,便利运单表
+//            ArrayList<String> orderIdList = new ArrayList<>();
+            for (Long l : wayBillIdList) {
+                //2.2继续的逻辑
+                WayBillDTO wayBillDTO = transportFeign.getWayBillById(l);
+                //如果没有运单，异常
+                if(ObjectUtil.isEmpty(wayBillDTO)){
+                    throw new RuntimeException("系统异常，redis出现空数据");
                 }
-                //没到终点就继续
+                OrderDTO orderDTO = orderFeign.getByOrderId(wayBillDTO.getOrderId());
+//                orderIdList.add(orderDTO.getId());
+                  //2.2如果是营业部，需要做特别判断
+                if(OrganTypeEnum.getByCode(organDTO.getType())==OrganTypeEnum.AGENCY){
+                    //需要做一个特殊的判断
+                    //2.2.1遍历list
+                    if(ObjectUtil.equal(wayBillDTO.getEndOrganId(),organId)){
+                        //如果到达了，那就要给快递员分配任务了(rabbit)。
+                        //找到订单。
+                        //构建发送
+                        DispatchTaskMsgDTO dispatchTaskMsgDTO = DispatchTaskMsgDTO.builder()
+                                .name(orderDTO.getReceiverName())
+                                .orderId(orderDTO.getId())
+                                .phone(orderDTO.getReceiverPhone())
+                                .address(orderDTO.getReceiverAddress())
+                                .itemInfo(orderDTO.getItemInfo())
+                                .longitude(orderDTO.getReceiverLongitude())
+                                .latitude(orderDTO.getReceiverLatitude())
+                                .taskType(CourierTaskTypeEnum.DISPATCH)
+                                .estimateWeight(orderDTO.getWeight())
+                                .estimateVolume(orderDTO.getVolume())
+                                .build();
+                        rabbitTemplate.convertAndSend(RabbitMqConstant.COURIER_TASK_EXCHANGE,RabbitMqConstant.COURIER_TASK_CREATE_ROUTE_KEY,dispatchTaskMsgDTO);
+                        //到达终点了，就不用再进入了
+                        continue;
+                    }
+                    //没到终点就继续
+                }
+                //2.3不是的话也不用判断了，直接构建freightDTO
+                FreightDTO freightDTO = new FreightDTO();
+                freightDTO.setWaybillId(wayBillDTO.getId());
+                freightDTO.setItemInfo(orderDTO.getItemInfo());
+                freightDTO.setWeight(orderDTO.getWeight());
+                freightDTO.setVolume(orderDTO.getVolume());
+
+                //2.4构建key塞入redis
+                String key = "freight" +":"+ organId + ":" + wayBillDTO.getNextOrganId();
+                redisTemplate.opsForList().leftPush(key,freightDTO);
             }
-            //2.3不是的话也不用判断了，直接构建freightDTO
-            FreightDTO freightDTO = new FreightDTO();
-            freightDTO.setWaybillId(wayBillDTO.getId());
-            freightDTO.setItemInfo(orderDTO.getItemInfo());
-            freightDTO.setWeight(orderDTO.getWeight());
-            freightDTO.setVolume(orderDTO.getVolume());
-            //2.4构建key塞入redis
-            String key = "freight" + organId + ":" + wayBillDTO.getNextOrganId();
-            redisTemplate.opsForList().leftPush(key,freightDTO);
+        }catch(RuntimeException e){
+            log.error("消息出問題了:{}",e.getMessage());
         }
-        //3,更新运单状态
-        transportFeign.waybillOnArriveList(wayBillIdList,organId);
     }
 
 }

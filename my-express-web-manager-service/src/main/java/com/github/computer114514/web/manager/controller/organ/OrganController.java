@@ -1,7 +1,10 @@
 package com.github.computer114514.web.manager.controller.organ;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.github.computer114514.common.entity.ResponseEntity;
+import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.vo.TreeVO;
+import com.github.computer114514.organ.domain.enums.OrganExceptionEnum;
 import com.github.computer114514.web.manager.service.organ.OrganService;
 import com.github.computer114514.web.manager.vo.organ.OrganTypeVO;
 import com.github.computer114514.web.manager.vo.organ.OrganVO;
@@ -40,11 +43,15 @@ public class OrganController {
     //创建or更新接口，更新这个dto。。
     @PostMapping("/create")
     public ResponseEntity<Void> create(@RequestBody @Valid OrganVO organVO){
+
         organService.create(organVO);
         return ResponseEntity.success();
     }
     @PostMapping("/update")
     public ResponseEntity<Void> update(@RequestBody @Valid OrganVO organVO){
+        if(ObjectUtil.isEmpty(organVO.getId())){
+            throw new MyWebException(OrganExceptionEnum.OGRAN_ID_EMPTY);
+        }
         //根据organDTO找到属于这个的bean来操作。
         organService.update(organVO);
         return ResponseEntity.success();

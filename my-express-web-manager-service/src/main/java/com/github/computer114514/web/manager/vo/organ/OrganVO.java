@@ -11,7 +11,6 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class OrganVO {
-    @NotNull(message = "请选择机构!")
     private Long id;
     @NotBlank(message = "请输入机构名称(必须以转运中心/分拣中心/营业部结尾)")
     @Size(min = 2,max=15,message = "机构名称长度错误!")

@@ -28,7 +28,9 @@ public interface DriverFeign{
      * @param organId
      * @return
      */
-    List<DriverDTO> getRelaxDriverList(Long organId);
+    DriverDTO getRelaxDriverList(Long organId);
 
     void setDriverStatus(Long driverId,DriverStatusEnum driverStatusEnum);
+
+
 }

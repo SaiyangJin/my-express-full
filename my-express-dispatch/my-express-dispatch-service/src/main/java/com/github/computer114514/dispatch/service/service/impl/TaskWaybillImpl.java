@@ -18,17 +18,17 @@ import java.util.List;
 @Service
 public class TaskWaybillImpl extends ServiceImpl<TaskWaybillMapper, TaskWaybillEntity> implements TaskWayBillFeign {
     @Resource
-    private TransportTaskFeign transportTaskFeign;
-    @Resource
     private TransportFeign transportFeign;
     @Override
     public void addFreight2Task(long waybillId, long taskId) {
         //校验空逻辑放到controller层吧！
         //1,检查有无这个任务号,如果没有抛异常。
-        boolean hasTask=transportTaskFeign.hasTask(taskId);
-        if(!hasTask){
-            throw new RuntimeException("无此任务!数据异常");
-        }
+
+        //🚨循环依赖
+//        boolean hasTask=transportTaskFeign.hasTask(taskId);
+//        if(!hasTask){
+//            throw new RuntimeException("无此任务!数据异常");
+//        }
         //2,检查有无这个运单号,如果没有抛异常。
         boolean hasWaybill=transportFeign.has(waybillId);
         if(!hasWaybill){

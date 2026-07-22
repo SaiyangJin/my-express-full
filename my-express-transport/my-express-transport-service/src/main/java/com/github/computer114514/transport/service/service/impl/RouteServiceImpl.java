@@ -2,7 +2,6 @@ package com.github.computer114514.transport.service.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import com.github.computer114514.organ.api.feign.OrganFeign;
@@ -32,10 +31,9 @@ public class RouteServiceImpl implements RouteService {
     private RouteRepository routeRepository;
     @Resource
     private MongoTemplate mongoTemplate;
-    @Resource
-    private WayBillService wayBillService;
+
     @Override
-    public void create(RouteDTO routeDTO) {
+    public RouteDTO create(RouteDTO routeDTO) {
         //你这可以在前端校验啊，机构问题，如果不是营业部就返回不在营业范围，这是前端干的事情哦，不应该在rabbitmq的接受者干，因为不好返回错误给前端。
         Long startBid = routeDTO.getStartId();
         Long endBid = routeDTO.getEndId();
@@ -77,16 +75,20 @@ public class RouteServiceImpl implements RouteService {
         routeEntity.setOrganIdList(OrganIdList);
         //4，存入数据库
         mongoTemplate.save(routeEntity);
-        //5,路线规划完，根据路线订单转运单
-        RouteDTO tempRouteDTO = BeanUtil.copyProperties(routeEntity, RouteDTO.class);
-        tempRouteDTO.setPointList(points);
-        wayBillService.generateWaybillByRoute(tempRouteDTO);
+
+        RouteDTO routeDTO1 = BeanUtil.copyProperties(routeEntity, RouteDTO.class);
+        routeDTO1.setPointList(routeEntity.getLine().getCoordinates());
+        return routeDTO1;
     }
 
     @Override
     public RouteDTO getRouteByOrderId(String orderId) {
-        Query query = Query.query(Criteria.where(orderId).is(orderId));
-        RouteEntity routeEntity = mongoTemplate.find(query, RouteEntity.class).get(0);
+        Query query = Query.query(Criteria.where("orderId").is(orderId));
+        List<RouteEntity> routeEntities = mongoTemplate.find(query, RouteEntity.class);
+        if(routeEntities.isEmpty()){
+            return null;
+        }
+        RouteEntity routeEntity = routeEntities.get(0);
         if(ObjectUtil.isEmpty(routeEntity)){
             return null;
         }

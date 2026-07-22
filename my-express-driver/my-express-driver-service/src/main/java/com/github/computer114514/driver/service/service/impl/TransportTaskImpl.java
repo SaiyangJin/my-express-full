@@ -32,6 +32,8 @@ import com.github.computer114514.driver.service.mapper.TransportTaskMapper;
 import com.github.computer114514.organ.api.feign.OrganFeign;
 import com.github.computer114514.organ.domain.dto.OrganDTO;
 import com.github.computer114514.organ.domain.enums.OrganTypeEnum;
+import com.github.computer114514.transport.api.TransportFeign;
+import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
 import jakarta.annotation.Resource;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
@@ -55,6 +57,8 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
     private HolderUtil<DriverBaseInfoDTO> holderUtil;
     @Resource
     private TaskWayBillFeign taskWayBillFeign;
+    @Resource
+    private TransportFeign transportFeign;
 
     @Override
     public Long dispatchTransportTask(TransportTaskDTO transportTaskDTO) {
@@ -163,6 +167,10 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
         //3,设置人员动态
         DriverBaseInfoDTO driverBaseInfoDTO = holderUtil.get();
         driverFeign.setDriverStatus(driverBaseInfoDTO.getId(),DriverStatusEnum.TRANSPORTING);
+        //4更新運單狀態。
+        List<Long> list = taskWayBillFeign.getFreightListByTaskId(taskId).stream().map(TaskWaybillDTO::getWaybillId).toList();
+
+        transportFeign.setWaybillStatusList(list,WaybillStatusEnum.IN_TRANSIT);
     }
 
     @Override

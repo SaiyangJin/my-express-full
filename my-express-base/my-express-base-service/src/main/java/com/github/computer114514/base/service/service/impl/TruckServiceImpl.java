@@ -118,10 +118,13 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity> imple
     @Override
     public TruckDTO getUnDispatchedTruck(Long organId) {
         //1,通过organId获取到没有删除的，空闲的卡车返回
-        TruckEntity truckEntity = lambdaQuery().eq(TruckEntity::getOrganId, organId).one();
+        TruckEntity truckEntity = lambdaQuery().eq(TruckEntity::getOrganId, organId)
+                .last("limit 1").one();
         if(ObjectUtil.isEmpty(truckEntity)){
             return null;
         }
+        lambdaUpdate().eq(TruckEntity::getId,truckEntity.getId())
+                .set(TruckEntity::getStatus,TruckStatusEnum.TRANSPORTING);
         return BeanUtil.copyProperties(truckEntity,TruckDTO.class);
     }
 

@@ -165,14 +165,18 @@ public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> i
     }
 
     @Override
-    public List<DriverDTO> getRelaxDriverList(Long organId) {
-        return lambdaQuery()
+    public DriverDTO getRelaxDriverList(Long organId) {
+        List<DriverDTO> driverDTOS = lambdaQuery()
                 .eq(DriverEntity::getStatus, DriverStatusEnum.RELAX)
-                .eq(DriverEntity::getOrganId,organId)
+                .eq(DriverEntity::getOrganId, organId)
                 .select(DriverEntity::getId)
                 .list().stream()
-                .map(one->BeanUtil.copyProperties(one,DriverDTO.class))
+                .map(one -> BeanUtil.copyProperties(one, DriverDTO.class))
                 .toList();
+        //调度策略
+        DriverDTO driverDTO = driverDTOS.get(0);
+        setDriverStatus(driverDTO.getId(),DriverStatusEnum.PREPARING);
+        return driverDTO;
     }
 
     @Override

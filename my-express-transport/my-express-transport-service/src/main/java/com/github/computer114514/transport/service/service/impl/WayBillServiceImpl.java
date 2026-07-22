@@ -13,6 +13,7 @@ import com.github.computer114514.courier.domain.dto.task.DispatchTaskMsgDTO;
 import com.github.computer114514.courier.domain.enums.CourierTaskTypeEnum;
 import com.github.computer114514.oms.api.feign.OrderFeign;
 import com.github.computer114514.oms.domain.dto.OrderDTO;
+import com.github.computer114514.oms.domain.enums.OrderStatusEnum;
 import com.github.computer114514.organ.api.feign.OrganFeign;
 import com.github.computer114514.organ.domain.dto.OrganDTO;
 import com.github.computer114514.transport.domain.dto.FreightDTO;
@@ -32,6 +33,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.github.computer114514.transport.domain.enums.WaybillExceptionEnum.PARAMS_ERROR;
@@ -44,8 +46,6 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
     private OrganFeign organFeign;
     @Resource
     private OrderFeign orderFeign;
-    @Resource
-    private WayBillService wayBillServicem;
     @Resource
     private CourierTaskFeign courierTaskFeign;
     @Resource
@@ -137,7 +137,7 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
         if(ObjectUtil.isEmpty(organDTO)){
             throw new MyException(WaybillExceptionEnum.ORGAN_NOT_FOUND);
         }
-        WayBillDTO wayBillDTO = wayBillServicem.getWaybillById(waybillId);
+        WayBillDTO wayBillDTO = getWaybillById(waybillId);
         if(ObjectUtil.isEmpty(wayBillDTO)){
             throw new MyException(WaybillExceptionEnum.WAYBILL_NOT_FOUND);
         }
@@ -192,7 +192,7 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
             if(ObjectUtil.isEmpty(organDTO)){
                 throw new MyException(WaybillExceptionEnum.ORGAN_NOT_FOUND);
             }
-            WayBillDTO wayBillDTO = wayBillServicem.getWaybillById(waybillId);
+            WayBillDTO wayBillDTO = getWaybillById(waybillId);
             if(ObjectUtil.isEmpty(wayBillDTO)){
                 throw new MyException(WaybillExceptionEnum.WAYBILL_NOT_FOUND);
             }
@@ -235,6 +235,24 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
             }
             update(lambdaUpdateWrapper);
         }
+    }
+
+
+
+
+    @Override
+    public void setWaybillStatusList(List<Long> list, WaybillStatusEnum waybillStatusEnum) {
+        lambdaUpdate()
+                .set(WaybillEntity::getStatus,waybillStatusEnum)
+                .in(WaybillEntity::getId,list)
+                .update();
+        ArrayList<String> longs = new ArrayList<>();
+        list.forEach(one->{
+            WayBillDTO waybillById = getWaybillById(one);
+            OrderDTO orderDTO = orderFeign.getByOrderId(waybillById.getOrderId());
+            longs.add(orderDTO.getId());
+        });
+        orderFeign.setOrderStatusList(longs, OrderStatusEnum.TRANSPORTING);
     }
 
 
