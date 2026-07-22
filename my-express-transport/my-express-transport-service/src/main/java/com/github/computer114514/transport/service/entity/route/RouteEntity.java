@@ -8,6 +8,8 @@ import org.springframework.data.mongodb.core.geo.GeoJsonLineString;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.neo4j.core.schema.Id;
 
+import java.util.List;
+
 @Document(collection = "my_express_route")
 @Data
 @NoArgsConstructor
@@ -19,4 +21,5 @@ public class RouteEntity {
     private String orderId;
     private GeoJsonLineString line;
     private Long endId;
+    private List<Long> organIdList;
 }

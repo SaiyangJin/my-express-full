@@ -8,10 +8,15 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.computer114514.base.api.feign.TruckFeign;
 import com.github.computer114514.base.domain.enums.TruckStatusEnum;
+import com.github.computer114514.common.constant.RabbitMqConstant;
 import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.GenerateIdUtil;
 import com.github.computer114514.common.utils.HolderUtil;
+import com.github.computer114514.dispatch.api.feign.DispatchFeign;
+import com.github.computer114514.dispatch.api.feign.TaskWayBillFeign;
+import com.github.computer114514.dispatch.domain.dto.ArriveFreightPlanMsgDTO;
+import com.github.computer114514.dispatch.domain.dto.TaskWaybillDTO;
 import com.github.computer114514.driver.api.feign.DriverFeign;
 import com.github.computer114514.driver.domain.dto.DriverBaseInfoDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskArriveDTO;
@@ -25,7 +30,10 @@ import com.github.computer114514.driver.api.feign.TransportTaskFeign;
 import com.github.computer114514.driver.service.entity.TransportTaskEntity;
 import com.github.computer114514.driver.service.mapper.TransportTaskMapper;
 import com.github.computer114514.organ.api.feign.OrganFeign;
+import com.github.computer114514.organ.domain.dto.OrganDTO;
+import com.github.computer114514.organ.domain.enums.OrganTypeEnum;
 import jakarta.annotation.Resource;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -41,9 +49,12 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
     private TruckFeign truckFeign;
     @Resource
     private DriverFeign driverFeign;
-
+    @Resource
+    private RabbitTemplate rabbitTemplate;
     @Resource
     private HolderUtil<DriverBaseInfoDTO> holderUtil;
+    @Resource
+    private TaskWayBillFeign taskWayBillFeign;
 
     @Override
     public Long dispatchTransportTask(TransportTaskDTO transportTaskDTO) {
@@ -159,7 +170,8 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
         //1,获取校验参数
         Long taskId = transportTaskArriveDTO.getTaskId();
         String credList = transportTaskArriveDTO.getEndCredList();
-        if (!hasTask(taskId)) {
+        TransportTaskEntity transportTaskEntity = getById(taskId);
+        if (ObjectUtil.isEmpty(transportTaskEntity)) {
             throw new MyWebException(TransportTaskExceptionEnum.TASK_NOT_FOUND);
         }
         //2,存入数据库。
@@ -168,6 +180,16 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
                 .set(TransportTaskEntity::getArrivingTime, LocalDateTime.now())
                 .set(TransportTaskEntity::getStatus,TransportTaskStatusEnum.ARRIVED)
                 .update();
+        //到站咯，那就要处理一下货物的下一个归属啦
+        //3,对应运单的任务，更改现在的id和下一个id，我觉得非常有必要再次引入msg，因为这是前端返回，不能太慢。
+
+        //4,发送信息给对应arriveFreightPlan队列。
+        ArriveFreightPlanMsgDTO arriveFreightPlanMsgDTO = new ArriveFreightPlanMsgDTO();
+        arriveFreightPlanMsgDTO.setOrganId(transportTaskEntity.getEndId());
+        List<Long> list = taskWayBillFeign.getFreightListByTaskId(taskId).stream().map(TaskWaybillDTO::getWaybillId).toList();
+        arriveFreightPlanMsgDTO.setWayBillIdList(list);
+        rabbitTemplate.convertAndSend(RabbitMqConstant.DISPATCH_DIRECT,RabbitMqConstant.DISPATCH_ARRIVE_FREIGHT_PLAN_ROUTE_KEY,arriveFreightPlanMsgDTO);
+
     }
 
     @Override

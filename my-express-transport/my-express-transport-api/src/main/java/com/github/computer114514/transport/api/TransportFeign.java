@@ -4,6 +4,8 @@ import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
 import com.github.computer114514.transport.domain.dto.RouteDTO;
 import com.github.computer114514.transport.domain.dto.WayBillDTO;
 
+import java.util.List;
+
 //有什么要实现的方法？
 public interface TransportFeign {
     //规划路线
@@ -13,9 +15,9 @@ public interface TransportFeign {
 
     boolean has(long waybillId);
     //根据路线生成运单
-//    void generateWaybillByRoute(RouteDTO routeDTO);
 
     /**
-     * 分配司机任务
+     * 到达改变运单状态
      */
+    void waybillOnArriveList(List<Long> waybillIdList,Long organId);
 }

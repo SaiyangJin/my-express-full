@@ -9,6 +9,8 @@ import com.github.computer114514.transport.service.service.WayBillService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class TransportServiceImpl implements TransportFeign {
 
@@ -30,6 +32,11 @@ private WayBillService wayBillService;
     @Override
     public boolean has(long waybillId) {
         return wayBillService.has(waybillId);
+    }
+
+    @Override
+    public void waybillOnArriveList(List<Long> waybillIdList, Long organId) {
+        wayBillService.onArriveList(waybillIdList,organId);
     }
 
 //    @Override

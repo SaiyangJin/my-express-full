@@ -2,6 +2,7 @@ package com.github.computer114514.transport.service.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import com.github.computer114514.organ.api.feign.OrganFeign;
@@ -15,6 +16,8 @@ import jakarta.annotation.Resource;
 import org.springframework.data.geo.Point;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.geo.GeoJsonLineString;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -55,12 +58,14 @@ public class RouteServiceImpl implements RouteService {
         }
         //3,把存储之后的实体对象存入MongoDB(GeoStrLineString)
         RouteEntity routeEntity = new RouteEntity();
-        //3.1构建geoJsonLineString
+        //3.1构建geoJsonLineString和机构id列表
         List<Point> points = new ArrayList<>();
+        List<Long> OrganIdList = new ArrayList<>();
         for (Map<String, Object> stringObjectMap : organList) {
             Point point = new Point(Convert.toDouble(stringObjectMap.get("longitude"))
                     , Convert.toDouble(stringObjectMap.get("latitude")));
             points.add(point);
+            OrganIdList.add(Convert.toLong(stringObjectMap.get("bid")));
         }
 
         GeoJsonLineString geoJsonLineString = new GeoJsonLineString(points);
@@ -69,12 +74,22 @@ public class RouteServiceImpl implements RouteService {
         routeEntity.setStartId(startBid);
         routeEntity.setEndId(endBid);
         routeEntity.setOrderId(orderId);
+        routeEntity.setOrganIdList(OrganIdList);
         //4，存入数据库
         mongoTemplate.save(routeEntity);
         //5,路线规划完，根据路线订单转运单
         RouteDTO tempRouteDTO = BeanUtil.copyProperties(routeEntity, RouteDTO.class);
         tempRouteDTO.setPointList(points);
         wayBillService.generateWaybillByRoute(tempRouteDTO);
+    }
 
+    @Override
+    public RouteDTO getRouteByOrderId(String orderId) {
+        Query query = Query.query(Criteria.where(orderId).is(orderId));
+        RouteEntity routeEntity = mongoTemplate.find(query, RouteEntity.class).get(0);
+        if(ObjectUtil.isEmpty(routeEntity)){
+            return null;
+        }
+        return BeanUtil.copyProperties(routeEntity, RouteDTO.class);
     }
 }

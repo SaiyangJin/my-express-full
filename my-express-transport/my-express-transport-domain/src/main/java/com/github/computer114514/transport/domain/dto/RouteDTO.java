@@ -13,5 +13,6 @@ public class RouteDTO {
     private  Long startId;
     private String orderId;
     private  Long endId;
+    private List<Long> organIdList;
     private List<Point> pointList;
 }

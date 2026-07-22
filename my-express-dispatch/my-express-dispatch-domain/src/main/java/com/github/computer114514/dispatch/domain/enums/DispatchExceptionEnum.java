@@ -4,7 +4,8 @@ import com.github.computer114514.common.enums.interfaces.BaseExceptionEnum;
 
 public enum DispatchExceptionEnum implements BaseExceptionEnum {
     //顺延就是3吧，运递员错误码
-    ORGAN_NOT_FOUND(13001,"机构不存在或已被删除!");
+    ORGAN_NOT_FOUND(13001,"机构不存在或已被删除!"),
+    PARAMS_ERROR(13002,"参数错误,检查是否为空" );
     private final int code;
     private final String msg;
     private final int status;

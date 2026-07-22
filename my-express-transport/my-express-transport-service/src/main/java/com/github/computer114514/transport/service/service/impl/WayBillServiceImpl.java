@@ -1,9 +1,13 @@
 package com.github.computer114514.transport.service.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.util.ObjectUtil;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderFieldInfo;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.courier.api.feign.CourierTaskFeign;
 import com.github.computer114514.courier.domain.dto.task.DispatchTaskMsgDTO;
 import com.github.computer114514.courier.domain.enums.CourierTaskTypeEnum;
@@ -13,10 +17,13 @@ import com.github.computer114514.organ.api.feign.OrganFeign;
 import com.github.computer114514.organ.domain.dto.OrganDTO;
 import com.github.computer114514.transport.domain.dto.FreightDTO;
 import com.github.computer114514.transport.domain.dto.WayBillDTO;
+import com.github.computer114514.transport.domain.enums.WaybillExceptionEnum;
 import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
 import com.github.computer114514.transport.service.entity.WaybillEntity;
+import com.github.computer114514.transport.service.entity.route.RouteEntity;
 import com.github.computer114514.transport.service.mapper.WayBillMapper;
 import com.github.computer114514.transport.domain.dto.RouteDTO;
+import com.github.computer114514.transport.service.service.RouteService;
 import com.github.computer114514.transport.service.service.WayBillService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+import static com.github.computer114514.transport.domain.enums.WaybillExceptionEnum.PARAMS_ERROR;
+
 @Service
 @Transactional
 @Slf4j
@@ -36,9 +45,13 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
     @Resource
     private OrderFeign orderFeign;
     @Resource
+    private WayBillService wayBillServicem;
+    @Resource
     private CourierTaskFeign courierTaskFeign;
     @Resource
     private RedisTemplate<String,Object> redisTemplate;
+    @Resource
+    private RouteService routeService;
 
     private static final String  FREIGHT_PREFIX="freight:";
 
@@ -112,6 +125,116 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
     @Override
     public boolean has(long waybillId) {
         return lambdaQuery().eq(WaybillEntity::getId, waybillId).count() > 0;
+    }
+
+    @Override
+    public void onArrive(Long organId, Long waybillId) {
+        //=============================1,校验参数正确性==========================
+        if(ObjectUtil.hasEmpty(organId,waybillId)) {
+            throw new MyException(PARAMS_ERROR);
+        }
+        OrganDTO organDTO = organFeign.getById(organId);
+        if(ObjectUtil.isEmpty(organDTO)){
+            throw new MyException(WaybillExceptionEnum.ORGAN_NOT_FOUND);
+        }
+        WayBillDTO wayBillDTO = wayBillServicem.getWaybillById(waybillId);
+        if(ObjectUtil.isEmpty(wayBillDTO)){
+            throw new MyException(WaybillExceptionEnum.WAYBILL_NOT_FOUND);
+        }
+        if(ObjectUtil.notEqual(wayBillDTO.getStatus(),WaybillStatusEnum.IN_TRANSIT))
+        {
+            throw new RuntimeException("系统错误,运单状态不为运输中便到站!");
+        }
+        //===============================2,寻找运单路线============================
+        Long curOrganId=organId;
+        Long nextOrganId=null;
+        String orderId = wayBillDTO.getOrderId();
+        RouteDTO routeDTO=routeService.getRouteByOrderId(orderId);
+        if(ObjectUtil.isEmpty(routeDTO)){
+            throw new RuntimeException("系统错误,订单没有路线!");
+        }
+        List<Long> organIdList = routeDTO.getOrganIdList();
+        for (int i = 0; i < organIdList.size(); i++) {
+            if(ObjectUtil.equal(organIdList.get(i),organId)){
+                //发现了机构id相同的，找下一个。
+                if(i==organIdList.size()-1){
+                    nextOrganId=curOrganId;
+                    break;
+                }
+                nextOrganId=organIdList.get(i+1);
+                break;
+            }
+        }
+        if(ObjectUtil.isEmpty(nextOrganId)){
+            //如果找不到，说明系统出问题了
+            throw new RuntimeException("系统错误,找不到下一个机构！");
+        }
+        //===============================3,更新===================================
+        LambdaUpdateWrapper<WaybillEntity> lambdaUpdateWrapper = new LambdaUpdateWrapper<WaybillEntity>().eq(WaybillEntity::getId, waybillId)
+                .set(WaybillEntity::getCurrentOrganId, curOrganId)
+                .set(WaybillEntity::getNextOrganId, nextOrganId);
+        if(ObjectUtil.equal(curOrganId,nextOrganId)){
+            lambdaUpdateWrapper.set(WaybillEntity::getStatus,WaybillStatusEnum.ARRIVED_END);
+        }else{
+            lambdaUpdateWrapper.set(WaybillEntity::getStatus,WaybillStatusEnum.ARRIVED_NODE);
+        }
+        update(lambdaUpdateWrapper);
+    }
+
+    @Override
+    public void onArriveList(List<Long> waybillIdList, Long organId) {
+        for (Long waybillId : waybillIdList) {
+            //=============================1,校验参数正确性==========================
+            if(ObjectUtil.hasEmpty(organId,waybillId)) {
+                throw new MyException(PARAMS_ERROR);
+            }
+            OrganDTO organDTO = organFeign.getById(organId);
+            if(ObjectUtil.isEmpty(organDTO)){
+                throw new MyException(WaybillExceptionEnum.ORGAN_NOT_FOUND);
+            }
+            WayBillDTO wayBillDTO = wayBillServicem.getWaybillById(waybillId);
+            if(ObjectUtil.isEmpty(wayBillDTO)){
+                throw new MyException(WaybillExceptionEnum.WAYBILL_NOT_FOUND);
+            }
+            if(ObjectUtil.notEqual(wayBillDTO.getStatus(),WaybillStatusEnum.IN_TRANSIT))
+            {
+                throw new RuntimeException("系统错误,运单状态不为运输中便到站!");
+            }
+            //===============================2,寻找运单路线============================
+            Long curOrganId=organId;
+            Long nextOrganId=null;
+            String orderId = wayBillDTO.getOrderId();
+            RouteDTO routeDTO=routeService.getRouteByOrderId(orderId);
+            if(ObjectUtil.isEmpty(routeDTO)){
+                throw new RuntimeException("系统错误,订单没有路线!");
+            }
+            List<Long> organIdList = routeDTO.getOrganIdList();
+            for (int i = 0; i < organIdList.size(); i++) {
+                if(ObjectUtil.equal(organIdList.get(i),organId)){
+                    //发现了机构id相同的，找下一个。
+                    if(i==organIdList.size()-1){
+                        nextOrganId=curOrganId;
+                        break;
+                    }
+                    nextOrganId=organIdList.get(i+1);
+                    break;
+                }
+            }
+            if(ObjectUtil.isEmpty(nextOrganId)){
+                //如果找不到，说明系统出问题了
+                throw new RuntimeException("系统错误,找不到下一个机构！");
+            }
+            //===============================3,更新===================================
+            LambdaUpdateWrapper<WaybillEntity> lambdaUpdateWrapper = new LambdaUpdateWrapper<WaybillEntity>().eq(WaybillEntity::getId, waybillId)
+                    .set(WaybillEntity::getCurrentOrganId, curOrganId)
+                    .set(WaybillEntity::getNextOrganId, nextOrganId);
+            if(ObjectUtil.equal(curOrganId,nextOrganId)){
+                lambdaUpdateWrapper.set(WaybillEntity::getStatus,WaybillStatusEnum.ARRIVED_END);
+            }else{
+                lambdaUpdateWrapper.set(WaybillEntity::getStatus,WaybillStatusEnum.ARRIVED_NODE);
+            }
+            update(lambdaUpdateWrapper);
+        }
     }
 
 

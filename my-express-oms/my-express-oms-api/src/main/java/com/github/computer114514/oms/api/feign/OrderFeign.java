@@ -11,4 +11,5 @@ public interface OrderFeign {
     OrderDTO getByOrderId(String orderId);
 
     void onPickUp(String orderId, @NotNull(message = "请输入物品总量") Integer weight, @NotNull(message = "请输入物品体积") Integer volume);
+
 }
