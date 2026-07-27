@@ -6,6 +6,7 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import com.github.computer114514.organ.api.feign.OrganFeign;
 import com.github.computer114514.organ.domain.dto.OrganDTO;
+import com.github.computer114514.transport.domain.dto.PointDTO;
 import com.github.computer114514.transport.domain.dto.RouteDTO;
 import com.github.computer114514.transport.service.entity.route.RouteEntity;
 import com.github.computer114514.transport.service.repository.RouteRepository;
@@ -77,7 +78,12 @@ public class RouteServiceImpl implements RouteService {
         mongoTemplate.save(routeEntity);
 
         RouteDTO routeDTO1 = BeanUtil.copyProperties(routeEntity, RouteDTO.class);
-        routeDTO1.setPointList(routeEntity.getLine().getCoordinates());
+        routeDTO1.setPointList(routeEntity.getLine().getCoordinates().stream().map(one->{
+            PointDTO pointDTO = new PointDTO();
+            pointDTO.setLongitude(one.getX());
+            pointDTO.setLatitude(one.getY());
+            return pointDTO;
+        }).toList());
         return routeDTO1;
     }
 

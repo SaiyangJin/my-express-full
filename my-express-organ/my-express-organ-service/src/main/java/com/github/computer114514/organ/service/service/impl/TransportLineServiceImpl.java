@@ -4,7 +4,7 @@ import cn.hutool.core.util.ObjectUtil;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
 import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.common.vo.BasePageVO;
-import com.github.computer114514.organ.api.feign.TransportLineFeign;
+import com.github.computer114514.organ.service.service.TransportLineService;
 import com.github.computer114514.organ.domain.dto.OrganDTO;
 import com.github.computer114514.organ.domain.dto.TransportLineDTO;
 import com.github.computer114514.organ.domain.enums.OrganExceptionEnum;
@@ -16,10 +16,8 @@ import com.github.computer114514.organ.service.repository.TransportLineRepositor
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import static org.apache.ibatis.ognl.DynamicSubscript.first;
-
 @Service
-public class TransportLineServiceImpl implements TransportLineFeign {
+public class TransportLineServiceImpl implements TransportLineService {
     @Resource
     private TransportLineRepository transportLineRepository;
     @Resource

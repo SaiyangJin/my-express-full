@@ -4,10 +4,14 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
 import com.github.computer114514.transport.api.TransportFeign;
+import com.github.computer114514.transport.domain.dto.AmapGeoCodeResult;
+import com.github.computer114514.transport.domain.dto.TaskWaybillDTO;
 import com.github.computer114514.transport.domain.dto.WayBillDTO;
 import com.github.computer114514.transport.domain.dto.RouteDTO;
 import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
 import com.github.computer114514.transport.service.service.RouteService;
+import com.github.computer114514.transport.service.service.TaskWayBillFeign;
+import com.github.computer114514.transport.service.service.TransportService;
 import com.github.computer114514.transport.service.service.WayBillService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -15,12 +19,16 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class TransportServiceImpl implements TransportFeign {
+public class TransportServiceImpl implements TransportService {
 
 @Resource
 private RouteService routeService;
 @Resource
 private WayBillService wayBillService;
+@Resource
+private TaskWayBillFeign taskWayBillFeign;
+@Resource
+private TransportFeign transportFeign;
 
     @Override
     public void create(RouteDTO routeDTO) throws RuntimeException{
@@ -54,8 +62,18 @@ private WayBillService wayBillService;
         wayBillService.setWaybillStatusList(list,waybillStatusEnum);
     }
 
-//    @Override
-//    public void generateWaybillByRoute(RouteDTO routeDTO) {
-//
-//    }
+    @Override
+    public void saveTaskWaybillBatch(List<TaskWaybillDTO> list) {
+        taskWayBillFeign.saveBatch(list);
+    }
+
+    @Override
+    public List<TaskWaybillDTO> getFreightListByTaskId(Long taskId) {
+        return taskWayBillFeign.getFreightListByTaskId(taskId);
+    }
+
+    @Override
+    public AmapGeoCodeResult geoCode(String address) {
+        return transportFeign.geoCode(address);
+    }
 }

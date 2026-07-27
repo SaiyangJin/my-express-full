@@ -1,0 +1,10 @@
+spring:
+  nacos:
+    username: nacos
+    password: p1UbnZ8legPa
+aliyun:
+  oss:
+    access-key-id: LTAI5t6UbdsxHZjuoAFgnBSV
+    access-key-secret: e48biomoKvTaGU6IKJoMHcmT1zQC6V
+jwt:
+  secretKey: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"

@@ -11,8 +11,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.github.computer114514.common.dto.BaseInfoDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
-import com.github.computer114514.common.enums.LoginExceptionEnum;
+import com.github.computer114514.common.enums.AuthExceptionEnum;
 import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.HolderUtil;
@@ -20,10 +21,10 @@ import com.github.computer114514.common.utils.JwtUtils.JwtUtil;
 import com.github.computer114514.common.vo.BaseLoginVO;
 import com.github.computer114514.driver.domain.dto.*;
 import com.github.computer114514.driver.domain.enums.DriverManagerExceptionEnum;
-import com.github.computer114514.driver.api.feign.DriverFeign;
 import com.github.computer114514.driver.domain.enums.DriverStatusEnum;
 import com.github.computer114514.driver.service.entity.DriverEntity;
 import com.github.computer114514.driver.service.mapper.DriverMapper;
+import com.github.computer114514.driver.service.service.DriverService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -34,13 +35,13 @@ import java.util.concurrent.TimeUnit;
 
 @Service
 @Slf4j
-public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> implements DriverFeign {
+public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> implements DriverService {
     private final String ACCOUNT_PREFIX="MYD_";
     private final String CAPTCHA_PREFIX="driver:captcha:";
     @Resource
     private StringRedisTemplate stringRedisTemplate;
     @Resource
-    private HolderUtil<DriverBaseInfoDTO> holderUtil;
+    private HolderUtil<BaseInfoDTO> holderUtil;
     @Resource
     private JwtUtil<DriverBaseInfoDTO> jwtUtil;
     @Override
@@ -139,13 +140,13 @@ public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> i
         //3,校验密码
         DriverEntity driverEntity = lambdaQuery().eq(DriverEntity::getAccount, account).one();
         if(ObjectUtil.isEmpty(driverEntity)){
-            throw new MyWebException(LoginExceptionEnum.ACCOUNT_PASSWORD_ERROR);
+            throw new MyWebException(AuthExceptionEnum.ACCOUNT_PASSWORD_ERROR);
         }
         String salt = driverEntity.getSalt();
         String md5 = DigestUtil.md5Hex(driverLoginRequestDTO.getPassword() + salt);
         String password = driverEntity.getPassword();
         if(!StrUtil.equals(md5,password)){
-            throw new MyWebException(LoginExceptionEnum.ACCOUNT_PASSWORD_ERROR);
+            throw new MyWebException(AuthExceptionEnum.ACCOUNT_PASSWORD_ERROR);
         }
         //4，生成token
         DriverBaseInfoDTO driverBaseInfoDTO = BeanUtil.copyProperties(driverEntity, DriverBaseInfoDTO.class);
@@ -165,7 +166,7 @@ public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> i
     }
 
     @Override
-    public DriverDTO getRelaxDriverList(Long organId) {
+    public List<DriverDTO> getRelaxDriverList(Long organId) {
         List<DriverDTO> driverDTOS = lambdaQuery()
                 .eq(DriverEntity::getStatus, DriverStatusEnum.RELAX)
                 .eq(DriverEntity::getOrganId, organId)
@@ -174,9 +175,7 @@ public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> i
                 .map(one -> BeanUtil.copyProperties(one, DriverDTO.class))
                 .toList();
         //调度策略
-        DriverDTO driverDTO = driverDTOS.get(0);
-        setDriverStatus(driverDTO.getId(),DriverStatusEnum.PREPARING);
-        return driverDTO;
+        return driverDTOS;
     }
 
     @Override
@@ -185,4 +184,5 @@ public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> i
                 .set(DriverEntity::getStatus,driverStatusEnum)
                 .update();
     }
+
 }

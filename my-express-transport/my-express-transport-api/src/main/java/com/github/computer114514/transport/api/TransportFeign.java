@@ -1,28 +1,60 @@
 package com.github.computer114514.transport.api;
 
-import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
+import com.github.computer114514.transport.domain.dto.AmapGeoCodeResult;
 import com.github.computer114514.transport.domain.dto.RouteDTO;
+import com.github.computer114514.transport.domain.dto.TaskWaybillDTO;
 import com.github.computer114514.transport.domain.dto.WayBillDTO;
 import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-//有什么要实现的方法？
+@FeignClient(name = "transport-service") // ⭐ 替换成你实际注册在 Nacos 上的服务名
 public interface TransportFeign {
-    //规划路线
-    void create(RouteDTO routeDTO);
 
-    WayBillDTO getWayBillById(Long waybillId);
-
-    boolean has(long waybillId);
-    //根据路线生成运单
+    // ==================== 路线规划相关 ====================
 
     /**
-     * 到达改变运单状态
+     * 规划路线并生成运单
      */
-    void waybillOnArriveList(List<Long> waybillIdList,Long organId);
+    @PostMapping("/transport/route")
+    void create(@RequestBody RouteDTO routeDTO);
 
+    // ==================== 运单管理相关 ====================
 
-    void setWaybillStatusList(List<Long> list, WaybillStatusEnum waybillStatusEnum);
+    @GetMapping("/transport/waybill/{waybillId}")
+    WayBillDTO getWayBillById(@PathVariable("waybillId") Long waybillId);
 
+    @GetMapping("/transport/waybill/has")
+    boolean has(@RequestParam("waybillId") long waybillId);
+
+    /**
+     * 到达改变运单状态（批量）
+     */
+    @PutMapping("/transport/waybill/arrive")
+    void waybillOnArriveList(
+            @RequestBody List<Long> waybillIdList,
+            @RequestParam("organId") Long organId);
+
+    /**
+     * 批量设置运单状态
+     */
+    @PutMapping("/transport/waybill/status")
+    void setWaybillStatusList(
+            @RequestBody List<Long> list,
+            @RequestParam("status") WaybillStatusEnum waybillStatusEnum);
+
+    // ==================== 任务运单关联相关 ====================
+
+    @PostMapping("/transport/task-waybill/batch")
+    void saveTaskWaybillBatch(@RequestBody List<TaskWaybillDTO> list);
+
+    @GetMapping("/transport/task-waybill/{taskId}")
+    List<TaskWaybillDTO> getFreightListByTaskId(@PathVariable("taskId") Long taskId);
+
+    // ==================== 地图服务相关 ====================
+
+    @GetMapping("/transport/geocode")
+    AmapGeoCodeResult geoCode(@RequestParam("address") String address);
 }

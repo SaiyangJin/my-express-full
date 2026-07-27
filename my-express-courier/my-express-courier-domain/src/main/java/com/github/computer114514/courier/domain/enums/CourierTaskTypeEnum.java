@@ -32,7 +32,7 @@ public enum CourierTaskTypeEnum implements BaseEnum {
     }
 
     @JsonCreator
-    public CourierTaskTypeEnum getByCode(Integer code){
+    public static CourierTaskTypeEnum getByCode(Integer code){
         CourierTaskTypeEnum[] values = CourierTaskTypeEnum.values();
         for (CourierTaskTypeEnum value : values) {
             if(Objects.equals(value.getCode(), code)){

@@ -24,8 +24,10 @@ public class TransportTaskController {
     ResponseEntity<BasePageVO<TransportTaskVO>> getPage(
             @RequestParam("pageSize") @NotNull(message="頁面數不能爲空") Integer pageSize,
             @RequestParam("pageNum") @NotNull(message="页码不能为空") Integer pageNum,
-            @RequestParam("type") @NotNull(message="请选择查询类型") Integer type){
-        BasePageVO<TransportTaskVO> page = transportTaskService.getPage(pageNum, pageSize, DriverQueryTypeEnum.getByCode(type));
+            @RequestParam("type") @NotNull(message="请选择查询类型") Integer type
+){
+        BasePageVO<TransportTaskVO> page = transportTaskService.
+                getPage(pageNum, pageSize, DriverQueryTypeEnum.getByCode(type));
         return ResponseEntity.success(page);
     }
     @GetMapping("/detail/{id}")

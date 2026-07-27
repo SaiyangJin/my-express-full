@@ -1,31 +1,29 @@
 package com.github.computer114514.common.interceptor;
 
 import cn.hutool.core.util.ArrayUtil;
-import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
 import com.github.computer114514.common.dto.BaseInfoDTO;
-import com.github.computer114514.common.utils.HolderUtil;
-import com.github.computer114514.common.utils.JwtProperties;
+import com.github.computer114514.common.properties.JwtProperties;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 
 @Component
+@EnableConfigurationProperties(JwtProperties.class)
 public abstract class TokenInterceptor implements HandlerInterceptor {
     @Resource
     protected JwtProperties jwtProperties;
 
-
-
-     String[] whiteLists=new String[]{
-                "/auth/login",
+    String[] whiteLists=new String[]{
+            "/user/auth/login",
             "/courier/login",
-             "/driver/login",
-             "/driver/captcha"
-     };
+            "/driver/login",
+            "/driver/captcha",
+            "/user/oss/sign"
+    };
     @Override
     public abstract   boolean  preHandle(HttpServletRequest request, HttpServletResponse response, Object handler);
 

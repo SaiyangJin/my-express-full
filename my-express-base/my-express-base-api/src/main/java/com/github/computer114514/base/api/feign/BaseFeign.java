@@ -1,0 +1,51 @@
+package com.github.computer114514.base.api.feign;
+
+import com.github.computer114514.base.domain.dto.AddressBookDTO;
+import com.github.computer114514.base.domain.dto.TruckDTO;
+import com.github.computer114514.base.domain.enums.TruckStatusEnum;
+import com.github.computer114514.common.dto.BasePageDTO;
+import com.github.computer114514.common.dto.BasePageRequestDTO;
+import com.github.computer114514.common.vo.BasePageVO;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.*;
+@FeignClient(name = "base-service")
+public interface BaseFeign {
+    @PostMapping("/base/addressBook/page")
+    BasePageVO<AddressBookDTO> getPage(@RequestBody BasePageRequestDTO basePageRequestDTO);
+
+    @PostMapping("/base/addressBook")
+    void create(@RequestBody AddressBookDTO addressBookDTO);
+
+    @PutMapping("/base/addressBook")
+    void update(@RequestBody AddressBookDTO addressBookDTO);
+
+    @DeleteMapping("/base/addressBook/{id}")
+    void delete(@PathVariable("id") Long id);
+
+
+    @PostMapping("/base/truck")
+    void createTruck(@RequestBody TruckDTO truckDTO);
+
+    @PutMapping("/base/truck")
+    void updateTruck(@RequestBody TruckDTO truckDTO);
+
+    @PostMapping("/base/truck/page")
+    BasePageDTO<TruckDTO> getTruck(@RequestBody BasePageRequestDTO basePageRequestDTO);
+
+    @DeleteMapping("/base/truck/{id}")
+    void deleteTruck(@PathVariable("id") Long id);
+
+    @GetMapping("/base/truck/{truckId}")
+    TruckDTO getByTruckId(@PathVariable("truckId") Long truckId);
+
+    @GetMapping("/base/truck/undispatched/{organId}")
+    TruckDTO getUnDispatchedTruck(@PathVariable("organId") Long organId);
+
+    @PutMapping("/base/truck/{truckId}/bind/{courierId}")
+    void bindCourier2Truck(@PathVariable("truckId") Long truckId,
+                           @PathVariable("courierId") Long courierId);
+
+    @PutMapping("/base/truck/{truckId}/status")
+    void setTruckStatus(@PathVariable("truckId") Long truckId,
+                        @RequestParam("status") TruckStatusEnum truckStatusEnum);
+}

@@ -1,20 +1,39 @@
 package com.github.computer114514.oms.api.feign;
 
+import com.github.computer114514.oms.domain.dto.GetPriceDTO;
 import com.github.computer114514.oms.domain.dto.MailingSaveDTO;
 import com.github.computer114514.oms.domain.dto.OrderDTO;
 import com.github.computer114514.oms.domain.enums.OrderStatusEnum;
-import jakarta.validation.constraints.NotNull;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
+import java.util.List;
 
+@FeignClient(name = "oms-service")
 public interface OrderFeign {
-    void save(MailingSaveDTO mailingSaveDTO);
 
+    @PostMapping("/order")
+    void save(@RequestBody MailingSaveDTO mailingSaveDTO);
 
-    OrderDTO getByOrderId(String orderId);
+    @PutMapping("/order/status")
+    void setOrderStatus(
+            @RequestParam("orderId") String orderId,
+            @RequestParam("status") OrderStatusEnum orderStatusEnum);
 
-    void onPickUp(String orderId, @NotNull(message = "请输入物品总量") Integer weight, @NotNull(message = "请输入物品体积") Integer volume);
+    @GetMapping("/order/{orderId}")
+    OrderDTO getByOrderId(@PathVariable("orderId") String orderId);
 
-    void setOrderStatusList(ArrayList<String> longs, OrderStatusEnum orderStatusEnum);
+    @PostMapping("/order/pickup")
+    void onPickUp(
+            @RequestParam("orderId") String orderId,
+            @RequestParam("weight") Integer weight,
+            @RequestParam("volume") Integer volume);
 
+    @PutMapping("/order/status/list")
+    void setOrderStatusList(
+            @RequestBody List<String> orderIds, // ⭐ 修正：改为 List 并加 @RequestBody
+            @RequestParam("status") OrderStatusEnum orderStatusEnum);
+
+    @PostMapping("/order/price")
+    Integer getPrice(@RequestBody GetPriceDTO getPriceDTO);
 }

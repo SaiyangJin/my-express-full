@@ -1,8 +1,31 @@
+server:
+  port: 8096
 spring:
   profiles:
     active: local
   neo4j:
     url: bolt://localhost:7687
     authentication:
-      username: ${NEO4J_USERNAME}
-      password: ${NEO4J_PASSWORD}
+      username: ${spring.neo4j.authentication.username}
+      password: ${spring.neo4j.authentication.password}
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/my_express
+  datasource:
+    url: jdbc:mysql://localhost:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8
+    username: ${spring.datasource.username}
+    password: ${spring.datasource.password}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  application:
+    name: organ-service
+
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848 # Nacos Server 地址
+      username: ${spring.nacos.username}
+      password: ${spring.nacos.password}
+mybatis-plus:
+  configuration:
+    map-understore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  type-enums-package: com.github.computer114514.enums  # 👈 枚举包路径

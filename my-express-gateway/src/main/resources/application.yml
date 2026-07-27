@@ -1,0 +1,51 @@
+server:
+  port: 8080
+spring:
+  profiles:
+    active: local
+  application:
+    name: gateway-service
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848 # Nacos Server 地址
+      username: ${spring.nacos.username}
+      password: ${spring.nacos.password}
+    gateway:
+      routes:
+        - id: manager-web-service-route
+          uri: lb://manager-web-service
+          predicates:
+            - Path=/manager/**
+        - id: user-web-service-route
+          uri: lb://user-web-service
+          predicates:
+            - Path=/user/**
+          filters:
+            - StripPrefix=1
+        - id: driver-service-route-route
+          uri: lb://driver-web-service
+          predicates:
+            - Path=/driver/**
+        - id: courier-service-route-route
+          uri: lb://courier-web-service
+          predicates:
+            - Path=/courier/**
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: true
+jwt:
+  secretKey: ${jwt.secretKey}
+  expireTime: 3600000
+logging:
+  level:
+    # 开启网关路由匹配、过滤器执行的详细日志
+    org.springframework.cloud.gateway: DEBUG
+    # 开启底层 Netty 网络通信日志（可选，排查连接问题时开启）
+    reactor.netty.http.client: ERROR
+    # 开启负载均衡器日志（排查找不到服务实例问题时开启）
+    org.springframework.cloud.loadbalancer: ERROR
+

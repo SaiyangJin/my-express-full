@@ -1,6 +1,5 @@
 package com.github.computer114514.scope.domain.dto;
 
-import com.github.computer114514.common.dto.CoordinateDTO;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NonNull;

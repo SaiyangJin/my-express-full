@@ -25,8 +25,8 @@ import java.util.List;
 @Service
 public class courierManagerWebServiceImpl  implements CourierManagerService {
 
-@Resource
-private CourierFeign courierFeign;
+    @Resource
+    private CourierFeign courierFeign;
 @Resource
 private OrganFeign organFeign;
 

@@ -3,9 +3,9 @@ package com.github.computer114514.scope.service.service.impl;
 import cn.hutool.core.util.ObjectUtil;
 import com.github.computer114514.common.dto.CoordinateDTO;
 
-import com.github.computer114514.scope.api.feign.OrganScopeFeign;
 import com.github.computer114514.scope.domain.dto.OrganScopeDTO;
 import com.github.computer114514.scope.service.entity.OrganScopeEntity;
+import com.github.computer114514.scope.service.service.OrganScopeService;
 import jakarta.annotation.Resource;
 import org.springframework.data.geo.Point;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 import java.util.Collections;
 import java.util.List;
 @Service
-public class OrganScopeServiceImpl implements OrganScopeFeign {
+public class OrganScopeServiceImpl implements OrganScopeService {
 
     @Resource
     private MongoTemplate mongoTemplate;

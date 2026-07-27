@@ -1,8 +1,0 @@
-spring:
-  neo4j:
-    authentication:
-      username: ${}
-      password: ${}
-  rabbitmq:
-    username: ${}
-    password: ${}

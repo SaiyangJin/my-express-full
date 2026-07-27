@@ -8,7 +8,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderFieldInfo;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.computer114514.common.exception.MyException;
-import com.github.computer114514.courier.api.feign.CourierTaskFeign;
+import com.github.computer114514.courier.api.feign.CourierFeign;
 import com.github.computer114514.courier.domain.dto.task.DispatchTaskMsgDTO;
 import com.github.computer114514.courier.domain.enums.CourierTaskTypeEnum;
 import com.github.computer114514.oms.api.feign.OrderFeign;
@@ -17,6 +17,7 @@ import com.github.computer114514.oms.domain.enums.OrderStatusEnum;
 import com.github.computer114514.organ.api.feign.OrganFeign;
 import com.github.computer114514.organ.domain.dto.OrganDTO;
 import com.github.computer114514.transport.domain.dto.FreightDTO;
+import com.github.computer114514.transport.domain.dto.PointDTO;
 import com.github.computer114514.transport.domain.dto.WayBillDTO;
 import com.github.computer114514.transport.domain.enums.WaybillExceptionEnum;
 import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
@@ -47,7 +48,7 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
     @Resource
     private OrderFeign orderFeign;
     @Resource
-    private CourierTaskFeign courierTaskFeign;
+    private CourierFeign courierFeign;
     @Resource
     private RedisTemplate<String,Object> redisTemplate;
     @Resource
@@ -66,7 +67,7 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
 
         Long endBid = routeDTO.getEndId();
         Long startBid = routeDTO.getStartId();
-        List<Point> pointList = routeDTO.getPointList();
+        List<PointDTO> pointList = routeDTO.getPointList();
         OrderDTO orderDTO = orderFeign.getByOrderId(orderId);
         if(ObjectUtil.isEmpty(orderDTO)){
             throw new RuntimeException("订单找不到!");
@@ -74,7 +75,6 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
         //1,判断起点终点是否一致
         String itemInfo = orderDTO.getItemInfo();
         if(ObjectUtil.equal(startBid,endBid)){
-            //TODO 2,如果一致，就直接给运递员分发派件任务(rabbit)
             DispatchTaskMsgDTO dispatchTaskMsgDTO = DispatchTaskMsgDTO.builder()
                     .address(orderDTO.getReceiverAddress())
                     .latitude(orderDTO.getReceiverLatitude())
@@ -87,12 +87,12 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
                     .estimateWeight(orderDTO.getWeight())
                     .estimateVolume(orderDTO.getVolume())
                     .build();
-            courierTaskFeign.sendDispatchTaskMsg(dispatchTaskMsgDTO);
+            courierFeign.sendDispatchTaskMsg(dispatchTaskMsgDTO);
             return ;
         }
         // （任务dto:name,orderId,phone,address,itemInfo,longitude,latitude,taskType）
         //3,如果不一致，那就依照点列表生成一份运单。
-        OrganDTO nextorganDTO=organFeign.getByCoordinate(pointList.get(1).getX(),pointList.get(1).getY());
+        OrganDTO nextorganDTO=organFeign.getByCoordinate(pointList.get(1).getLongitude(),pointList.get(1).getLatitude());
         WaybillEntity waybillEntity = WaybillEntity.builder()
                 .endOrganId(endBid)
                 .startOrganId(startBid)

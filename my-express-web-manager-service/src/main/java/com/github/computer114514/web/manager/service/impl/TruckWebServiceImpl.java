@@ -1,7 +1,7 @@
 package com.github.computer114514.web.manager.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.github.computer114514.base.api.feign.TruckFeign;
+import com.github.computer114514.base.api.feign.BaseFeign;
 import com.github.computer114514.base.domain.dto.TruckDTO;
 import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
@@ -22,12 +22,12 @@ import java.util.List;
 @Service
 public class TruckWebServiceImpl implements TruckWebService {
     @Autowired
-    private TruckFeign truckFeign;
+    private BaseFeign baseFeign;
     @Resource
     private OrganFeign organFeign;
     @Override
     public BasePageVO<TruckVO> getTruckPage(BasePageRequestDTO basePageRequestDTO) {
-        BasePageDTO<TruckDTO> truck = truckFeign.getTruck(basePageRequestDTO);
+        BasePageDTO<TruckDTO> truck = baseFeign.getTruck(basePageRequestDTO);
         //封装返回
         BasePageVO<TruckVO> truckVOBasePageVO = new BasePageVO<>();
         truckVOBasePageVO.setCount(truck.getCount());
@@ -53,22 +53,22 @@ public class TruckWebServiceImpl implements TruckWebService {
     @Override
     public void create(TruckCreateVO truckCreateVO) {
         TruckDTO truckDTO = BeanUtil.copyProperties(truckCreateVO, TruckDTO.class);
-        truckFeign.createTruck(truckDTO);
+        baseFeign.createTruck(truckDTO);
     }
 
     @Override
     public void updateCourier(TruckUpdateVO driverUpdateVO) {
         TruckDTO truckDTO = BeanUtil.copyProperties(driverUpdateVO, TruckDTO.class);
-        truckFeign.updateTruck(truckDTO);
+        baseFeign.updateTruck(truckDTO);
     }
 
     @Override
     public void delete(Long id) {
-        truckFeign.deleteTruck(id);
+        baseFeign.deleteTruck(id);
     }
 
     @Override
     public void bindCourier2Truck(Long truckId, Long courierId) {
-        truckFeign.bindCourier2Truck(truckId,courierId);
+        baseFeign.bindCourier2Truck(truckId,courierId);
     }
 }

@@ -4,13 +4,12 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.IService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.github.computer114514.base.api.feign.TruckFeign;
 import com.github.computer114514.base.domain.dto.TruckDTO;
 
 import com.github.computer114514.base.domain.enums.TruckExceptionEnum;
 import com.github.computer114514.base.domain.enums.TruckStatusEnum;
+import com.github.computer114514.base.service.service.TruckService;
 import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
 import com.github.computer114514.common.exception.MyException;
@@ -29,10 +28,10 @@ import java.util.stream.Collectors;
 
 @RequiredArgsConstructor // 使用 Lombok 自动注入 final 字段
 @Service
-public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity> implements TruckFeign {
+public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
+        implements TruckService {
 
     private final TruckMapper truckMapper;
-
 
     @Resource
     private CourierFeign courierFeign;
@@ -124,7 +123,7 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity> imple
             return null;
         }
         lambdaUpdate().eq(TruckEntity::getId,truckEntity.getId())
-                .set(TruckEntity::getStatus,TruckStatusEnum.TRANSPORTING);
+                .set(TruckEntity::getStatus,TruckStatusEnum.TRANSPORTING).update();
         return BeanUtil.copyProperties(truckEntity,TruckDTO.class);
     }
 

@@ -3,7 +3,6 @@ package com.github.computer114514.web.driver.vo;
 
 import com.github.computer114514.transport.domain.dto.FreightDTO;
 import com.github.computer114514.transport.domain.dto.FreightVO;
-import com.github.computer114514.web.manager.vo.organ.OrganVO;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -15,9 +14,9 @@ public class TransportTaskDetailVO {
 
     private String taskNo;
 
-    private OrganVO startOrganVO;
+    private TransportTaskOrganVO startOrganVO;
 
-    private OrganVO endOrganVO;
+    private TransportTaskOrganVO endOrganVO;
 
     //注意不同！要封装truck-SimpleVO
     private TruckSimpleVO truckSimpleVO;

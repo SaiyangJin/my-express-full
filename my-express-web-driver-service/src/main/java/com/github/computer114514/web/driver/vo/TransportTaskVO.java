@@ -1,6 +1,5 @@
 package com.github.computer114514.web.driver.vo;
 
-import com.github.computer114514.web.manager.vo.organ.OrganVO;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -11,10 +10,10 @@ public class TransportTaskVO {
     private String taskNo;
 
     //注意不同!
-    private OrganVO startOrganVO;
+    private TransportTaskOrganVO startOrganVO;
 
     //注意不同！要封装VO
-    private OrganVO endOrganVO;
+    private TransportTaskOrganVO endOrganVO;
 
     private Long truckId;
 

@@ -1,18 +1,33 @@
 package com.github.computer114514.transport.domain.dto;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.springframework.data.geo.Point;
 
 import java.util.List;
+
 @Data
-@AllArgsConstructor
+@Builder
 @NoArgsConstructor
+@AllArgsConstructor
 public class RouteDTO {
-    private  Long startId;
+
+    @NotNull(message = "起始机构ID不能为空")
+    private Long startId;
+
+    @NotBlank(message = "订单ID不能为空")
     private String orderId;
-    private  Long endId;
+
+    @NotNull(message = "目的机构ID不能为空")
+    private Long endId;
+
     private List<Long> organIdList;
-    private List<Point> pointList;
+
+    @Valid
+    private List<PointDTO> pointList;
 }

@@ -1,0 +1,36 @@
+package com.github.computer114514.driver.service.service;
+
+import com.github.computer114514.common.dto.BasePageRequestDTO;
+import com.github.computer114514.common.vo.BaseLoginVO;
+import com.github.computer114514.driver.domain.dto.*;
+import com.github.computer114514.driver.domain.enums.DriverStatusEnum;
+
+import java.util.List;
+
+public interface DriverService {
+
+    void create(DriverCreateDTO driverCreateDTO);
+
+    void update(DriverUpdateDTO driverCreateDTO);
+
+    void delete(Long id);
+
+    List<DriverDTO> getList(BasePageRequestDTO basePageRequestDTO);
+
+    String getCaptcha(String sign);
+
+    BaseLoginVO<DriverBaseInfoDTO> login(DriverLoginRequestDTO driverLoginRequestDTO);
+
+    DriverDTO getRelaxDriver();
+
+    /**
+     * 获取当前机构空闲的司机列表
+     * @param organId
+     * @return
+     */
+    List<DriverDTO> getRelaxDriverList(Long organId);
+
+    void setDriverStatus(Long driverId,DriverStatusEnum driverStatusEnum);
+
+
+}

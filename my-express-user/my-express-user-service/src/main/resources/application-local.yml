@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    username: root
+    password: root
+  nacos:
+    username: nacos
+    password: p1UbnZ8legPa
+jwt:
+  secretKey: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
+#  secret-key: ""

@@ -5,7 +5,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.digest.DigestUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.github.computer114514.common.enums.LoginExceptionEnum;
+import com.github.computer114514.common.enums.AuthExceptionEnum;
 import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.JwtUtils.JwtUtil;
 import com.github.computer114514.user.api.feign.UserFeign;
@@ -15,16 +15,17 @@ import com.github.computer114514.user.domain.dto.UserLoginDTO;
 import com.github.computer114514.user.domain.dto.UserLoginResponseDTO;
 import com.github.computer114514.user.service.entity.UserEntity;
 import com.github.computer114514.user.service.mapper.UserMapper;
+import com.github.computer114514.user.service.service.UserService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 @Service
-public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> implements UserFeign {
+public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> implements UserService {
     @Resource
-    private JwtUtil jwtUtil;
+    private JwtUtil<UserBaseInfoDTO> jwtUtil;
     @Override
     public UserLoginResponseDTO login(UserLoginDTO userLoginDTO) {
-        LoginExceptionEnum accountPasswordError = LoginExceptionEnum.ACCOUNT_PASSWORD_ERROR;
+        AuthExceptionEnum accountPasswordError = AuthExceptionEnum.ACCOUNT_PASSWORD_ERROR;
         //1,获取账号密码
         String account = userLoginDTO.getAccount();
 
@@ -57,8 +58,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
         userInfoVO.setId(userEntity.getId());
         String token=null;
         try {
-            UserInfoDTO userInfoDTO = BeanUtil.copyProperties(userEntity, UserInfoDTO.class);
-            token = jwtUtil.generateToken(userInfoDTO);
+            UserBaseInfoDTO userBaseInfoDTO = BeanUtil.copyProperties(userEntity, UserBaseInfoDTO.class);
+            userBaseInfoDTO.setPhone(userEntity.getPhoneNumber());
+            userBaseInfoDTO.setName(userEntity.getUserName());
+            token = jwtUtil.generateToken(userBaseInfoDTO);
         } catch (Exception e) {
             //7,token生成如果失败，直接抛异常，全局异常处理器处理后，返回给前端。
             throw new RuntimeException(e);

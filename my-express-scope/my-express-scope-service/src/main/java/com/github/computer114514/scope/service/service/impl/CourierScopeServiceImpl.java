@@ -2,15 +2,18 @@ package com.github.computer114514.scope.service.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.ListUtil;
+import cn.hutool.core.util.ObjectUtil;
 import com.github.computer114514.common.dto.CoordinateDTO;
 
 import com.github.computer114514.courier.api.feign.CourierFeign;
 import com.github.computer114514.courier.domain.dto.courier.CourierDTO;
-import com.github.computer114514.scope.api.feign.CourierScopeFeign;
 import com.github.computer114514.scope.domain.dto.CourierScopeDTO;
+import com.github.computer114514.scope.domain.dto.CourierScopeQueryDTO;
 import com.github.computer114514.scope.domain.dto.CourierScopeSaveDTO;
 import com.github.computer114514.scope.service.entity.CourierScopeEntity;
 import com.github.computer114514.scope.service.repository.CourierScopeRepository;
+import com.github.computer114514.scope.service.service.CourierScopeService;
 import jakarta.annotation.Resource;
 import org.springframework.data.geo.Point;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -24,7 +27,7 @@ import org.springframework.data.mongodb.core.geo.GeoJsonPoint;
 import java.util.List;
 
 @Service
-public class CourierScopeServiceImpl implements CourierScopeFeign {
+public class CourierScopeServiceImpl implements CourierScopeService {
     @Resource
     private CourierFeign courierFeign;
     @Resource
@@ -63,7 +66,7 @@ public class CourierScopeServiceImpl implements CourierScopeFeign {
 //        courierScopeVO.setCourierId(courierId);
 //        return courierScopeVO;
 
-            if(CollUtil.isEmpty(getByCourierId(courierId).getGeoJsonPolygon())){
+            if(CollUtil.isEmpty(getByCourierId(courierId).getCoordinateList())){
                 //新增
                 courierScopeRepository.insert(courierScopeEntity);
             }else{
@@ -77,17 +80,23 @@ public class CourierScopeServiceImpl implements CourierScopeFeign {
     }
 
     @Override
-    public CourierScopeDTO getByCourierId(Long courierId) {
+    public CourierScopeQueryDTO getByCourierId(Long courierId) {
 
         //1,通过id得到快递员，和他的作业范围数据
         CourierScopeEntity courierScopeEntity = findOneByCourierId(courierId);
         if(courierScopeEntity==null){
-            return CourierScopeDTO.builder().courierId(courierId).geoJsonPolygon(null).build();
+            return CourierScopeQueryDTO.builder().courierId(courierId).coordinateList(ListUtil.empty()).build();
         }
         //2,处理数据到dto
-        return BeanUtil.copyProperties(courierScopeEntity, CourierScopeDTO.class);
+        CourierScopeQueryDTO courierScopeQueryDTO = BeanUtil.copyProperties(courierScopeEntity, CourierScopeQueryDTO.class);
+        //3,处理list
+        if(ObjectUtil.isNotEmpty(courierScopeEntity.getGeoJsonPolygon())){
+            List<CoordinateDTO> list = courierScopeEntity.getGeoJsonPolygon().getCoordinates().get(0).getCoordinates().stream()
+                    .map(one -> CoordinateDTO.builder().longitude(one.getX()).latitude(one.getY()).build()).toList();
+            courierScopeQueryDTO.setCoordinateList(list);
+        }
+        return courierScopeQueryDTO;
         //这边封装vo，因为前端需要纯粹的坐标列表
-
     }
 
     @Override
@@ -102,14 +111,25 @@ public class CourierScopeServiceImpl implements CourierScopeFeign {
 
 
     @Override
-    public List<CourierScopeDTO> findCourierByPoint(Double longitude, Double latitude) {
+    public List<CourierScopeQueryDTO> findCourierByPoint(Double longitude, Double latitude) {
         //1,构建point点
         GeoJsonPoint point = new GeoJsonPoint(longitude, latitude);
         //2,mongo查询
         Query query = new Query(Criteria.where("geoJsonPolygon").intersects(point));
         //3,返回结构
         return mongoTemplate.find(query, CourierScopeEntity.class).stream()
-                .map(one -> BeanUtil.copyProperties(one, CourierScopeDTO.class)).toList();
+                .map(courierScopeEntity ->{
+                    CourierScopeQueryDTO courierScopeQueryDTO = BeanUtil.copyProperties(courierScopeEntity, CourierScopeQueryDTO.class);
+                    courierScopeQueryDTO.setCoordinateList(courierScopeEntity.getGeoJsonPolygon().getPoints().stream().map(
+                            one->{
+                                CoordinateDTO coordinateDTO = new CoordinateDTO();
+                                coordinateDTO.setLatitude(one.getY());
+                                coordinateDTO.setLongitude(one.getX());
+                                return coordinateDTO;
+                            }
+                    ).toList());
+                    return courierScopeQueryDTO;
+                }).toList();
     }
 
     public List<CourierScopeEntity> findAll() {
@@ -121,6 +141,7 @@ public class CourierScopeServiceImpl implements CourierScopeFeign {
     }
 
     public CourierScopeEntity findOneByCourierId(Long courierId) {
-        return mongoTemplate.findOne(new Query(Criteria.where("courierId").is(courierId)), CourierScopeEntity.class);
+        CourierScopeEntity courier = mongoTemplate.findOne(new Query(Criteria.where("courierId").is(courierId)), CourierScopeEntity.class);
+        return courier;
     }
 }

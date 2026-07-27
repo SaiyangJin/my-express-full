@@ -3,14 +3,14 @@ spring:
     active: local
   datasource:
     url: jdbc:mysql://localhost:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8
-    username: ${MYSQL_USERNAME}
-    password: ${MYSQL_PASSWORD}
+    username: ${spring.datasource.username}
+    password: ${spring.datasource.username}
     driver-class-name: com.mysql.cj.jdbc.Driver
   neo4j:
     url: bolt://localhost:7687
     authentication:
-      username: ${NEO4J_USERNAME}
-      password: ${NEO4J_PASSWORD}
+      username: ${spring.neo4j.authentication.username}
+      password: ${spring.neo4j.authentication.password}
   data:
     mongodb:
       uri: mongodb://localhost:27017/my_express
@@ -20,14 +20,14 @@ spring:
     database: 0
     password: 123456
 jwt:
-  secretKey: ${JWY_SK}
+  secretKey: ${jwt.secretKey}
   expireTime: 3600000
 mybatis-plus:
   configuration:
     map-understore-to-camel-case: true
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
   type-enums-package: com.github.computer114514.enums  # 👈 枚举包路径
-tinyId:
+tiny-id:
   baseUrl: "http://localhost:9999/tinyid/id/nextIdSimple"
 logging:
   level:
@@ -35,14 +35,14 @@ logging:
 aliyun:
   oss:
     endpoint: oss-cn-beijing.aliyuncs.com # 你的 Bucket 所在区域的 Endpoint
-    access-key-id: ${ALIYUN_ACCESS_KEY_ID}
-    access-key-secret: ${ALIYUN_ACCESS_KEY_SECRET}
+    access-key-id: ${aliyun.oss.access-key-id}
+    access-key-secret: ${aliyun.oss.access-key-secret}
     bucket-name: my-express-manager-courier-image-bucket
     # 允许上传的目录前缀
     dir-prefix: images/
 amap:
   geo-code-url: "https://restapi.amap.com/v3/geocode/geo"
-  api-key: ${AMAP_AK}
+  api-key: ${amap.api-key}
 #  secret-key: ""
 xxl:
   job:

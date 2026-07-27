@@ -1,54 +1,54 @@
 package com.github.computer114514.oms.service.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.PhoneUtil;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.github.computer114514.api.feign.MapFeign;
-import com.github.computer114514.common.enums.LoginExceptionEnum;
+import com.github.computer114514.carriage.api.feign.CarriageFeign;
+import com.github.computer114514.carriage.domain.dto.FreightRuleDTO;
+import com.github.computer114514.carriage.domain.enums.FreightRuleTypeEnum;
+import com.github.computer114514.common.enums.AuthExceptionEnum;
+import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.GenerateIdUtil;
 
-import com.github.computer114514.courier.api.feign.CourierTaskFeign;
-import com.github.computer114514.courier.domain.dto.task.CourierTaskDTO;
+import com.github.computer114514.courier.api.feign.CourierFeign;
 import com.github.computer114514.courier.domain.dto.task.DispatchTaskMsgDTO;
 import com.github.computer114514.courier.domain.enums.CourierTaskTypeEnum;
-import com.github.computer114514.dto.AmapGeoCodeResult;
 import com.github.computer114514.oms.api.feign.OrderFeign;
+import com.github.computer114514.oms.domain.dto.GetPriceDTO;
 import com.github.computer114514.oms.domain.dto.MailingSaveDTO;
 import com.github.computer114514.oms.domain.dto.OrderDTO;
 import com.github.computer114514.oms.domain.enums.OrderExceptionEnum;
 import com.github.computer114514.oms.domain.enums.OrderStatusEnum;
 import com.github.computer114514.oms.service.entity.OrderEntity;
 import com.github.computer114514.oms.service.mapper.OrderMapper;
-import com.github.computer114514.scope.api.feign.OrganScopeFeign;
+import com.github.computer114514.oms.service.service.OrderService;
+import com.github.computer114514.scope.api.feign.ScopeFeign;
 import com.github.computer114514.scope.domain.dto.OrganScopeDTO;
+import com.github.computer114514.transport.api.TransportFeign;
+import com.github.computer114514.transport.domain.dto.AmapGeoCodeResult;
 import jakarta.annotation.Resource;
-import jakarta.validation.constraints.NotNull;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-
-import static com.github.computer114514.common.constant.RabbitMqConstant.COURIER_TASK_CREATE_ROUTE_KEY;
-import static com.github.computer114514.common.constant.RabbitMqConstant.COURIER_TASK_EXCHANGE;
+import java.util.List;
 
 @Service
-public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> implements OrderFeign {
+public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> implements OrderService {
 
     @Resource
     private GenerateIdUtil generateIdUtil;
     @Resource
-    private MapFeign mapFeign;
+    private TransportFeign transportFeign;
     @Resource
-    private OrganScopeFeign organScopeFeign;
+    private ScopeFeign scopeFeign;
     @Resource
-    private RabbitTemplate rabbitTemplate;
+    private CourierFeign courierFeign;
     @Resource
-    private CourierTaskFeign courierTaskFeign;
+    private CarriageFeign carriageFeign;
     @Override
     @Transactional
     public void save(MailingSaveDTO mailingSaveDTO) {
@@ -67,14 +67,14 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
 
         //检查手机号
         if(!PhoneUtil.isMobile(senderPhone)||!PhoneUtil.isMobile(receiverPhone)){
-            throw new MyWebException(LoginExceptionEnum.PHONE_ERROR);
+            throw new MyWebException(AuthExceptionEnum.PHONE_ERROR);
         }
         //2，构建order对象
         //运用tinyid构建id
         String id = generateIdUtil.generateOrderId();
         //3,调用amap服务返回geoRes对象、
-        AmapGeoCodeResult receiverGeoResult = mapFeign.geoCode(receiverAddress);
-        AmapGeoCodeResult senderGeoResult = mapFeign.geoCode(senderAddress);
+        AmapGeoCodeResult receiverGeoResult = transportFeign.geoCode(receiverAddress);
+        AmapGeoCodeResult senderGeoResult = transportFeign.geoCode(senderAddress);
         double senderLatitude = senderGeoResult.getLatitude().doubleValue();
         double senderLongitude = senderGeoResult.getLongitude().doubleValue();
         double receiverLatitude = receiverGeoResult.getLatitude().doubleValue();
@@ -83,8 +83,8 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
 
         //4，构建基础字段
 
-        OrganScopeDTO senderOrgan = organScopeFeign.getOrganByCoordinate(senderLongitude, senderLatitude);
-        OrganScopeDTO receiverOrgan = organScopeFeign.getOrganByCoordinate(receiverLongitude, receiverLatitude);
+        OrganScopeDTO senderOrgan = scopeFeign.getOrganByCoordinate(senderLongitude, senderLatitude);
+        OrganScopeDTO receiverOrgan = scopeFeign.getOrganByCoordinate(receiverLongitude, receiverLatitude);
         if(ObjectUtil.isEmpty(senderOrgan)){
             throw new MyWebException(OrderExceptionEnum.SENDER_NOT_SERVICE);
         }
@@ -130,7 +130,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
                 .estimateWeight(weight)
                 .estimateVolume(volume)
                 .build();
-        courierTaskFeign.sendDispatchTaskMsg(dispatchTaskMsgDTO);
+        courierFeign.sendDispatchTaskMsg(dispatchTaskMsgDTO);
         //不要判断成功与否，因为失败的话，就走全局异常处理器了。（简单场景下）
 //        courierTaskService.save(courierTaskEntity);
     }
@@ -145,10 +145,86 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
     }
 
     @Override
-    public void setOrderStatusList(ArrayList<String> longs, OrderStatusEnum orderStatusEnum) {
+    public void setOrderStatusList(List<String> longs, OrderStatusEnum orderStatusEnum) {
         lambdaUpdate()
                 .set(OrderEntity::getStatus,orderStatusEnum)
                 .in(OrderEntity::getId,longs)
+                .update();
+    }
+
+    @Override
+    public Integer getPrice(GetPriceDTO getPriceDTO) {
+        //终于到了逻辑部分了
+        String endAddress = getPriceDTO.getEndAddress();
+        String startAddress = getPriceDTO.getStartAddress();
+        Integer weight = getPriceDTO.getWeight();
+        Integer volume = getPriceDTO.getVolume();
+
+        //----------------------------par1确认调度-----------------------------
+
+        //最终方案
+        FreightRuleTypeEnum freightRuleTypeEnum=null;
+
+        //=================终点地址================
+        AmapGeoCodeResult endResult = transportFeign.geoCode(endAddress);
+        if(ObjectUtil.isEmpty(endResult)||ObjectUtil.isEmpty(endResult.getCity())
+                ||ObjectUtil.isEmpty(endResult.getDistrict())||ObjectUtil.isEmpty(endResult.getProvince())){
+            throw new RuntimeException("系统错误!高德api出错!");
+        }
+        String endResultDistrict = endResult.getDistrict();
+        String endResultCity = endResult.getCity();
+        String endResultProvince = endResult.getProvince();
+        //=================起点地址================
+        AmapGeoCodeResult startResult = transportFeign.geoCode(startAddress);
+        if(ObjectUtil.isEmpty(startResult)||ObjectUtil.isEmpty(startResult.getCity())
+                ||ObjectUtil.isEmpty(startResult.getDistrict())||ObjectUtil.isEmpty(startResult.getProvince())){
+            throw new RuntimeException("系统错误!高德api出错!");
+        }
+        String startResultDistrict = startResult.getDistrict();
+        String startResultCity = startResult.getCity();
+        String startResultProvince = startResult.getProvince();
+
+        if(ObjectUtil.equal(startResultDistrict,endResultDistrict)){
+            freightRuleTypeEnum=FreightRuleTypeEnum.DISTRICT;
+        }else if(ObjectUtil.equal(startResultCity,endResultCity)){
+            freightRuleTypeEnum=FreightRuleTypeEnum.CITY;
+        }else if(ObjectUtil.equal(startResultProvince,endResultProvince)){
+            freightRuleTypeEnum=FreightRuleTypeEnum.PROVINCE;
+        }else{
+            freightRuleTypeEnum=FreightRuleTypeEnum.INTER_PROVINCE;
+        }
+
+        FreightRuleDTO freightRule = carriageFeign.getCarriage(freightRuleTypeEnum);
+
+        if(ObjectUtil.isEmpty(freightRule)){
+            throw new MyException(OrderExceptionEnum.SENDER_NOT_SERVICE);
+        }
+        //----------------------------par2计算实际重量-----------------------------
+        Integer finalWeight=null;
+        //要求所谓的轻抛系数算体积重量了。
+        double volumeWeight = (double) volume / freightRule.getCoefficient();
+        //volume是cm3，除轻抛是int，1000/6000=0?
+        finalWeight= Math.max(weight, (int)Math.ceil(volumeWeight*1000));
+
+        //----------------------------par3计算运费返回前端显示-----------------------------
+        Integer firstPrice = freightRule.getFirstPrice();
+        Integer firstWeight = freightRule.getFirstWeight();
+        Integer additionalWeight = freightRule.getAdditionalWeight();
+        Integer additionalPrice = freightRule.getAdditionalPrice();
+        if(finalWeight< firstWeight){
+            return firstPrice;
+        }else{
+            int i =(int)Math.ceil( (double)(finalWeight - firstWeight) / additionalWeight);
+            return firstPrice+ i *additionalPrice;
+        }
+
+    }
+
+    @Override
+    public void setOrderStatus(String orderId, OrderStatusEnum orderStatusEnum) {
+        lambdaUpdate()
+                .set(OrderEntity::getStatus,orderStatusEnum)
+                .eq(OrderEntity::getId,orderId)
                 .update();
     }
 
@@ -162,5 +238,8 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
         return BeanUtil.copyProperties(orderEntity, OrderDTO.class);
     }
 
+    public OrderDTO getPrice(OrderEntity orderEntity){
+        return BeanUtil.copyProperties(orderEntity, OrderDTO.class);
+    }
 
 }

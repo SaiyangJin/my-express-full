@@ -15,17 +15,15 @@ import com.github.computer114514.organ.service.entity.neo4j.node.BaseNodeEntity;
 import com.github.computer114514.organ.service.entity.neo4j.node.OTCNodeEntity;
 import com.github.computer114514.organ.service.entity.neo4j.node.TTCNodeEntity;
 import com.github.computer114514.organ.service.repository.OrganRepository;
-import com.github.computer114514.organ.service.service.AgencyService;
-import com.github.computer114514.organ.service.service.OTCService;
-import com.github.computer114514.organ.service.service.TTCService;
+import com.github.computer114514.organ.service.service.*;
 import com.github.computer114514.organ.service.utils.OrganUtil;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
-import com.github.computer114514.organ.service.service.IService;
+
 import java.util.*;
 
 @Service
-public class OrganServiceImpl implements OrganFeign {
+public class OrganServiceImpl implements OrganService {
     @Resource
     AgencyService agencyService;
     @Resource
@@ -49,9 +47,6 @@ public class OrganServiceImpl implements OrganFeign {
         //返回dto
         return baseNodeEntities.stream().map(one ->
                 BeanUtil.copyProperties(one, BaseNodeDTO.class)).toList();
-
-
-
     }
 
     @Override

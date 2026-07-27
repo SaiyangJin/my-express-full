@@ -6,17 +6,15 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.github.computer114514.base.api.feign.TruckFeign;
+import com.github.computer114514.base.api.feign.BaseFeign;
 import com.github.computer114514.base.domain.enums.TruckStatusEnum;
 import com.github.computer114514.common.constant.RabbitMqConstant;
+import com.github.computer114514.common.dto.BaseInfoDTO;
 import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.GenerateIdUtil;
 import com.github.computer114514.common.utils.HolderUtil;
-import com.github.computer114514.dispatch.api.feign.DispatchFeign;
-import com.github.computer114514.dispatch.api.feign.TaskWayBillFeign;
 import com.github.computer114514.dispatch.domain.dto.ArriveFreightPlanMsgDTO;
-import com.github.computer114514.dispatch.domain.dto.TaskWaybillDTO;
 import com.github.computer114514.driver.api.feign.DriverFeign;
 import com.github.computer114514.driver.domain.dto.DriverBaseInfoDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskArriveDTO;
@@ -26,13 +24,12 @@ import com.github.computer114514.driver.domain.enums.DriverQueryTypeEnum;
 import com.github.computer114514.driver.domain.enums.DriverStatusEnum;
 import com.github.computer114514.driver.domain.enums.TransportTaskExceptionEnum;
 import com.github.computer114514.driver.domain.enums.TransportTaskStatusEnum;
-import com.github.computer114514.driver.api.feign.TransportTaskFeign;
 import com.github.computer114514.driver.service.entity.TransportTaskEntity;
 import com.github.computer114514.driver.service.mapper.TransportTaskMapper;
+import com.github.computer114514.driver.service.service.TransportTaskService;
 import com.github.computer114514.organ.api.feign.OrganFeign;
-import com.github.computer114514.organ.domain.dto.OrganDTO;
-import com.github.computer114514.organ.domain.enums.OrganTypeEnum;
 import com.github.computer114514.transport.api.TransportFeign;
+import com.github.computer114514.transport.domain.dto.TaskWaybillDTO;
 import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
 import jakarta.annotation.Resource;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -42,21 +39,21 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
-public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, TransportTaskEntity> implements TransportTaskFeign {
+public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, TransportTaskEntity>implements TransportTaskService {
     @Resource
     private GenerateIdUtil generateIdUtil;
     @Resource
     private OrganFeign organFeign;
     @Resource
-    private TruckFeign truckFeign;
+    private BaseFeign baseFeign;
     @Resource
     private DriverFeign driverFeign;
     @Resource
     private RabbitTemplate rabbitTemplate;
     @Resource
-    private HolderUtil<DriverBaseInfoDTO> holderUtil;
-    @Resource
-    private TaskWayBillFeign taskWayBillFeign;
+    private HolderUtil<BaseInfoDTO> holderUtil;
+
+
     @Resource
     private TransportFeign transportFeign;
 
@@ -78,7 +75,7 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
             throw new RuntimeException("终点id错误!");
         }
         Long truckId = transportTaskDTO.getTruckId();
-        if (ObjectUtil.isEmpty(truckFeign.getByTruckId(truckId))) {
+        if (ObjectUtil.isEmpty(baseFeign.getByTruckId(truckId))) {
             throw new RuntimeException("卡车id错误!");
         }
 
@@ -165,10 +162,10 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
                 .set(TransportTaskEntity::getStatus,TransportTaskStatusEnum.PROCESSING)
                 .update();
         //3,设置人员动态
-        DriverBaseInfoDTO driverBaseInfoDTO = holderUtil.get();
+        BaseInfoDTO driverBaseInfoDTO = holderUtil.get();
         driverFeign.setDriverStatus(driverBaseInfoDTO.getId(),DriverStatusEnum.TRANSPORTING);
         //4更新運單狀態。
-        List<Long> list = taskWayBillFeign.getFreightListByTaskId(taskId).stream().map(TaskWaybillDTO::getWaybillId).toList();
+        List<Long> list = transportFeign.getFreightListByTaskId(taskId).stream().map(TaskWaybillDTO::getWaybillId).toList();
 
         transportFeign.setWaybillStatusList(list,WaybillStatusEnum.IN_TRANSIT);
     }
@@ -194,7 +191,7 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
         //4,发送信息给对应arriveFreightPlan队列。
         ArriveFreightPlanMsgDTO arriveFreightPlanMsgDTO = new ArriveFreightPlanMsgDTO();
         arriveFreightPlanMsgDTO.setOrganId(transportTaskEntity.getEndId());
-        List<Long> list = taskWayBillFeign.getFreightListByTaskId(taskId).stream().map(TaskWaybillDTO::getWaybillId).toList();
+        List<Long> list = transportFeign.getFreightListByTaskId(taskId).stream().map(TaskWaybillDTO::getWaybillId).toList();
         arriveFreightPlanMsgDTO.setWayBillIdList(list);
         rabbitTemplate.convertAndSend(RabbitMqConstant.DISPATCH_DIRECT,RabbitMqConstant.DISPATCH_ARRIVE_FREIGHT_PLAN_ROUTE_KEY,arriveFreightPlanMsgDTO);
 
@@ -213,8 +210,8 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
                 .set(TransportTaskEntity::getStatus,TransportTaskStatusEnum.COMPLETED)
                 .update();
         //3,设置人员状态和车辆状态。
-        DriverBaseInfoDTO driverBaseInfoDTO = holderUtil.get();
+        BaseInfoDTO driverBaseInfoDTO = holderUtil.get();
         driverFeign.setDriverStatus(driverBaseInfoDTO.getId(),DriverStatusEnum.RELAX);
-        truckFeign.setTruckStatus(transportTaskEntity.getTruckId(), TruckStatusEnum.RELAX);
+        baseFeign.setTruckStatus(transportTaskEntity.getTruckId(), TruckStatusEnum.RELAX);
     }
 }

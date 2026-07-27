@@ -3,7 +3,10 @@ package com.github.computer114514.common.utils;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
+import com.github.computer114514.common.properties.TinyIdProperties;
+import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
@@ -13,9 +16,13 @@ import java.util.Map;
  *  运用滴滴开源的tinyId生产分布式唯一id 的 工具类
  */
 @Component
+@EnableConfigurationProperties(TinyIdProperties.class)
 public class GenerateIdUtil {
-    @Value("${tinyId.baseUrl}")
-    private String baseUrl;
+//    @Value("${tinyId.baseUrl}")
+//    private String baseUrl;
+
+    @Resource
+    private TinyIdProperties tinyIdProperties;
 
     private final String myLog="MY";
     private final String  TRANSPORT_TASK_PREFIX="DTT";
@@ -40,7 +47,7 @@ public class GenerateIdUtil {
         params.put("token",OrderToken);
         HttpResponse response;
         try {
-            response = HttpRequest.get(baseUrl).form(params).timeout(timeOut).execute();
+            response = HttpRequest.get(tinyIdProperties.getBaseUrl()).form(params).timeout(timeOut).execute();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -62,7 +69,7 @@ public class GenerateIdUtil {
         params.put("token",TransportTaskToken);
         HttpResponse response;
         try {
-            response = HttpRequest.post(baseUrl).form(params).timeout(timeOut).execute();
+            response = HttpRequest.post(tinyIdProperties.getBaseUrl()).form(params).timeout(timeOut).execute();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

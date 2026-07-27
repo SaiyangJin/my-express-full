@@ -1,0 +1,24 @@
+server:
+  port: 8103
+spring:
+  application:
+    name: user-web-service
+  profiles:
+    active: local
+#  secret-key: ""
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848 # Nacos Server 地址
+      username: ${spring.nacos.username}
+      password: ${spring.nacos.password}
+jwt:
+  secretKey: ${jwt.secretKey}
+  expireTime: 3600000
+aliyun:
+  oss:
+    endpoint: oss-cn-beijing.aliyuncs.com # 你的 Bucket 所在区域的 Endpoint
+    access-key-id: ${aliyun.oss.access-key-id}
+    access-key-secret: ${aliyun.oss.access-key-secret}
+    bucket-name: my-express-manager-courier-image-bucket
+    # 允许上传的目录前缀
+    dir-prefix: images/

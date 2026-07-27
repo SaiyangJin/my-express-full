@@ -5,27 +5,27 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.github.computer114514.common.constant.RabbitMqConstant;
+import com.github.computer114514.common.dto.BaseInfoDTO;
 import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.HolderUtil;
 import com.github.computer114514.courier.api.feign.CourierFeign;
-import com.github.computer114514.courier.api.feign.CourierTaskFeign;
+import com.github.computer114514.courier.service.service.CourierTaskService;
 
 import com.github.computer114514.courier.domain.dto.courier.CourierBaseInfoDTO;
 import com.github.computer114514.courier.domain.dto.courier.CourierDTO;
 import com.github.computer114514.courier.domain.dto.task.CourierTaskDTO;
+import com.github.computer114514.courier.domain.dto.task.DispatchDTO;
 import com.github.computer114514.courier.domain.dto.task.DispatchTaskMsgDTO;
 import com.github.computer114514.courier.domain.dto.task.PickUpDTO;
-import com.github.computer114514.courier.domain.dto.task.RouteMsgDTO;
 import com.github.computer114514.courier.domain.enums.*;
-import com.github.computer114514.oms.api.feign.OrderFeign;
-import com.github.computer114514.oms.domain.dto.OrderDTO;
-import com.github.computer114514.scope.api.feign.CourierScopeFeign;
+import com.github.computer114514.scope.api.feign.ScopeFeign;
 import com.github.computer114514.scope.domain.dto.CourierScopeDTO;
 import com.github.computer114514.courier.service.entity.CourierEntity;
 import com.github.computer114514.courier.service.entity.CourierTaskEntity;
 import com.github.computer114514.courier.service.mapper.CourierTaskMapper;
+import com.github.computer114514.scope.domain.dto.CourierScopeQueryDTO;
 import jakarta.annotation.Resource;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
@@ -37,13 +37,14 @@ import static com.github.computer114514.common.constant.RabbitMqConstant.*;
 import static com.github.computer114514.common.constant.RabbitMqConstant.COURIER_TASK_CREATE_ROUTE_KEY;
 
 @Service
-public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskEntity> implements CourierTaskFeign {
+public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskEntity>
+        implements CourierTaskService {
     @Resource
     private CourierFeign courierFeign;
     @Resource
-    private CourierScopeFeign courierScopeFeign;
+    private ScopeFeign scopeFeign;
     @Resource
-    private HolderUtil<CourierBaseInfoDTO> holderUtil;
+    private HolderUtil<BaseInfoDTO> holderUtil;
     @Resource
     private RabbitTemplate rabbitTemplate;
     @Override
@@ -56,15 +57,15 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
 
         Set<Long> list = courierFeign.getAvailableCourierList().stream().map(CourierDTO::getId).collect(Collectors.toSet());
         //2,然后mongo查询，在岗的，在范围的列表
-        List<CourierScopeDTO> courierByPoint = courierScopeFeign.
+        List<CourierScopeQueryDTO> courierByPoint = scopeFeign.
                 findCourierByPoint(courierTaskDTO.getLongitude(), courierTaskDTO.getLatitude());
         //3，直接第一个在岗的分配任务得了,这是在范围的快递员列表
         Long targetCourierId=null;
-        for (CourierScopeDTO courierScopeEntity : courierByPoint) {
-            Long courierId = courierScopeEntity.getCourierId();
+        for (CourierScopeQueryDTO courierScopeQueryDTO : courierByPoint) {
+            Long courierId = courierScopeQueryDTO.getCourierId();
             if(list.contains(courierId)){
                 //set天然支持contains方法，降低复杂度
-                targetCourierId=courierScopeEntity.getCourierId();
+                targetCourierId=courierScopeQueryDTO.getCourierId();
                 break;
             }
         }
@@ -87,11 +88,18 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
     }
 
     @Override
-    public List<CourierTaskDTO> getTaskListByQueryType(Integer type) {
+    public List<CourierTaskDTO> getTaskListByQueryType(Integer type, @NotNull Integer taskType) {
 
         CourierTaskQueryTypeEnum courierTaskQueryTypeEnum = CourierTaskQueryTypeEnum.getByCode(type);
+
+        CourierTaskTypeEnum courierTaskTypeEnum = CourierTaskTypeEnum.getByCode(taskType);
+        if(ObjectUtil.hasEmpty(courierTaskTypeEnum,courierTaskQueryTypeEnum)){
+            throw new MyWebException(CourierTaskExceptionEnum.QUERY_PARAMS_ERROR);
+        }
         //依据type(是什么类型的任务)找到对应的枚举，清楚一点
         LambdaQueryWrapper<CourierTaskEntity> courierTaskEntityLambdaQueryWrapper = new LambdaQueryWrapper<>();
+
+        courierTaskEntityLambdaQueryWrapper.eq(CourierTaskEntity::getTaskType,courierTaskTypeEnum);
         if(ObjectUtil.equal(courierTaskQueryTypeEnum,CourierTaskQueryTypeEnum.UNPICKED)){
             courierTaskEntityLambdaQueryWrapper.eq(CourierTaskEntity::getStatus,CourierTaskStatusEnum.PROCESSING);
         }
@@ -150,5 +158,24 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
     @Override
     public void sendDispatchTaskMsg(DispatchTaskMsgDTO dispatchTaskMsgDTO) {
         rabbitTemplate.convertAndSend(COURIER_TASK_EXCHANGE,COURIER_TASK_CREATE_ROUTE_KEY,dispatchTaskMsgDTO);
+    }
+
+    @Override
+    public CourierTaskDTO dispatch(DispatchDTO dispatchDTO) {
+        //1,校验任务
+        Long taskId = dispatchDTO.getTaskId();
+        CourierTaskDTO courierTaskDTO= getTaskById(taskId);
+        if(ObjectUtil.isEmpty(courierTaskDTO)){
+            throw new MyWebException(CourierTaskExceptionEnum.TASK_NOT_FOUND);
+        }
+        //2,完成任务
+        setCourierTaskStatus(taskId,CourierTaskStatusEnum.COMPLETED);
+
+        return courierTaskDTO;
+    }
+
+    private void setCourierTaskStatus(@NotNull Long taskId,@NotNull CourierTaskStatusEnum courierTaskStatusEnum) {
+        lambdaUpdate().eq(CourierTaskEntity::getId,taskId)
+                .set(CourierTaskEntity::getStatus,courierTaskStatusEnum).update();
     }
 }

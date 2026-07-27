@@ -5,8 +5,9 @@ import com.github.computer114514.common.enums.interfaces.BaseExceptionEnum;
 
 public enum CourierTaskExceptionEnum implements BaseExceptionEnum {
     TASK_BELONG_ERROR(5001,"无权限处理当前任务"),
-    TASK_NOT_FOUND(5002,"订单不存在"),
-    TASK_COMPLETED(5003,"订单已完成");
+    TASK_NOT_FOUND(5002,"任务不存在"),
+    TASK_COMPLETED(5003,"任务已完成"),
+    QUERY_PARAMS_ERROR(5004,"查询参数错误" );
 
 
 

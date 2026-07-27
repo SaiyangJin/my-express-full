@@ -1,0 +1,21 @@
+server:
+  port: 8101
+spring:
+  application:
+    name: driver-web-service
+  profiles:
+    active: local
+#  secret-key: ""
+#  neo4j:
+#    url: bolt://localhost:7687
+#    authentication:
+#      username: ${spring.neo4j.authentication.username}
+#      password: ${spring.neo4j.authentication.password}
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848 # Nacos Server 地址
+      username: ${spring.nacos.username}
+      password: ${spring.nacos.password}
+jwt:
+  secretKey: ${jwt.secretKey}
+  expireTime: 3600000

@@ -1,8 +1,17 @@
 spring:
+  datasource:
+    username: root
+    password: root
   neo4j:
     authentication:
       username: neo4j
       password: xiaohuile886
-  rabbitmq:
-    username: computer114514
-    password: 123456
+  nacos:
+    username: nacos
+    password: p1UbnZ8legPa
+
+jwt:
+  secretKey: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
+amap:
+  api-key: "a941b8d6bd78fea59d6bd2ae0362a6d0"
+#  secret-key: ""

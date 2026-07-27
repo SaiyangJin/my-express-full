@@ -1,0 +1,30 @@
+server:
+  port: 8097
+spring:
+  profiles:
+    active: local
+  datasource:
+    url: jdbc:mysql://localhost:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8
+    username: ${spring.datasource.username}
+    password: ${spring.datasource.password}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  application:
+    name: scope-service
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848 # Nacos Server 地址
+      username: ${spring.nacos.username}
+      password: ${spring.nacos.password}
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/my_express
+mybatis-plus:
+  configuration:
+    map-understore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  type-enums-package: com.github.computer114514.enums  # 👈 枚举包路径
+
+logging:
+  level:
+    # 🌟 开启 MongoTemplate 的 DEBUG 级别日志
+    org.springframework.data.mongodb.core.MongoTemplate: DEBUG

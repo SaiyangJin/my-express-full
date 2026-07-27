@@ -20,6 +20,10 @@
 
     <dependencies>
         <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+        </dependency>
+        <dependency>
             <groupId>com.github.computer114514</groupId>
             <artifactId>my-express-transport-api</artifactId>
             <version>1.0-SNAPSHOT</version>

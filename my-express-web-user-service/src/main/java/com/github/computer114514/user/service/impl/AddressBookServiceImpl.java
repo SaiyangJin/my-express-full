@@ -3,7 +3,7 @@ package com.github.computer114514.user.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.github.computer114514.base.api.feign.AddressBookFeign;
+import com.github.computer114514.base.api.feign.BaseFeign;
 import com.github.computer114514.base.domain.dto.AddressBookDTO;
 import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
@@ -20,10 +20,10 @@ import java.util.List;
 @Service
 public class AddressBookServiceImpl implements AddressBookService {
     @Resource
-    private AddressBookFeign addressBookFeign;
+    private BaseFeign baseFeign;
     @Override
     public BasePageVO<AddressBookVO> getPage(BasePageRequestDTO basePageRequestDTO) {
-        BasePageVO<AddressBookDTO> basePageDTO =addressBookFeign.getPage(basePageRequestDTO);
+        BasePageVO<AddressBookDTO> basePageDTO =baseFeign.getPage(basePageRequestDTO);
         BasePageVO<AddressBookVO> addressBookVOBasePageVO = new BasePageVO<>();
         List<AddressBookVO> list = basePageDTO.getList().stream().map(one -> BeanUtil.copyProperties(one, AddressBookVO.class)).toList();
         addressBookVOBasePageVO.setList(list);
@@ -34,18 +34,18 @@ public class AddressBookServiceImpl implements AddressBookService {
     @Override
     public void create(CreateAddressBookVO createAddressBookVO) {
         AddressBookDTO addressBookDTO = BeanUtil.copyProperties(createAddressBookVO, AddressBookDTO.class);
-        addressBookFeign.create(addressBookDTO);
+        baseFeign.create(addressBookDTO);
     }
 
     @Override
     public void update(UpdateAddressBookVO updateAddressBookVO) {
         AddressBookDTO addressBookDTO = BeanUtil.copyProperties(updateAddressBookVO, AddressBookDTO.class);
 
-        addressBookFeign.update(addressBookDTO);
+        baseFeign.update(addressBookDTO);
     }
 
     @Override
     public void delete(Long id) {
-        addressBookFeign.delete(id);
+        baseFeign.delete(id);
     }
 }

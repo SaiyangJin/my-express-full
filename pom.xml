@@ -25,9 +25,6 @@
         <module>my-express-oms/my-express-oms-api</module>
         <module>my-express-oms/my-express-oms-domain</module>
         <module>my-express-oms/my-express-oms-service</module>
-        <module>my-express-map/my-express-map-api</module>
-        <module>my-express-map/my-express-map-service</module>
-        <module>my-express-map/my-express-map-domain</module>
         <module>my-express-scope/my-express-scope-api</module>
         <module>my-express-scope/my-express-scope-service</module>
         <module>my-express-scope/my-express-scope-domain</module>
@@ -42,9 +39,12 @@
         <module>my-express-base/my-express-base-api</module>
         <module>my-express-base/my-express-base-domain</module>
         <module>my-express-base/my-express-base-service</module>
-        <module>my-express-dispatch/my-express-dispatch-api</module>
-        <module>my-express-dispatch/my-express-dispatch-domain</module>
         <module>my-express-dispatch/my-express-dispatch-service</module>
+        <module>my-express-carriage/my-express-carriage-api</module>
+        <module>my-express-carriage/my-express-carriage-domain</module>
+        <module>my-express-carriage/my-express-carriage-service</module>
+        <module>my-express-gateway</module>
+        <module>my-express-dispatch/my-express-dispatch-domain</module>
 
 
     </modules>
@@ -97,6 +97,20 @@
                 <groupId>com.mysql</groupId>
                 <artifactId>mysql-connector-j</artifactId>
                 <version>${version-mysql}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>2023.0.1</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>2023.0.1.0</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
             <!--        jjwt三兄弟-->
             <dependency>

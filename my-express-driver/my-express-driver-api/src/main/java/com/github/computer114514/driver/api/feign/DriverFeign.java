@@ -1,36 +1,80 @@
 package com.github.computer114514.driver.api.feign;
 
+import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
 import com.github.computer114514.common.vo.BaseLoginVO;
 import com.github.computer114514.driver.domain.dto.*;
+import com.github.computer114514.driver.domain.enums.DriverQueryTypeEnum;
 import com.github.computer114514.driver.domain.enums.DriverStatusEnum;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-public interface DriverFeign{
+@FeignClient(name = "driver-service")
+public interface DriverFeign {
 
-    void create(DriverCreateDTO driverCreateDTO);
+    // ==================== 司机管理相关 ====================
 
-    void update(DriverUpdateDTO driverCreateDTO);
+    @PostMapping("/driver")
+    void create(@RequestBody DriverCreateDTO driverCreateDTO);
 
-    void delete(Long id);
+    @PutMapping("/driver")
+    void update(@RequestBody DriverUpdateDTO driverUpdateDTO);
 
-    List<DriverDTO> getList(BasePageRequestDTO basePageRequestDTO);
+    @DeleteMapping("/driver/{id}")
+    void delete(@PathVariable("id") Long id);
 
-    String getCaptcha(String sign);
+    @PostMapping("/driver/list")
+    List<DriverDTO> getList(@RequestBody BasePageRequestDTO basePageRequestDTO);
 
-    BaseLoginVO<DriverBaseInfoDTO> login(DriverLoginRequestDTO driverLoginRequestDTO);
+    // ==================== 司机登录相关 ====================
 
+    @GetMapping("/driver/captcha")
+    String getCaptcha(@RequestParam("sign") String sign);
+
+    @PostMapping("/driver/login")
+    BaseLoginVO<DriverBaseInfoDTO> login(@RequestBody DriverLoginRequestDTO driverLoginRequestDTO);
+
+    // ==================== 司机状态相关 ====================
+
+    @GetMapping("/driver/relax")
     DriverDTO getRelaxDriver();
 
-    /**
-     * 获取当前机构空闲的司机列表
-     * @param organId
-     * @return
-     */
-    DriverDTO getRelaxDriverList(Long organId);
+    @GetMapping("/driver/relax/list")
+    List<DriverDTO> getRelaxDriverList(@RequestParam("organId") Long organId);
 
-    void setDriverStatus(Long driverId,DriverStatusEnum driverStatusEnum);
+    @PutMapping("/driver/status")
+    void setDriverStatus(
+            @RequestParam("driverId") Long driverId,
+            @RequestParam("status") DriverStatusEnum driverStatusEnum);
 
+    // ==================== 运输任务相关 ====================
 
+    @PostMapping("/driver/task/dispatch")
+    Long dispatchTransportTask(@RequestBody TransportTaskDTO transportTaskDTO);
+
+    @GetMapping("/driver/task/{taskId}")
+    TransportTaskDTO getById(@PathVariable("taskId") long taskId);
+
+    @GetMapping("/driver/task/has")
+    boolean hasTask(@RequestParam("taskId") long taskId);
+
+    @GetMapping("/driver/task/page")
+    BasePageDTO<TransportTaskDTO> getPage(
+            @RequestParam("pageNum") Integer pageNum,
+            @RequestParam("pageSize") Integer pageSize,
+            @RequestParam("type") DriverQueryTypeEnum driverQueryTypeEnum);
+
+    @GetMapping("/driver/task/detail/{taskId}")
+    TransportTaskDTO getTransportTaskDetail(@PathVariable("taskId") Long taskId);
+
+    @PostMapping("/driver/task/start")
+    void startTransport(@RequestBody TransportTaskStartTransportDTO transportTaskStartTransportDTO);
+
+    @PostMapping("/driver/task/arrive")
+    void arrive(@RequestBody TransportTaskArriveDTO transportTaskArriveDTO);
+
+    @PostMapping("/driver/task/comeback")
+    void comeBackRegistry(@RequestParam("taskId") Long taskId);
 }
