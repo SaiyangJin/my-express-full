@@ -248,7 +248,6 @@ const onFileDelete = (e) => {
   };
   const rawFile=e.tempFile;
   delete finalUrls.value[rawFile.uuid];
-  
 };
 const uploadConfig=computed(()=>{
 	return {
@@ -259,10 +258,6 @@ const uploadConfig=computed(()=>{
 })
 const onFileSuccess=(e)=>{
 	console.log("成功上传",e);
-	// request.post({
-	// 	url:ossData.value.host,
-	// 	data:ossData.value
-	// })
 }
 /**
  * 点击确认取件按钮
@@ -317,7 +312,7 @@ const fetchTaskDetail = async () => {
   }
 };
 const getSign=async()=>{
-	const path = `/oss/sign`;
+	const path = `/user/oss/sign`;
 	// 发起 GET 请求
 	const raw = await request.get(path);
 	const res=raw.data.data;

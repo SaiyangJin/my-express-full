@@ -8,7 +8,9 @@
 		},
 		{
 			"path": "pages/login/login",
-			"style": {}
+			"style": {
+				
+			}
 		},//pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
 
 		{
@@ -27,11 +29,29 @@
 		{
 			"path": "pages/pickUpDetail/pickUpDetail",
 			"style": {
-				"navigationBarTitleText": ""
+				"navigationBarTitleText": "取件详细页面"
 			}
 		},
 		{
 			"path": "pages/PickUpSuccess/PickUpSuccess",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/dispatch/dispatch",
+			"style": {
+				"navigationBarTitleText": "派件"
+			}
+		},
+		{
+			"path": "pages/dispatchDetail/dispatchDetail",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/Success/Success",
 			"style": {
 				"navigationBarTitleText": ""
 			}
@@ -54,6 +74,12 @@
 				"selectedIconPath": "/static/tabbar/chaibaoguoqujian-copy.png",
 				"pagePath": "pages/pickUp/pickUp",
 				"text":"取件"
+			},
+			{
+				"iconPath": "/static/tabbar/icon_d4ss6tb6jpo/paijiantixing.png",
+				"selectedIconPath": "/static/tabbar/icon_d4ss6tb6jpo/paijiantixing-copy.png",
+				"pagePath": "pages/dispatch/dispatch",
+				"text":"派件"
 			},
 			{
 				"iconPath": "/static/tabbar/icon_d4ss6tb6jpo/geren.png",

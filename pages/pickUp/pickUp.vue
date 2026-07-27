@@ -19,7 +19,7 @@
         <view class="item-content">
           <view class="address">地址：{{ item.address }}</view>
           <view class="item-info">物品：{{ item.itemInfo }}</view>
-          <view class="item-info">收件人：{{ item.name }} {{ item.phone }}</view>
+          <view class="item-info">取件客户：{{ item.name }} {{ item.phone }}</view>
           <!-- <view class="item-id">订单号：{{ item.orderId }}</view> -->
         </view>
         <view class="pickup-btn" @click="pickUp(item.id)">
@@ -79,7 +79,7 @@ const changePage = async (index) => {
 
   try {
     // ✅ 拼接正确的路径：/courier/task/getUnPicked/{快递员ID}/{查询类型code}
-    const path = `/courier/task/getUnPicked/${tabs[index].type}`;
+    const path = `/courier/task/getUnPicked/${tabs[index].type}/1`;
     const res = await request.get(path);
 
     // ✅ 适配后端返回的数据结构
@@ -208,7 +208,7 @@ const pickUp=(id)=>{
 .data-count {
   position: fixed;
   right: 40rpx;
-  bottom: 40rpx;
+  bottom: 140rpx;
   background-color: rgba(76, 175, 80, 0.9);
   color: white;
   padding: 16rpx 24rpx;
