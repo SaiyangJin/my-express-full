@@ -54,7 +54,7 @@ Page({
     this.setData({ loading: true })
     
     try {
-      const res = await api.get('/addressBook/getPage', {
+      const res = await api.get('/user/addressBook/getPage', {
         pageNum: this.data.pageNum,
         pageSize: this.data.pageSize
       })
@@ -149,7 +149,7 @@ Page({
     
     try {
       if (editingId) {
-        await api.post('/addressBook/update', { id: editingId, ...submitData })
+        await api.post('/user/addressBook/update', { id: editingId, ...submitData })
         wx.showToast({ title: '修改成功', icon: 'success' })
       } else {
         await api.post('/addressBook/create', submitData)
@@ -178,7 +178,7 @@ Page({
         if (res.confirm) {
           wx.showLoading({ title: '删除中...' })
           try {
-            await api.post(`/addressBook/delete/${id}`)
+            await api.post(`/user/addressBook/delete/${id}`)
             wx.showToast({ title: '删除成功', icon: 'success' })
             const newList = this.data.addressList.filter(item => item.id !== id)
             this.setData({

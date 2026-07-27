@@ -36,7 +36,7 @@ Page({
     // 【修复3】：必须加 try-catch，防止崩溃抛出 MiniProgramError
     try {
       // 调用后端登录接口 (showLoading传false是因为下面要自定义提示)
-      const res = await api.post('/auth/login', { account, password }, false)
+      const res = await api.post('/user/auth/login', { account, password }, false)
       
       console.log("拦截器解包后的真实res:", res);
       
@@ -73,7 +73,7 @@ Page({
       }
       
       // 2. 调用后端接口
-      const res = await api.post('/auth/wechat-login', { code }, false)
+      const res = await api.post('/user/auth/wechat-login', { code }, false)
       
       // 3. 保存用户信息 (同样不需要 res.data)
       wx.setStorageSync('token', res.token)

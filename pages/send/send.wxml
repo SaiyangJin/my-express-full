@@ -1,5 +1,4 @@
 <text class="title">填写下单信息</text>
-<!--pages/form/form.wxml-->
 <view class="container">
   <!-- ================= 1. 寄件人信息 ================= -->
   <view class="section">
@@ -51,7 +50,7 @@
     </view>
   </view>
 
-  <!-- ================= 3. 物品信息（保持原样不动）================= -->
+  <!-- ================= 3. 物品信息 ================= -->
   <view class="section">
     <view class="section-header">
       <text class="section-title">物品信息</text>
@@ -65,8 +64,25 @@
       <input class="input" type="digit" placeholder="请输入重量" value="{{weight}}" bindinput="onWeightInput" />
     </view>
     <view class="form-item">
-      <text class="label">体积(cm^2)</text>
+      <text class="label">体积(cm³)</text>
       <input class="input" type="digit" placeholder="请输入体积" value="{{volume}}" bindinput="onVolumeInput" />
+    </view>
+    
+    <!-- 预估价格按钮 -->
+    <view class="price-btn-wrap">
+      <button class="price-btn" bindtap="getEstimatedPrice" loading="{{priceLoading}}">
+        {{priceLoading ? '计算中...' : '💰 预估运费'}}
+      </button>
+    </view>
+    
+    <!-- 预估价格展示区 -->
+    <view class="price-display" wx:if="{{estimatedPrice !== null}}">
+      <view class="price-label">预估运费</view>
+      <view class="price-value">
+        <text class="price-symbol">¥</text>
+        <text class="price-number">{{estimatedPrice}}</text>
+      </view>
+      <view class="price-tip">* 实际价格以下单时为准</view>
     </view>
   </view>
 

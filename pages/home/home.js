@@ -23,8 +23,8 @@ Page({
       }
       
       // 获取用户订单列表
-      const orders = await api.get('/orders/my-orders')
-      this.setData({ orders })
+      // const orders = await api.get('/user/orders/my-orders')
+      // this.setData({ orders })
       
     } catch (error) {
       console.error('加载数据失败:', error)

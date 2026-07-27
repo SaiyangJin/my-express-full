@@ -10,7 +10,7 @@ export const request = async (options) => {
   
   try {
     const token = wx.getStorageSync('token') || ''
-    
+    console.log("token?",token);
     const res = await new Promise((resolve, reject) => {
       wx.request({
         url: BASE_URL + url,
