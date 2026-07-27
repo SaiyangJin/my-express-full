@@ -293,7 +293,7 @@ const toggleCheck = (index) => {
 
 /** 获取 OSS 签名信息 */
 const getSign = async () => {
-  const raw = await request.get('/oss/sign');
+  const raw = await request.get('/user/oss/sign');
   return raw.data.data;
 };
 

@@ -54,7 +54,8 @@ const request={
 uni.addInterceptor("request",{
 	invoke: (e) => {
 		const path=e.url.substring(BASE_URL.length);
-		if(white_list.includes(path)){
+		console.log("path",path);
+		if(white_list.includes(path)||path.startsWith("/driver/captcha")){
 			return ;
 		}
 		//检查token
