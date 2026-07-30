@@ -1,7 +1,7 @@
-package com.github.computer114515.track.service;
+package com.github.computer114514.transport.service;
 
 import com.github.computer114514.transport.service.repository.RouteRepository;
-import com.github.computer114515.track.service.config.TrackServiceConfig;
+import com.github.computer114514.transport.service.config.TrackServiceConfig;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

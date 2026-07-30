@@ -45,6 +45,9 @@
         <module>my-express-carriage/my-express-carriage-service</module>
         <module>my-express-gateway</module>
         <module>my-express-dispatch/my-express-dispatch-domain</module>
+        <module>my-express-admin/my-express-admin-domain</module>
+        <module>my-express-admin/my-express-admin-service</module>
+        <module>my-express-admin/my-express-admin-api</module>
 
 
     </modules>

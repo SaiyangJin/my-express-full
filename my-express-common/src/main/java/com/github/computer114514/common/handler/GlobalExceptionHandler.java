@@ -4,6 +4,8 @@ import cn.hutool.core.util.ObjectUtil;
 import com.github.computer114514.common.entity.ResponseEntity;
 import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.common.exception.MyWebException;
+import feign.FeignException;
+import feign.codec.DecodeException;
 import io.jsonwebtoken.ExpiredJwtException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -26,6 +28,20 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Void> handleMyException(MyException e){
         log.warn("业务异常：{}", e.getMsg());
         return ResponseEntity.error(e.getMsg(),e.getCode());
+    }
+
+    @ExceptionHandler({FeignException.class, DecodeException.class})
+    public ResponseEntity<Void> handleDecodeException(Exception e){
+        Throwable cause = e.getCause();
+        if(cause instanceof MyWebException myWebException){
+            log.warn("业务异常：{}", myWebException.getMsg());
+            return ResponseEntity.error(myWebException.getMsg(),myWebException.getCode());
+        }
+        if(cause instanceof MyException myException){
+            log.warn("业务异常：{}", myException.getMsg());
+            return ResponseEntity.error(myException.getMsg(),myException.getCode());
+        }
+        throw new RuntimeException("系统错误");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

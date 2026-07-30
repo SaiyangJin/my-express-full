@@ -100,10 +100,6 @@ public class TransportLineRepositoryImpl  implements TransportLineRepository {
         transportLineDTOBasePageVO.setCount((long)transportLineDTOList.size());
         transportLineDTOBasePageVO.setList(transportLineDTOList);
         return transportLineDTOBasePageVO;
-
-
-
-
     }
     public TransportLineDTO getOneLine(Long startId, Long endId) {
         //定义cypher语句

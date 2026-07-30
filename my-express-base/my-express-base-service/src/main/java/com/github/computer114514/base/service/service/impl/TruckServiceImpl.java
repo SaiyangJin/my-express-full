@@ -10,19 +10,25 @@ import com.github.computer114514.base.domain.dto.TruckDTO;
 import com.github.computer114514.base.domain.enums.TruckExceptionEnum;
 import com.github.computer114514.base.domain.enums.TruckStatusEnum;
 import com.github.computer114514.base.service.service.TruckService;
+import com.github.computer114514.common.constant.RabbitMqConstant;
 import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
 import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.base.service.entity.TruckEntity;
 import com.github.computer114514.base.service.mapper.TruckMapper;
+import com.github.computer114514.common.rabbit.CaffeineRemoveMsgDTO;
 import com.github.computer114514.courier.api.feign.CourierFeign;
 import com.github.computer114514.courier.domain.dto.courier.CourierDTO;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.BeanUtils;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -32,6 +38,8 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
         implements TruckService {
 
     private final TruckMapper truckMapper;
+    @Resource
+    private RabbitTemplate rabbitTemplate;
 
     @Resource
     private CourierFeign courierFeign;
@@ -40,7 +48,6 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
     public void createTruck(TruckDTO truckDTO) {
         // 1. 校验车牌号是否已存在 (排除了已逻辑删除的数据)
         checkNumberExists(truckDTO.getNumber(), null);
-
         // 2. DTO 转 Entity
         TruckEntity entity = new TruckEntity();
         BeanUtils.copyProperties(truckDTO, entity);
@@ -52,6 +59,7 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
     }
 
     @Override
+    @CacheEvict(cacheNames = "truck" ,key = "#truckDTO.id")
     public void updateTruck(TruckDTO truckDTO) {
 
         // 1. 校验车辆是否存在
@@ -66,6 +74,11 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
         // 3. DTO 转 Entity 并更新
         TruckEntity entity = new TruckEntity();
         BeanUtils.copyProperties(truckDTO, entity);
+
+        CaffeineRemoveMsgDTO caffeineRemoveMsgDTO = new CaffeineRemoveMsgDTO();
+        caffeineRemoveMsgDTO.setKey(truckDTO.getId().toString());
+        caffeineRemoveMsgDTO.setCacheNames("truck");
+        rabbitTemplate.convertAndSend(RabbitMqConstant.CAFFEINE_REMOVE_FANOUT,"",caffeineRemoveMsgDTO);
         truckMapper.updateById(entity);
     }
 
@@ -106,6 +119,7 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
     }
 
     @Override
+    @Cacheable(cacheNames = "truck",key="#truckId")
     public TruckDTO getByTruckId(Long truckId) {
         TruckEntity truckEntity = getById(truckId);
         if (ObjectUtil.isEmpty(truckEntity)) {

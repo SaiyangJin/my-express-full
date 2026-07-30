@@ -20,3 +20,26 @@ mybatis-plus:
     map-understore-to-camel-case: true
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
   type-enums-package: com.github.computer114514.enums  # 👈 枚举包路径
+seata:
+  enabled: true
+  tx-service-group: driver_come_back_group # 事务组名称，自定义
+  service:
+    vgroup-mapping:
+      driver_come_back_group: default # 事务组与TC集群的映射关系
+  registry:
+    type: nacos
+    nacos:
+      server-addr: 127.0.0.1:8848
+      namespace: ""
+      group: DEFAULT_GROUP
+      application: seata-server # TC在Nacos中的服务名
+      username: ${spring.nacos.username}
+      password: ${spring.nacos.password}
+  config:
+    type: nacos
+    nacos:
+      server-addr: 127.0.0.1:8848
+      namespace: ""
+      group: DEFAULT_GROUP
+      username: ${spring.nacos.username}
+      password: ${spring.nacos.password}

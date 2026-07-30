@@ -17,4 +17,9 @@ public class MyWebException extends RuntimeException{
         this.msg=baseExceptionEnum.getValue();
         this.code=baseExceptionEnum.getCode();
     }
+    public MyWebException(Integer code,String msg){
+        this.code=code;
+        this.msg=msg;
+    }
+
 }

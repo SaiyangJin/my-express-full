@@ -9,6 +9,7 @@ import com.github.computer114514.transport.service.mapper.TaskWaybillMapper;
 import com.github.computer114514.transport.service.service.TaskWayBillFeign;
 import com.github.computer114514.transport.service.service.WayBillService;
 import jakarta.annotation.Resource;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -54,6 +55,7 @@ public class TaskWaybillImpl extends ServiceImpl<TaskWaybillMapper, TaskWaybillE
     }
 
     @Override
+    @Cacheable(cacheNames = "freightsByTaskId",key="#taskId")
     public List<TaskWaybillDTO> getFreightListByTaskId(Long taskId) {
         //1,从taskwaybill查到waybillList
         return lambdaQuery()

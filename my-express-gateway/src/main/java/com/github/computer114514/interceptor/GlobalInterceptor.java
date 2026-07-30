@@ -35,13 +35,14 @@ public class GlobalInterceptor implements GlobalFilter, Ordered {
             "/courier/login",
             "/driver/login",
             "/driver/captcha",
-            "/user/oss/sign"
+            "/user/oss/sign",
+            "/manager/login"
     };
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
         String path = request.getURI().getPath();
-        if (inWhiteList(path)||path.startsWith("/manager")) {
+        if (inWhiteList(path)) {
             return chain.filter(exchange);
         }
         //注意！token一定要截取。因为有bearer

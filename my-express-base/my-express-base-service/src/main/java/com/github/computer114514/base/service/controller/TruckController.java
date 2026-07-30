@@ -19,12 +19,12 @@ public class TruckController {
     @Resource
     private TruckService truckService;
 
-    @PostMapping
+    @PostMapping("/create")
     void createTruck(@RequestBody @Valid TruckDTO truckDTO) {
         truckService.createTruck(truckDTO);
     }
 
-    @PutMapping
+    @PostMapping("/update")
     void updateTruck(@RequestBody @Valid TruckDTO truckDTO) {
         truckService.updateTruck(truckDTO);
     }

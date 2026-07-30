@@ -23,10 +23,10 @@ public interface BaseFeign {
     void delete(@PathVariable("id") Long id);
 
 
-    @PostMapping("/base/truck")
+    @PostMapping("/base/truck/create")
     void createTruck(@RequestBody TruckDTO truckDTO);
 
-    @PutMapping("/base/truck")
+    @PutMapping("/base/truck/update")
     void updateTruck(@RequestBody TruckDTO truckDTO);
 
     @PostMapping("/base/truck/page")

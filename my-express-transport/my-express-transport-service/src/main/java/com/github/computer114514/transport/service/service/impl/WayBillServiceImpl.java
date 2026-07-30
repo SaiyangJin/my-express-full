@@ -29,6 +29,7 @@ import com.github.computer114514.transport.service.service.RouteService;
 import com.github.computer114514.transport.service.service.WayBillService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.geo.Point;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -118,6 +119,7 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
     }
 
     @Override
+    @Cacheable(cacheNames = "waybillById",key="#waybillId")
     public WayBillDTO getWaybillById(Long waybillId) {
         return BeanUtil.copyProperties(lambdaQuery().eq(WaybillEntity::getId, waybillId).one(), WayBillDTO.class);
     }

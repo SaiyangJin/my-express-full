@@ -18,6 +18,9 @@ import com.github.computer114514.organ.service.repository.OrganRepository;
 import com.github.computer114514.organ.service.service.*;
 import com.github.computer114514.organ.service.utils.OrganUtil;
 import jakarta.annotation.Resource;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -33,6 +36,7 @@ public class OrganServiceImpl implements OrganService {
     @Resource
     private OrganRepository organRepository;
     @Override
+    @Cacheable(cacheNames = "organ_all_organ" ,key = "'all_organ'")
     public List<BaseNodeDTO> getAllOrgan() {
         List<AgencyNodeEntity> agencyNodeEntities = agencyService.findAll();
         List<OTCNodeEntity> otcNodeEntities = otcService.findAll();
@@ -50,6 +54,7 @@ public class OrganServiceImpl implements OrganService {
     }
 
     @Override
+    @Cacheable(cacheNames = "organ_get_organ" ,key = "#id")
     public OrganDTO getById(Long id) {
         return organRepository.getByBid(id);
     }
@@ -67,6 +72,11 @@ public class OrganServiceImpl implements OrganService {
         return organTypeDTOS;
     }
     @Override
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "organ_get_organ" ,key = "#organDTO.id"),
+            @CacheEvict(cacheNames = "organ_all_organ" ,key = "'all_organ'")
+
+    })
     public void create(OrganDTO organDTO) throws RuntimeException{
         //根据organDTO找到属于这个的bean来操作。
         Integer code = organDTO.getType();
@@ -87,6 +97,11 @@ public class OrganServiceImpl implements OrganService {
     }
 
     @Override
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "organ_get_organ" ,key = "#organDTO.id"),
+            @CacheEvict(cacheNames = "organ_all_organ" ,key = "'all_organ'")
+
+    })
     public void update(OrganDTO organDTO) throws RuntimeException{
         Integer code = organDTO.getType();
         IService organServiceBean = OrganUtil.getOrganServiceBean(code);
@@ -110,6 +125,11 @@ public class OrganServiceImpl implements OrganService {
     }
 
     @Override
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "organ_get_organ" ,key = "#bid"),
+            @CacheEvict(cacheNames = "organ_all_organ" ,key = "'all_organ'")
+
+    })
     public void delete(Long bid) {
         organRepository.delete(bid);
     }

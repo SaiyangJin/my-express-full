@@ -33,6 +33,7 @@ import com.github.computer114514.transport.domain.dto.TaskWaybillDTO;
 import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
 import jakarta.annotation.Resource;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -138,6 +139,7 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
     }
 
     @Override
+    @Cacheable(cacheNames = "transportTaskDetail",key = "#taskId")
     public TransportTaskDTO getTransportTaskDetail(Long taskId) {
         //1,校验taskId是否有对应任务
         TransportTaskEntity transportTaskEntity = getById(taskId);

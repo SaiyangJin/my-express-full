@@ -19,4 +19,7 @@ public class RabbitMqConstant {
     public static final String  ROUTE_PLAN_CREATE_QUEUE="routePlan.create.queue";
     public static final String  COURIER_TASK_CREATE_QUEUE="courierTask.create.queue";
     public static final String  DISPATCH_ARRIVE_FREIGHT_PLAN_QUEUE="dispatch.ArriveFreightPlan.queue";
+
+
+    public static final String CAFFEINE_REMOVE_FANOUT="caffeine.remove.fanout";
 }

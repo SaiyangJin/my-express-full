@@ -22,7 +22,8 @@ public abstract class TokenInterceptor implements HandlerInterceptor {
             "/courier/login",
             "/driver/login",
             "/driver/captcha",
-            "/user/oss/sign"
+            "/user/oss/sign",
+            "/manager/login"
     };
     @Override
     public abstract   boolean  preHandle(HttpServletRequest request, HttpServletResponse response, Object handler);
