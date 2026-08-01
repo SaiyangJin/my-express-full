@@ -46,14 +46,14 @@ Page({
       
       const res = await api.get('/user/order/getPage', {
         type: type,
-        page: this.data.page,
+        pageNum: this.data.page,
         pageSize: this.data.pageSize
       })
-
-      const orders = res.data || []
+      console.log("res",res);
+      const orders = res || []
       
       // 处理订单状态文本
-      const processedOrders = orders.map(order => ({
+      const processedOrders = orders.list.map(order => ({
         ...order,
         statusText: this.getStatusText(order.status)
       }))
@@ -136,11 +136,11 @@ Page({
         if (res.confirm) {
           try {
             wx.showLoading({ title: '取消中...' })
-            const result = await api.post(`/order/cancelOrder/${id}`)
+            const result = await api.post(`/user/order/cancelOrder/${id}`)
             wx.hideLoading()
             
             wx.showToast({
-              title: result.data?.msg || '取消成功',
+              title: result?.msg || '取消成功',
               icon: 'success'
             })
 

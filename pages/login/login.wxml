@@ -2,7 +2,7 @@
   <!-- Logo / 标题区域 -->
   <view class="header">
     <view class="logo-circle">📦</view>
-    <text class="title">快递助手</text>
+    <text class="title">民驿快递</text>
   </view>
 
   <!-- 表单区域 -->

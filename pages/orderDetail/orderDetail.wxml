@@ -6,7 +6,7 @@
 
   <block wx:if="{{!isLoading && order}}">
     <!-- 订单状态卡片 -->
-    <view class="status-card">
+    <view class="status-card {{order.status === 'CANCELLED' ? 'canceled' : ''}}">
       <view class="status-icon">
         <text class="iconfont">{{statusIcon}}</text>
       </view>
@@ -16,67 +16,76 @@
 
     <!-- 寄件人信息 -->
     <view class="info-card">
-      <view class="card-title">寄件人信息</view>
+      <view class="card-title">
+        <text class="icon-title">📦</text>
+        <text>寄件人信息</text>
+      </view>
       <view class="info-item">
-        <text class="label">姓名：</text>
+        <text class="label">姓名</text>
         <text class="value">{{order.senderName}}</text>
       </view>
       <view class="info-item">
-        <text class="label">电话：</text>
-        <text class="value">{{order.senderPhone}}</text>
+        <text class="label">电话</text>
+        <text class="value phone">{{order.senderPhone}}</text>
       </view>
       <view class="info-item">
-        <text class="label">地址：</text>
+        <text class="label">地址</text>
         <text class="value">{{order.senderAddress}}</text>
       </view>
     </view>
 
     <!-- 收件人信息 -->
     <view class="info-card">
-      <view class="card-title">收件人信息</view>
+      <view class="card-title">
+        <text class="icon-title">📍</text>
+        <text>收件人信息</text>
+      </view>
       <view class="info-item">
-        <text class="label">姓名：</text>
+        <text class="label">姓名</text>
         <text class="value">{{order.receiverName}}</text>
       </view>
       <view class="info-item">
-        <text class="label">电话：</text>
-        <text class="value">{{order.receiverPhone}}</text>
+        <text class="label">电话</text>
+        <text class="value phone">{{order.receiverPhone}}</text>
       </view>
       <view class="info-item">
-        <text class="label">地址：</text>
+        <text class="label">地址</text>
         <text class="value">{{order.receiverAddress}}</text>
       </view>
     </view>
 
     <!-- 物品信息 -->
-    <view class="info-card">
-      <view class="card-title">物品信息</view>
+    <view class="info-card" style="margin-bottom: 100rpx;">
+      <view class="card-title">
+        <text class="icon-title">📋</text>
+        <text>物品信息</text>
+      </view>
       <view class="info-item">
-        <text class="label">物品描述：</text>
+        <text class="label">物品描述</text>
         <text class="value">{{order.itemInfo}}</text>
       </view>
       
       <!-- 未寄出：显示预估信息 -->
       <block wx:if="{{order.status === 'CREATED'}}">
         <view class="info-item">
-          <text class="label">预估重量：</text>
-          <text class="value">{{order.estimateWeight}}g</text>
+          <text class="label">预估重量</text>
+          <text class="value highlight">{{order.estimateWeight}}g</text>
         </view>
         <view class="info-item">
-          <text class="label">预估体积：</text>
-          <text class="value">{{order.estimateVolume}}cm³</text>
+          <text class="label">预估体积</text>
+          <text class="value highlight">{{order.estimateVolume}}cm³</text>
         </view>
       </block>
 
       <!-- 已寄出/已取消：显示实际信息 -->
       <block wx:if="{{order.status !== 'CREATED'}}">
         <view class="info-item">
-          <text class="label">实际重量：</text>
-          <text class="value">{{order.weight}}g</text>
+          <text class="label">实际重量</text>
+          <text class="value highlight">{{order.weight?order.weight+'g':"未取件"}}</text>
         </view>
         <view class="info-item">
-          <text class="label">实际体积：</text>
-          <text class="value">{{order.volume}}cm³</text>
+          <text class="label">实际体积</text>
+          <text class="value highlight">{{order.volume?order.volume+"cm³":'未取件'}}</text>
         </view>
       </block>
     </view>

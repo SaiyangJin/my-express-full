@@ -30,8 +30,8 @@ Page({
     this.setData({ isLoading: true })
 
     try {
-      const res = await api.get(`/order/getDetail/${this.data.orderId}`)
-      const order = res.data
+      const res = await api.get(`/user/order/getDetail/${this.data.orderId}`)
+      const order = res
 
       // 处理状态显示
       const statusInfo = this.getStatusInfo(order.status)

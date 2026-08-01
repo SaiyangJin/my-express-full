@@ -5,11 +5,13 @@ Page({
     userName: '用户',
     orders: [],
     loading: true,
-    hasError: false
+    hasError: false,
+    userInfo:wx.getStorageInfoSync("userInfo")
   },
   
   onLoad(options) {
     this.loadPageData()
+
   },
   
   async loadPageData() {
@@ -18,8 +20,10 @@ Page({
       
       // 获取用户信息
       const userInfo = wx.getStorageSync('userInfo')
-      if (userInfo && userInfo.username) {
-        this.setData({ userName: userInfo.username })
+      console.log("userInfo",userInfo);
+
+      if (userInfo) {
+        this.setData({ userName: userInfo.name })
       }
       
       // 获取用户订单列表

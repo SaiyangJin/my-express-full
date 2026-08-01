@@ -151,6 +151,7 @@ Page({
     const fullReceiverAddress = data.receiverRegion.length > 0
       ? data.receiverRegion.join('') + data.receiverDetailAddress
       : data.receiverDetailAddress
+    const userInfo = wx.getStorageSync('userInfo');
 
     const submitData = {
       senderName: data.senderName,
@@ -162,6 +163,7 @@ Page({
       itemInfo: data.itemInfo,
       weight: data.weight,
       volume: data.volume,
+      userId: userInfo.id
     }
 
     wx.showLoading({ title: '提交中...' })
@@ -172,9 +174,9 @@ Page({
       wx.showToast({ title: '下单成功', icon: 'success' })
       
       // 可选：跳转到订单详情页或订单列表
-      // setTimeout(() => {
-      //   wx.navigateTo({ url: '/pages/orderDetail/orderDetail?id=' + res.data.id })
-      // }, 1500)
+      wx.redirectTo({
+        url: '/pages/home/home'
+      })
     } catch (error) {
       wx.hideLoading()
       wx.showToast({ title: '提交失败，请重试', icon: 'none' })
