@@ -27,7 +27,7 @@ export const request = async (options) => {
           if (res.statusCode === 401) {
             wx.removeStorageSync('token')
             wx.showToast({ title: '登录已过期', icon: 'none' })
-            setTimeout(() => wx.redirectTo({ url: '/pages/login/login' }), 1500)
+            wx.redirectTo({ url: '/pages/login/login' })
             return reject(new Error('未授权'))
           }
           
@@ -42,6 +42,12 @@ export const request = async (options) => {
           // 判断是否是标准包装格式 { code: 200, data: {...}, msg: null }
           if (resData && typeof resData === 'object' && 'code' in resData) {
             if (resData.code !== 200) {
+              if(resData.cpde==401){
+                wx.removeStorageSync('token')
+                wx.showToast({ title: '登录已过期', icon: 'none' })
+                wx.redirectTo({ url: '/pages/login/login' })
+                return reject(new Error('未授权'))
+              }
               // 防止 msg 为 null 时 toast 显示 "null"
               wx.showToast({ title: resData.msg || '操作失败', icon: 'none' })
               return reject(resData)

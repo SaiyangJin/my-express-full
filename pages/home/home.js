@@ -65,8 +65,14 @@ Page({
     this.loadPageData()
   },
   goToForm(){
-      wx.redirectTo({
+      wx.navigateTo({
         url: '/pages/send/send'
       })
+  },
+  viewHistory(){
+    console.log("clicked@");
+    wx.navigateTo({
+      url: '/pages/myOrder/myOrder'
+    })
   }
 })

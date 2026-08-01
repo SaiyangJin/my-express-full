@@ -2,16 +2,11 @@
 import { api } from '../../utils/request' // request 没必要导入，只用 api 即可
 
 Page({
-  
-  // onLoad(){
-  //   if(token!=null){
-  //     wx.redirectTo({ url: '/pages/home/home' })
-  //   }
-  // },
   data: {
-    account: '',
-    password: '',
-    loading: false
+    account: 'mita123',
+    password: '123456',
+    loading: false,
+    activeField: '' 
   },
   
   onAccountInput(e) {
@@ -21,6 +16,15 @@ Page({
   onPasswordInput(e) {
     this.setData({ password: e.detail.value })
   },
+
+    // 添加这两个事件实现聚焦高亮
+    onFocus(e) {
+      this.setData({ activeField: e.currentTarget.dataset.field })
+    },
+  
+    onBlur() {
+      this.setData({ activeField: '' })
+    },
   
   async handleLogin() {
     const { account, password } = this.data
