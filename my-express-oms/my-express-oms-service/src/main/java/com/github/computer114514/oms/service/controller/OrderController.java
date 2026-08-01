@@ -1,13 +1,12 @@
 package com.github.computer114514.oms.service.controller;
 
-import com.github.computer114514.oms.domain.dto.CancelOrderDTO;
-import com.github.computer114514.oms.domain.dto.GetPriceDTO;
-import com.github.computer114514.oms.domain.dto.MailingSaveDTO;
-import com.github.computer114514.oms.domain.dto.OrderDTO;
+import com.github.computer114514.common.vo.BasePageVO;
+import com.github.computer114514.oms.domain.dto.*;
 import com.github.computer114514.oms.domain.enums.OrderQueryTypeEnum;
 import com.github.computer114514.oms.domain.enums.OrderStatusEnum;
 import com.github.computer114514.oms.service.service.OrderService;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
@@ -66,8 +65,11 @@ public class OrderController {
     }
 
     @GetMapping("/getPage")
-    public List<OrderDTO> getPage(@RequestParam("type") OrderQueryTypeEnum typeEnum) {
-        return orderService.getPage(typeEnum);
+    public BasePageVO<OrderDTO> getPage(@RequestParam("type")
+                                            @Valid     @NotNull(message = "请选择类型!")
+                                            @Schema(description = "查询类型: 1-待寄出, 2-已寄出, 3-已取消")
+                                            OrderQueryTypeEnum type,@Valid OrderQueryRequestDTO orderQueryRequestDTO) {
+        return orderService.getPage(type,orderQueryRequestDTO);
     }
 
     @GetMapping("/getDetail/{id}")

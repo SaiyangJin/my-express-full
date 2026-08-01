@@ -5,6 +5,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.PhoneUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.computer114514.carriage.api.feign.CarriageFeign;
 import com.github.computer114514.carriage.domain.dto.FreightRuleDTO;
@@ -17,14 +18,12 @@ import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.GenerateIdUtil;
 
 import com.github.computer114514.common.utils.HolderUtil;
+import com.github.computer114514.common.vo.BasePageVO;
 import com.github.computer114514.courier.api.feign.CourierFeign;
 import com.github.computer114514.courier.domain.dto.task.DispatchTaskMsgDTO;
 import com.github.computer114514.courier.domain.enums.CourierTaskTypeEnum;
 import com.github.computer114514.oms.api.feign.OrderFeign;
-import com.github.computer114514.oms.domain.dto.CancelOrderDTO;
-import com.github.computer114514.oms.domain.dto.GetPriceDTO;
-import com.github.computer114514.oms.domain.dto.MailingSaveDTO;
-import com.github.computer114514.oms.domain.dto.OrderDTO;
+import com.github.computer114514.oms.domain.dto.*;
 import com.github.computer114514.oms.domain.enums.OrderExceptionEnum;
 import com.github.computer114514.oms.domain.enums.OrderQueryTypeEnum;
 import com.github.computer114514.oms.domain.enums.OrderStatusEnum;
@@ -72,6 +71,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
         String senderPhone = mailingSaveDTO.getSenderPhone();
         Integer weight = mailingSaveDTO.getWeight();
         Integer volume = mailingSaveDTO.getVolume();
+        Long userId = mailingSaveDTO.getUserId();
 
 
         //检查手机号
@@ -123,6 +123,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
                 .receiverPhone(receiverPhone)
                 .estimateWeight(weight)
                 .estimateVolume(volume)
+                .userId(userId)
                 .itemInfo(itemInfo).build();
         //3,存入数据库
         save(orderEntity);
@@ -230,26 +231,34 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
     }
 
     @Override
-    public List<OrderDTO> getPage(OrderQueryTypeEnum typeEnum) {
+    public BasePageVO<OrderDTO> getPage(OrderQueryTypeEnum type,OrderQueryRequestDTO orderQueryRequestDTO) {
         BaseInfoDTO baseInfoDTO = holderUtil.get();
         if(ObjectUtil.isEmpty(baseInfoDTO.getId())){
             throw new MyWebException(BaseException.TOKEN_VALID_FAILED);
         }
         Long id = baseInfoDTO.getId();
-
+        //构建查询条件
         LambdaQueryWrapper<OrderEntity> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         lambdaQueryWrapper.eq(OrderEntity::getUserId,id);
-        if(ObjectUtil.equal(typeEnum,OrderQueryTypeEnum.UNSEND)){
+        if(ObjectUtil.equal(type,OrderQueryTypeEnum.UNSEND)){
             lambdaQueryWrapper.eq(OrderEntity::getStatus,OrderStatusEnum.CREATED);
-        }else if(ObjectUtil.equal(typeEnum,OrderQueryTypeEnum.ALREADY_SEND)){
+        }else if(ObjectUtil.equal(type,OrderQueryTypeEnum.ALREADY_SEND)){
             lambdaQueryWrapper.eq(OrderEntity::getStatus,OrderStatusEnum.PROCESSING)
                     .or().eq(OrderEntity::getStatus,OrderStatusEnum.TRANSPORTING);
-        }else if(ObjectUtil.equal(typeEnum,OrderQueryTypeEnum.CANCELED)){
+        }else if(ObjectUtil.equal(type,OrderQueryTypeEnum.CANCELED)){
             lambdaQueryWrapper.eq(OrderEntity::getStatus,OrderStatusEnum.USER_CANCELED);
         }
-        return list(lambdaQueryWrapper).stream().map(one -> BeanUtil.copyProperties(one, OrderDTO.class)).toList();
-
-
+        //分页逻辑
+        Integer pageNum = orderQueryRequestDTO.getPageNum();
+        Integer pageSize = orderQueryRequestDTO.getPageSize();
+        Page<OrderEntity> orderEntityPage = new Page<>(pageNum, pageSize);
+        Page<OrderEntity> page = page(orderEntityPage, lambdaQueryWrapper);
+        //封装返回
+        List<OrderDTO> list = page.getRecords().stream().map(one -> BeanUtil.copyProperties(one, OrderDTO.class)).toList();
+        BasePageVO<OrderDTO> orderDTOBasePageVO = new BasePageVO<>();
+        orderDTOBasePageVO.setList(list);
+        orderDTOBasePageVO.setCount((long) list.size());
+        return orderDTOBasePageVO;
     }
 
     @Override
@@ -270,6 +279,10 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
         OrderStatusEnum status = orderDTO.getStatus();
         if(ObjectUtil.equals(status,OrderStatusEnum.CREATED)){
             cancelOrderDTO.setMsg("已成功取消!将退款至您的账户");
+            lambdaUpdate().eq(OrderEntity::getId,orderId)
+                    .set(OrderEntity::getStatus,OrderStatusEnum.USER_CANCELED)
+                    .set(OrderEntity::getCancelTime, LocalDateTime.now())
+                    .update();
         }else if(ObjectUtil.equals(status,OrderStatusEnum.PROCESSING)){
 //        TODO 如果是2，返回通知了快递员，等通知。
             cancelOrderDTO.setMsg("已通知快遞員拦截!拦截成功将退款至您的账户");
@@ -279,10 +292,6 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
             //        如果订单是正在退回，通知前端不要急，已经拦截了。
             cancelOrderDTO.setMsg("已确认取消,勿重复点击!");
         }
-        lambdaUpdate().eq(OrderEntity::getId,orderId)
-                .set(OrderEntity::getStatus,OrderStatusEnum.USER_CANCELED)
-                .set(OrderEntity::getCancelTime, LocalDateTime.now())
-                .update();
         return cancelOrderDTO;
     }
 

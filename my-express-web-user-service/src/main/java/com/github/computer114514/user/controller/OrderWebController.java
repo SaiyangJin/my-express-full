@@ -1,21 +1,21 @@
 package com.github.computer114514.user.controller;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.github.computer114514.common.entity.ResponseEntity;
-import com.github.computer114514.oms.domain.dto.OrderDTO;
+import com.github.computer114514.common.vo.BasePageVO;
+import com.github.computer114514.oms.domain.dto.OrderQueryRequestDTO;
 import com.github.computer114514.oms.domain.enums.OrderQueryTypeEnum;
 import com.github.computer114514.user.service.OrderService;
 import com.github.computer114514.user.vo.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/order")
@@ -39,16 +39,10 @@ public class OrderWebController {
 
     @GetMapping("/getPage")
     @Operation(summary = "获取自己的订单列表",description = "用户获取自己的订单列表")
-    public ResponseEntity<List<OrderSimpleVO>> getPage(@NotNull(message = "请选择类型!")
-                      @Parameter(description = "查询类型: 1-待寄出, 2-已寄出, 3-已取消", required = true)
-                    @RequestParam("type") OrderQueryTypeEnum type,
-                    @RequestParam("pageNum") @NotNull(message = "页码不能为空")
-                    @Parameter(description = "第几页", required = true)
-                    Integer pageNum,
-                    @RequestParam("pageSize") @NotNull(message = "每页数量不能为空")
-                    @Parameter(description = "分页大小", required = true)
-                                                           Integer pageSize){
-        return ResponseEntity.success(orderService.getPage(type));
+    public ResponseEntity<BasePageVO<OrderSimpleVO>> getPage(@Valid     @NotNull(message = "请选择类型!")
+                                                                 @Schema(description = "查询类型: 1-待寄出, 2-已寄出, 3-已取消")
+                                                                 OrderQueryTypeEnum type, @ParameterObject  OrderQueryRequestDTO orderQueryRequestDTO){
+        return ResponseEntity.success(orderService.getPage(type,orderQueryRequestDTO));
     }
 
     @GetMapping("/getDetail/{id}")

@@ -1,14 +1,9 @@
 package com.github.computer114514.user.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.ObjectUtil;
-import com.github.computer114514.common.exception.MyWebException;
+import com.github.computer114514.common.vo.BasePageVO;
 import com.github.computer114514.oms.api.feign.OrderFeign;
-import com.github.computer114514.oms.domain.dto.CancelOrderDTO;
-import com.github.computer114514.oms.domain.dto.GetPriceDTO;
-import com.github.computer114514.oms.domain.dto.MailingSaveDTO;
-import com.github.computer114514.oms.domain.dto.OrderDTO;
-import com.github.computer114514.oms.domain.enums.OrderExceptionEnum;
+import com.github.computer114514.oms.domain.dto.*;
 import com.github.computer114514.oms.domain.enums.OrderQueryTypeEnum;
 import com.github.computer114514.user.service.OrderService;
 import com.github.computer114514.user.vo.*;
@@ -26,8 +21,6 @@ public class OrderWebServiceImpl implements OrderService {
     public void mailingSave(MailingSaveVO mailingSaveVO) {
         MailingSaveDTO mailingSaveDTO = BeanUtil.copyProperties(mailingSaveVO, MailingSaveDTO.class);
         orderFeign.save(mailingSaveDTO);
-
-
     }
 
     @Override
@@ -38,9 +31,13 @@ public class OrderWebServiceImpl implements OrderService {
     }
 
     @Override
-    public List<OrderSimpleVO> getPage(OrderQueryTypeEnum type) {
-        List<OrderDTO> page = orderFeign.getPage(type);
-        return page.stream().map(one -> BeanUtil.copyProperties(one, OrderSimpleVO.class)).toList();
+    public BasePageVO<OrderSimpleVO> getPage(OrderQueryTypeEnum type,OrderQueryRequestDTO orderQueryRequestDTO) {
+        BasePageVO<OrderDTO> page = orderFeign.getPage(type,orderQueryRequestDTO);
+        BasePageVO<OrderSimpleVO> orderSimpleVOBasePageVO = new BasePageVO<>();
+        List<OrderDTO> list = page.getList();
+        orderSimpleVOBasePageVO.setCount(page.getCount());
+        orderSimpleVOBasePageVO.setList( list.stream().map(one -> BeanUtil.copyProperties(one, OrderSimpleVO.class)).toList());
+        return orderSimpleVOBasePageVO;
     }
 
     @Override

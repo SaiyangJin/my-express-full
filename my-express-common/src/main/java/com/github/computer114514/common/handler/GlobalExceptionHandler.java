@@ -2,6 +2,7 @@ package com.github.computer114514.common.handler;
 
 import cn.hutool.core.util.ObjectUtil;
 import com.github.computer114514.common.entity.ResponseEntity;
+import com.github.computer114514.common.exception.ConverterException;
 import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.common.exception.MyWebException;
 import feign.FeignException;
@@ -53,8 +54,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Void> handleExpiredJwtException(ExpiredJwtException e){
         return ResponseEntity.error("登录超时~请重新登录",401);
     }
+
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<Void> handleRuntimeException(RuntimeException e){
+        log.warn("系统错误！",e);
+        return ResponseEntity.error("系统错误~",500);
+    }
+    @ExceptionHandler(ConverterException.class)
+    public ResponseEntity<Void> handleConverterException(ConverterException e){
         log.warn("系统错误！",e);
         return ResponseEntity.error("系统错误~",500);
     }
