@@ -3,10 +3,14 @@ package com.github.computer114514.oms.domain.dto;
 import com.github.computer114514.oms.domain.enums.OrderStatusEnum;
 import lombok.Data;
 
+import java.time.LocalDateTime;
+
 @Data
 public class OrderDTO {
     private String id;
     private OrderStatusEnum status;
+
+    private Long userId;
 
     private String senderName;
     private String senderPhone;
@@ -34,4 +38,6 @@ public class OrderDTO {
     private Integer weight;
     private Integer volume;
     private Integer totalPrice;
+
+    private LocalDateTime cancelTime;
 }

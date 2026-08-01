@@ -11,6 +11,7 @@ import com.github.computer114514.driver.service.service.TransportTaskService;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -74,7 +75,8 @@ public class DriverController {
         return driverService.getRelaxDriverList(organId);
     }
 
-    @PutMapping("/status")
+    @PostMapping("/status")
+    @Transactional
     public void setDriverStatus(
             @RequestParam("driverId") @NotNull(message = "司机ID不能为空") Long driverId,
             @RequestParam("status") @NotNull(message = "状态不能为空") DriverStatusEnum driverStatusEnum) {

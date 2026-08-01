@@ -1,7 +1,7 @@
 spring:
   nacos:
     username: nacos
-    password: p1UbnZ8legPa
+    password: nacos
 #  neo4j:
 #    authentication:
 #      username: neo4j

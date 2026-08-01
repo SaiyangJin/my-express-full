@@ -44,10 +44,10 @@ public interface DriverFeign {
     @GetMapping("/driver/relax/list")
     List<DriverDTO> getRelaxDriverList(@RequestParam("organId") Long organId);
 
-    @PutMapping("/driver/status")
+    @PostMapping("/driver/status")
     void setDriverStatus(
             @RequestParam("driverId") Long driverId,
-            @RequestParam("status") DriverStatusEnum driverStatusEnum);
+            @RequestParam("driverStatusEnum") DriverStatusEnum driverStatusEnum);
 
     // ==================== 运输任务相关 ====================
 

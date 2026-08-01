@@ -1,10 +1,13 @@
 package com.github.computer114514.oms.service.controller;
 
+import com.github.computer114514.oms.domain.dto.CancelOrderDTO;
 import com.github.computer114514.oms.domain.dto.GetPriceDTO;
 import com.github.computer114514.oms.domain.dto.MailingSaveDTO;
 import com.github.computer114514.oms.domain.dto.OrderDTO;
+import com.github.computer114514.oms.domain.enums.OrderQueryTypeEnum;
 import com.github.computer114514.oms.domain.enums.OrderStatusEnum;
 import com.github.computer114514.oms.service.service.OrderService;
+import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
@@ -60,5 +63,19 @@ public class OrderController {
     @PostMapping("/price")
     public Integer getPrice(@RequestBody @Valid GetPriceDTO getPriceDTO) {
         return orderService.getPrice(getPriceDTO);
+    }
+
+    @GetMapping("/getPage")
+    public List<OrderDTO> getPage(@RequestParam("type") OrderQueryTypeEnum typeEnum) {
+        return orderService.getPage(typeEnum);
+    }
+
+    @GetMapping("/getDetail/{id}")
+    OrderDTO getDetail(@PathVariable("id") @NotNull(message = "请选择订单") @Parameter(required = true) String orderId){
+        return orderService.getDetail(orderId);
+    };
+    @PostMapping("/cancelOrder/{id}")
+    CancelOrderDTO cancelOrder(@PathVariable("id") @NotNull(message = "请选择订单") @Parameter(required = true) String orderId){
+        return orderService.cancelOrder(orderId);
     }
 }

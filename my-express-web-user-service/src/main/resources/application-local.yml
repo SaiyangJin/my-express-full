@@ -1,7 +1,7 @@
 spring:
   nacos:
     username: nacos
-    password: p1UbnZ8legPa
+    password: nacos
 aliyun:
   oss:
     access-key-id: LTAI5t6UbdsxHZjuoAFgnBSV

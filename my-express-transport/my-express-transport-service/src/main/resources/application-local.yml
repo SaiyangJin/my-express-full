@@ -8,7 +8,7 @@ spring:
       password: xiaohuile886
   nacos:
     username: nacos
-    password: p1UbnZ8legPa
+    password: nacos
 
 jwt:
   secretKey: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"

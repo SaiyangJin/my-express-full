@@ -26,6 +26,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.HashMap;
@@ -52,7 +53,7 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
         TruckEntity entity = new TruckEntity();
         BeanUtils.copyProperties(truckDTO, entity);
         // 注意：createTime, updateTime, isDeleted 由 MyBatis-Plus 自动填充或数据库默认值处理
-        entity.setStatus(TruckStatusEnum.RELAX);
+        entity.setStatus1(TruckStatusEnum.RELAX);
         entity.setNextOrganId(null);
         // 3. 插入数据库
         save(entity);
@@ -137,7 +138,7 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
             return null;
         }
         lambdaUpdate().eq(TruckEntity::getId,truckEntity.getId())
-                .set(TruckEntity::getStatus,TruckStatusEnum.TRANSPORTING).update();
+                .set(TruckEntity::getStatus1,TruckStatusEnum.TRANSPORTING).update();
         return BeanUtil.copyProperties(truckEntity,TruckDTO.class);
     }
 
@@ -158,9 +159,10 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
 
 
     @Override
+    @Transactional
     public void setTruckStatus(Long truckId, TruckStatusEnum truckStatusEnum) {
         lambdaUpdate().eq(TruckEntity::getId,truckId)
-                .set(TruckEntity::getStatus,truckStatusEnum)
+                .set(TruckEntity::getStatus1,truckStatusEnum)
                 .update();
     }
 

@@ -46,7 +46,7 @@ public class TruckEntity {
      */
     private Integer volume;
 
-    private TruckStatusEnum status;
+    private TruckStatusEnum status1;
     /**
      * 创建时间
      */

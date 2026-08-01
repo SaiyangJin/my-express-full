@@ -31,12 +31,14 @@ import com.github.computer114514.organ.api.feign.OrganFeign;
 import com.github.computer114514.transport.api.TransportFeign;
 import com.github.computer114514.transport.domain.dto.TaskWaybillDTO;
 import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
+import io.seata.spring.annotation.GlobalTransactional;
 import jakarta.annotation.Resource;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -200,6 +202,7 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
     }
 
     @Override
+    @GlobalTransactional(name = "driver-come-back")
     public void comeBackRegistry(Long taskId) {
         //1,检查任务
         TransportTaskEntity transportTaskEntity = getById(taskId);

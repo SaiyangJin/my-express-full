@@ -8,7 +8,8 @@ public enum OrderStatusEnum implements BaseEnum {
     PROCESSING(2,"已取件"),
     TRANSPORTING(3,"运输中"),
     COMPLETED(4,"已完成"),
-    REJECTED(5,"拒收");
+    REJECTED(5,"拒收"),
+    USER_CANCELED(6,"被用戶取消");
 
     @EnumValue
     private final int code;

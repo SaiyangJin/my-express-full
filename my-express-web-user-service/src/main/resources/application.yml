@@ -22,3 +22,22 @@ aliyun:
     bucket-name: my-express-manager-courier-image-bucket
     # 允许上传的目录前缀
     dir-prefix: images/
+
+# 开启 Knife4j 增强功能
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn # 界面语言设置为中文
+
+# SpringDoc OpenAPI 基础配置
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha # 标签排序
+    operations-sorter: alpha # 接口排序
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: 'default'
+      paths-to-match: '/**'
+      packages-to-scan: com.github.computer114514.user.controller # 替换为你的 Controller 包路径

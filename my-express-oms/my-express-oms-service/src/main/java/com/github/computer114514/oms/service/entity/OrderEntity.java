@@ -20,6 +20,8 @@ public class OrderEntity extends BaseEntity {
     private String id;
    private OrderStatusEnum status;
 
+   private Long userId;
+
    private String senderName;
    private String senderPhone;
    private String senderAddress;
@@ -45,5 +47,7 @@ public class OrderEntity extends BaseEntity {
    private Integer estimateVolume;
    private Integer weight;
    private Integer volume;
+
+   private LocalDateTime cancelTime;
 
 }

@@ -3,24 +3,30 @@ package com.github.computer114514.oms.service.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.PhoneUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.computer114514.carriage.api.feign.CarriageFeign;
 import com.github.computer114514.carriage.domain.dto.FreightRuleDTO;
 import com.github.computer114514.carriage.domain.enums.FreightRuleTypeEnum;
+import com.github.computer114514.common.dto.BaseInfoDTO;
 import com.github.computer114514.common.enums.AuthExceptionEnum;
+import com.github.computer114514.common.enums.BaseException;
 import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.GenerateIdUtil;
 
+import com.github.computer114514.common.utils.HolderUtil;
 import com.github.computer114514.courier.api.feign.CourierFeign;
 import com.github.computer114514.courier.domain.dto.task.DispatchTaskMsgDTO;
 import com.github.computer114514.courier.domain.enums.CourierTaskTypeEnum;
 import com.github.computer114514.oms.api.feign.OrderFeign;
+import com.github.computer114514.oms.domain.dto.CancelOrderDTO;
 import com.github.computer114514.oms.domain.dto.GetPriceDTO;
 import com.github.computer114514.oms.domain.dto.MailingSaveDTO;
 import com.github.computer114514.oms.domain.dto.OrderDTO;
 import com.github.computer114514.oms.domain.enums.OrderExceptionEnum;
+import com.github.computer114514.oms.domain.enums.OrderQueryTypeEnum;
 import com.github.computer114514.oms.domain.enums.OrderStatusEnum;
 import com.github.computer114514.oms.service.entity.OrderEntity;
 import com.github.computer114514.oms.service.mapper.OrderMapper;
@@ -33,6 +39,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -49,6 +56,8 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
     private CourierFeign courierFeign;
     @Resource
     private CarriageFeign carriageFeign;
+    @Resource
+    private HolderUtil<BaseInfoDTO> holderUtil;
     @Override
     @Transactional
     public void save(MailingSaveDTO mailingSaveDTO) {
@@ -218,6 +227,63 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
             return firstPrice+ i *additionalPrice;
         }
 
+    }
+
+    @Override
+    public List<OrderDTO> getPage(OrderQueryTypeEnum typeEnum) {
+        BaseInfoDTO baseInfoDTO = holderUtil.get();
+        if(ObjectUtil.isEmpty(baseInfoDTO.getId())){
+            throw new MyWebException(BaseException.TOKEN_VALID_FAILED);
+        }
+        Long id = baseInfoDTO.getId();
+
+        LambdaQueryWrapper<OrderEntity> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+        lambdaQueryWrapper.eq(OrderEntity::getUserId,id);
+        if(ObjectUtil.equal(typeEnum,OrderQueryTypeEnum.UNSEND)){
+            lambdaQueryWrapper.eq(OrderEntity::getStatus,OrderStatusEnum.CREATED);
+        }else if(ObjectUtil.equal(typeEnum,OrderQueryTypeEnum.ALREADY_SEND)){
+            lambdaQueryWrapper.eq(OrderEntity::getStatus,OrderStatusEnum.PROCESSING)
+                    .or().eq(OrderEntity::getStatus,OrderStatusEnum.TRANSPORTING);
+        }else if(ObjectUtil.equal(typeEnum,OrderQueryTypeEnum.CANCELED)){
+            lambdaQueryWrapper.eq(OrderEntity::getStatus,OrderStatusEnum.USER_CANCELED);
+        }
+        return list(lambdaQueryWrapper).stream().map(one -> BeanUtil.copyProperties(one, OrderDTO.class)).toList();
+
+
+    }
+
+    @Override
+    public OrderDTO getDetail(String orderId) {
+        OrderDTO byOrderId = getByOrderId(orderId);
+        return BeanUtil.copyProperties(byOrderId, OrderDTO.class);
+    }
+
+    @Override
+    public CancelOrderDTO cancelOrder(String orderId) {
+//        判断订单号正确性，太经典了。
+        OrderDTO orderDTO = getByOrderId(orderId);
+        if(ObjectUtil.isEmpty(orderDTO)){
+            throw new MyWebException(OrderExceptionEnum.ORDER_NOT_FOUND);
+        }
+//        然后看看状态，如果是1，直接取消，返回成功。
+        CancelOrderDTO cancelOrderDTO = new CancelOrderDTO();
+        OrderStatusEnum status = orderDTO.getStatus();
+        if(ObjectUtil.equals(status,OrderStatusEnum.CREATED)){
+            cancelOrderDTO.setMsg("已成功取消!将退款至您的账户");
+        }else if(ObjectUtil.equals(status,OrderStatusEnum.PROCESSING)){
+//        TODO 如果是2，返回通知了快递员，等通知。
+            cancelOrderDTO.setMsg("已通知快遞員拦截!拦截成功将退款至您的账户");
+        }else if(ObjectUtil.equals(status,OrderStatusEnum.TRANSPORTING)){
+            cancelOrderDTO.setMsg("抱歉！无法退款，正在转运中");
+        }else if(ObjectUtil.equals(status,OrderStatusEnum.USER_CANCELED)){
+            //        如果订单是正在退回，通知前端不要急，已经拦截了。
+            cancelOrderDTO.setMsg("已确认取消,勿重复点击!");
+        }
+        lambdaUpdate().eq(OrderEntity::getId,orderId)
+                .set(OrderEntity::getStatus,OrderStatusEnum.USER_CANCELED)
+                .set(OrderEntity::getCancelTime, LocalDateTime.now())
+                .update();
+        return cancelOrderDTO;
     }
 
     @Override

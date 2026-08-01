@@ -1,8 +1,10 @@
 package com.github.computer114514.oms.api.feign;
 
+import com.github.computer114514.oms.domain.dto.CancelOrderDTO;
 import com.github.computer114514.oms.domain.dto.GetPriceDTO;
 import com.github.computer114514.oms.domain.dto.MailingSaveDTO;
 import com.github.computer114514.oms.domain.dto.OrderDTO;
+import com.github.computer114514.oms.domain.enums.OrderQueryTypeEnum;
 import com.github.computer114514.oms.domain.enums.OrderStatusEnum;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
@@ -36,4 +38,13 @@ public interface OrderFeign {
 
     @PostMapping("/order/price")
     Integer getPrice(@RequestBody GetPriceDTO getPriceDTO);
+
+    @GetMapping("/order/getPage")
+    List<OrderDTO> getPage(@RequestParam("type") OrderQueryTypeEnum type);
+
+    @GetMapping("/order/getDetail/{id}")
+    OrderDTO getDetail(@PathVariable("id") String orderId);
+
+    @PostMapping("/order/cancelOrder/{id}")
+    CancelOrderDTO cancelOrder(@PathVariable("id") String orderId);
 }
