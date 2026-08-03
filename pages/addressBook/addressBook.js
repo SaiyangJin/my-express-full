@@ -53,7 +53,6 @@ Page({
     if (this.data.loading && isLoadMore) return
     this.setData({ loading: true })
     
-    try {
       const res = await api.get('/user/addressBook/getPage', {
         pageNum: this.data.pageNum,
         pageSize: this.data.pageSize
@@ -70,11 +69,6 @@ Page({
           pageNum: this.data.pageNum + 1,
           loading: false
         })
-    } catch (error) {
-      console.error('加载地址列表失败:', error)
-      wx.showToast({ title: '加载失败', icon: 'none' })
-      this.setData({ loading: false })
-    }
   },
 
   // ================= 显示新增弹窗 =================
@@ -160,10 +154,7 @@ Page({
       // 刷新列表
       this.setData({ pageNum: 1, addressList: [], hasMore: true })
       await this.loadAddressList()
-    } catch (error) {
-      console.error('保存地址失败:', error)
-      wx.showToast({ title: '保存失败', icon: 'none' })
-    } finally {
+    }finally {
       wx.hideLoading()
     }
   },

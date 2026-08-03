@@ -49,7 +49,6 @@ Page({
         pageNum: this.data.page,
         pageSize: this.data.pageSize
       })
-      console.log("res",res);
       const orders = res || []
       
       // 处理订单状态文本
@@ -65,12 +64,7 @@ Page({
         isLoading: false,
         isRefreshing: false
       })
-    } catch (error) {
-      console.error('加载订单失败:', error)
-      wx.showToast({
-        title: '加载失败',
-        icon: 'none'
-      })
+    } finally {
       this.setData({
         isLoading: false,
         isRefreshing: false
@@ -145,14 +139,11 @@ Page({
             })
 
             // 刷新列表
-            this.refreshData()
-          } catch (error) {
+            setTimeout(()=>{
+              this.refreshData()
+            },1000)
+          } finally {
             wx.hideLoading()
-            console.error('取消订单失败:', error)
-            wx.showToast({
-              title: '取消失败',
-              icon: 'none'
-            })
           }
         }
       }
@@ -161,15 +152,10 @@ Page({
 
   // 查看物流
   viewLogistics(e) {
-    const id = e.currentTarget.dataset.id
-    wx.showToast({
-      title: '查看物流功能开发中',
-      icon: 'none'
+    const id = e.currentTarget.dataset.id;
+    wx.navigateTo({
+      url: `/pages/track/track?orderId=${id}`
     })
-    // TODO: 实现查看物流功能
-    // wx.navigateTo({
-    //   url: `/pages/logistics/logistics?id=${id}`
-    // })
   },
 
   // 阻止事件冒泡

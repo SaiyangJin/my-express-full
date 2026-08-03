@@ -1,0 +1,13 @@
+<!--pages/track/track.wxml-->
+<map 
+id="my-map-1"
+style="width: 100%;height: 100vh" 
+polyline="{{polyline}}"
+markers="{{markers}}"
+latitude= "{{center.latitude}}"
+longitude= "{{center.longitude}}"
+min-scale="4"
+max-scale="20"
+layer-style="id=3,feature=building:off,point:off,water:off,green:off"
+>
+</map>

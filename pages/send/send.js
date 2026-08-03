@@ -69,7 +69,6 @@ Page({
 
   // ===== 新增：获取预估价格 =====
   async getEstimatedPrice() {
-    console.log("data",this.data);
     const data = this.data
     // 1. 校验必填字段
     if (!data.senderDetailAddress) {
@@ -98,7 +97,6 @@ Page({
     
     try {
       const res = await api.post('/user/order/getPrice', params)
-      console.log("res",res);
     
       // 4. 处理返回数据（分转元）
 
@@ -114,15 +112,8 @@ Page({
           duration: 1500
         })
 
-    } catch (error) {
-      console.error('获取预估价格失败:', error)
+    } finally {
       this.setData({ priceLoading: false })
-      
-      wx.showToast({ 
-        title: error.message || '获取价格失败，请重试', 
-        icon: 'none',
-        duration: 2000
-      })
     }
   },
 
@@ -174,12 +165,13 @@ Page({
       wx.showToast({ title: '下单成功', icon: 'success' })
       
       // 可选：跳转到订单详情页或订单列表
-      wx.redirectTo({
-        url: '/pages/home/home'
-      })
+      setTimeout(()=>{
+        wx.redirectTo({
+          url: '/pages/home/home'
+        })
+      },1000)
     } catch (error) {
       wx.hideLoading()
-      wx.showToast({ title: '提交失败，请重试', icon: 'none' })
     }
   }
 })

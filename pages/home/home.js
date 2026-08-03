@@ -20,7 +20,6 @@ Page({
       
       // 获取用户信息
       const userInfo = wx.getStorageSync('userInfo')
-      console.log("userInfo",userInfo);
 
       if (userInfo) {
         this.setData({ userName: userInfo.name })
@@ -31,13 +30,7 @@ Page({
       // this.setData({ orders })
       
     } catch (error) {
-      console.error('加载数据失败:', error)
       this.setData({ hasError: true })
-      wx.showToast({ 
-        title: '加载数据失败', 
-        icon: 'none'
-      })
-      
     } finally {
       this.setData({ loading: false })
     }
@@ -52,7 +45,6 @@ Page({
   handleLogout(){
     // wx.setStorageSync('token', res.token)
     wx.removeStorageSync('token');
-    console.log("退出登錄",wx.getStorageSync('token'))
     wx.removeStorageSync('userInfo');
     wx.showToast({
       title:'退出成功',
@@ -74,7 +66,6 @@ Page({
       })
   },
   viewHistory(){
-    console.log("clicked@");
     wx.navigateTo({
       url: '/pages/myOrder/myOrder'
     })

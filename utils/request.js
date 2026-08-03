@@ -10,7 +10,6 @@ export const request = async (options) => {
   
   try {
     const token = wx.getStorageSync('token') || ''
-    console.log("token?",token);
     const res = await new Promise((resolve, reject) => {
       wx.request({
         url: BASE_URL + url,
@@ -21,10 +20,10 @@ export const request = async (options) => {
           'Authorization': token ? `Bearer ${token}` : ''
         },
         success: (res) => {
-          console.log("success", res);
           
           // 【修复1】HTTP 状态码应该读 res.statusCode，而不是 res.code
           if (res.statusCode === 401) {
+
             wx.removeStorageSync('token')
             wx.showToast({ title: '登录已过期', icon: 'none' })
             wx.redirectTo({ url: '/pages/login/login' })
@@ -60,7 +59,6 @@ export const request = async (options) => {
           resolve(resData)
         },
         fail: (err) => {
-          console.log("error", err);
           wx.showToast({ title: '网络请求失败', icon: 'none' })
           reject({ message: '网络请求失败', error: err })
         }

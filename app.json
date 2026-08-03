@@ -4,10 +4,11 @@
     "pages/login/login",
     "pages/send/send",
     "pages/form/form",
-
     "pages/addressBook/addressBook",
     "pages/myOrder/myOrder",
-    "pages/orderDetail/orderDetail"
+    "pages/orderDetail/orderDetail",
+    "pages/track/track"
+
   ],
   "window": {
     "navigationBarTextStyle": "black",

@@ -49,12 +49,7 @@ Page({
         frontColor: '#ffffff',
         backgroundColor: statusInfo.color
       })
-    } catch (error) {
-      console.error('加载订单详情失败:', error)
-      wx.showToast({
-        title: '加载失败',
-        icon: 'none'
-      })
+    }finally {
       this.setData({ isLoading: false })
     }
   },
@@ -102,7 +97,6 @@ Page({
       content: '确定要取消这个订单吗？',
       success: async (res) => {
         if (res.confirm) {
-          try {
             wx.showLoading({ title: '取消中...' })
             const result = await api.post(`/order/cancelOrder/${this.data.orderId}`)
             wx.hideLoading()
@@ -116,14 +110,6 @@ Page({
             setTimeout(() => {
               this.loadOrderDetail()
             }, 1500)
-          } catch (error) {
-            wx.hideLoading()
-            console.error('取消订单失败:', error)
-            wx.showToast({
-              title: '取消失败',
-              icon: 'none'
-            })
-          }
         }
       }
     })
