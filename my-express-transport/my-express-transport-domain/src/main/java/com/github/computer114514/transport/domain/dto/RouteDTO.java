@@ -1,5 +1,6 @@
 package com.github.computer114514.transport.domain.dto;
 
+import com.github.computer114514.common.dto.CoordinateDTO;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -29,5 +30,5 @@ public class RouteDTO {
     private List<Long> organIdList;
 
     @Valid
-    private List<PointDTO> pointList;
+    private List<CoordinateDTO> pointList;
 }

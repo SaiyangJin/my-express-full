@@ -31,4 +31,5 @@ mybatis-plus:
 amap:
   geo-code-url: "https://restapi.amap.com/v3/geocode/geo"
   api-key: ${amap.api-key}
+  driver-route-plan: "https://restapi.amap.com/v5/direction/driving"
 #  secret-key: ""

@@ -25,45 +25,68 @@ public class GlobalExceptionHandler {
         return ResponseEntity.error(e.getMsg(),e.getCode());
     }
 
+    /**
+     * 系统级拦截的异常
+     */
     @ExceptionHandler(MyException.class)
     public ResponseEntity<Void> handleMyException(MyException e){
-        log.warn("业务异常：{}", e.getMsg());
-        return ResponseEntity.error(e.getMsg(),e.getCode());
+        log.warn("捕获到系统异常:错误代码:{},错误信息:{}", e.getCode(),e.getMsg());
+        return ResponseEntity.error("系统错误~该死的程序员编写的系统又出BIG了",500);
     }
 
-    @ExceptionHandler({FeignException.class, DecodeException.class})
-    public ResponseEntity<Void> handleDecodeException(Exception e){
-        Throwable cause = e.getCause();
-        if(cause instanceof MyWebException myWebException){
-            log.warn("业务异常：{}", myWebException.getMsg());
-            return ResponseEntity.error(myWebException.getMsg(),myWebException.getCode());
-        }
-        if(cause instanceof MyException myException){
-            log.warn("业务异常：{}", myException.getMsg());
-            return ResponseEntity.error(myException.getMsg(),myException.getCode());
-        }
-        throw new RuntimeException("系统错误");
-    }
 
+
+    /**
+     * 前端参数校验的异常
+     * @param e
+     * @return
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Void> handleMethodArgumentNotValidException(MethodArgumentNotValidException e){
         log.warn("业务异常",e);
         return ResponseEntity.error("参数错误:"+ (ObjectUtil.isNotEmpty(e.getFieldError())?e.getFieldError().getDefaultMessage():"参数错误"),400);
     }
+
+    /**
+     * Jwt过期的异常
+     * @param e
+     * @return
+     */
     @ExceptionHandler(ExpiredJwtException.class)
     public ResponseEntity<Void> handleExpiredJwtException(ExpiredJwtException e){
         return ResponseEntity.error("登录超时~请重新登录",401);
     }
 
+    /**
+     * 兜底的异常处理
+     * @param e
+     * @return
+     */
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<Void> handleRuntimeException(RuntimeException e){
-        log.warn("系统错误！",e);
+        log.warn("未知系统错误！",e);
         return ResponseEntity.error("系统错误~",500);
     }
-    @ExceptionHandler(ConverterException.class)
-    public ResponseEntity<Void> handleConverterException(ConverterException e){
-        log.warn("系统错误！",e);
-        return ResponseEntity.error("系统错误~",500);
-    }
+
+
+//    @ExceptionHandler({FeignException.class, DecodeException.class})
+//    public ResponseEntity<Void> handleDecodeException(Exception e){
+//        Throwable cause = e.getCause();
+//        if(cause instanceof MyWebException myWebException){
+//            log.warn("业务异常：{}", myWebException.getMsg());
+//            return ResponseEntity.error(myWebException.getMsg(),myWebException.getCode());
+//        }
+//        if(cause instanceof MyException myException){
+//            log.warn("业务异常：{}", myException.getMsg());
+//            return ResponseEntity.error(myException.getMsg(),myException.getCode());
+//        }
+//        throw new RuntimeException("系统错误");
+//    }
+
+//    @ExceptionHandler(ConverterException.class)
+//    public ResponseEntity<Void> handleConverterException(ConverterException e){
+//        log.warn("系统错误！",e);
+//        return ResponseEntity.error("系统错误~",500);
+//    }
 
 }

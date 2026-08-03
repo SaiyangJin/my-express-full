@@ -13,9 +13,9 @@ import com.github.computer114514.base.service.service.TruckService;
 import com.github.computer114514.common.constant.RabbitMqConstant;
 import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
-import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.base.service.entity.TruckEntity;
 import com.github.computer114514.base.service.mapper.TruckMapper;
+import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.rabbit.CaffeineRemoveMsgDTO;
 import com.github.computer114514.courier.api.feign.CourierFeign;
 import com.github.computer114514.courier.domain.dto.courier.CourierDTO;
@@ -66,7 +66,7 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
         // 1. 校验车辆是否存在
         TruckEntity existEntity = truckMapper.selectById(truckDTO.getId());
         if (existEntity == null) {
-            throw new MyException(TruckExceptionEnum.CAR_NOT_FOUND);
+            throw new MyWebException(TruckExceptionEnum.CAR_NOT_FOUND);
         }
 
         // 2. 校验车牌号是否与其他车辆冲突
@@ -115,7 +115,7 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
         // 因为 Entity 里加了 @TableLogic，这里会自动执行 UPDATE 逻辑删除，而不是 DELETE
         int rows = truckMapper.deleteById(id);
         if (rows == 0) {
-            throw new MyException(TruckExceptionEnum.CAR_NOT_FOUND);
+            throw new MyWebException(TruckExceptionEnum.CAR_NOT_FOUND);
         }
     }
 
@@ -147,11 +147,11 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
         //1,逻辑第一步，教研两个参数合理性。
         TruckDTO truckDTO = getByTruckId(truckId);
         if(ObjectUtil.isEmpty(truckDTO)){
-            throw new MyException(TruckExceptionEnum.CAR_NOT_FOUND);
+            throw new MyWebException(TruckExceptionEnum.CAR_NOT_FOUND);
         }
         CourierDTO courierDTO = courierFeign.getByCourierId(courierId);
         if(ObjectUtil.isEmpty(courierDTO)){
-            throw new MyException(TruckExceptionEnum.COURIER_NOT_FOUND);
+            throw new MyWebException(TruckExceptionEnum.COURIER_NOT_FOUND);
         }
         //2,合理那就再次校验机构是否一致
 
@@ -185,7 +185,7 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
 
         Long count = truckMapper.selectCount(wrapper);
         if (count > 0) {
-            throw new MyException(TruckExceptionEnum.NUMBER_EXIST);
+            throw new MyWebException(TruckExceptionEnum.NUMBER_EXIST);
         }
     }
 }

@@ -5,7 +5,8 @@ import com.github.computer114514.common.enums.interfaces.BaseExceptionEnum;
 public enum OrderExceptionEnum implements BaseExceptionEnum {
     SENDER_NOT_SERVICE(7001,"您的位置不在服务范围,抱歉!"),
     RECEIVER_NOT_SERVICE(7002,"收件地点不在服务范围,抱歉!"),
-    ORDER_NOT_FOUND(7003,"订单不存在!" );
+    ORDER_NOT_FOUND(7003,"订单不存在!" ),
+    ORDER_CHECK_UNAUTHORIZED(7004, "你目前无权查看当前订单!"), ORDER_NOT_PICKED(7005,"订单未取件!" );
 
 
     private final int code;

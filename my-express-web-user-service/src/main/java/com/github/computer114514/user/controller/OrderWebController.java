@@ -49,14 +49,20 @@ public class OrderWebController {
     @Operation(summary = "查看订单细节")
     public ResponseEntity<OrderDetailVO> getDetail(
             @PathVariable("id") @NotNull(message = "请选择订单") @Parameter(required = true) String orderId){
-        return ResponseEntity.success(orderService.getDeatil(orderId));
+        return ResponseEntity.success(orderService.getDetail(orderId));
     }
 
     @PostMapping("/cancelOrder/{id}")
     @Operation(summary = "取消订单")
-    public CancelOrderVO cancelOrder(
+    public ResponseEntity<CancelOrderVO> cancelOrder(
             @PathVariable("id") @NotNull(message = "请选择订单") @Parameter(required = true) String orderId){
-        return orderService.cancelOrder(orderId);
+        return ResponseEntity.success(orderService.cancelOrder(orderId));
     }
 
+    @GetMapping("/track")
+    @Operation(summary = "查看物流")
+    public ResponseEntity<TrackVO> getTrack(
+            @RequestParam @NotNull(message = "请选择订单") @Parameter(required = true) String orderId){
+        return ResponseEntity.success(orderService.getTrack(orderId));
+    }
 }

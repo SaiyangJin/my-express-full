@@ -1,10 +1,12 @@
 package com.github.computer114514.transport.api;
 
+import com.github.computer114514.common.dto.CoordinateDTO;
 import com.github.computer114514.transport.domain.dto.AmapGeoCodeResult;
 import com.github.computer114514.transport.domain.dto.RouteDTO;
 import com.github.computer114514.transport.domain.dto.TaskWaybillDTO;
 import com.github.computer114514.transport.domain.dto.WayBillDTO;
 import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
+import jakarta.validation.constraints.NotEmpty;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
@@ -57,4 +59,15 @@ public interface TransportFeign {
 
     @GetMapping("/transport/geocode")
     AmapGeoCodeResult geoCode(@RequestParam("address") String address);
+
+    /**
+     * 依据单号查询路线，需要正常的路线哦
+     * @param orderId
+     * @return
+     */
+    @GetMapping("/transport/getRoute")
+    RouteDTO getRouteByOrderId(@RequestParam("orderId") String orderId);
+
+    @GetMapping("/transport/map/driverRoutePlan")
+     List<CoordinateDTO> driverRoutePlan(@RequestParam("list") List<CoordinateDTO> list);
 }

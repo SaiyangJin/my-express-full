@@ -133,7 +133,7 @@ public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> i
         String key = CAPTCHA_PREFIX + sign;
         String s = stringRedisTemplate.opsForValue().get(key);
         if(ObjectUtil.notEqual(code,s)){
-            throw new MyException(DriverManagerExceptionEnum.CODE_ERROR);
+            throw new MyWebException(DriverManagerExceptionEnum.CODE_ERROR);
         }
         //验证码通过，无论密码如何，都要直接删除
         stringRedisTemplate.delete(key);

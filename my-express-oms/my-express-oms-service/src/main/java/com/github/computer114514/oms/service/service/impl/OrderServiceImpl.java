@@ -34,6 +34,7 @@ import com.github.computer114514.scope.api.feign.ScopeFeign;
 import com.github.computer114514.scope.domain.dto.OrganScopeDTO;
 import com.github.computer114514.transport.api.TransportFeign;
 import com.github.computer114514.transport.domain.dto.AmapGeoCodeResult;
+import io.seata.spring.annotation.GlobalTransactional;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -58,6 +59,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
     @Resource
     private HolderUtil<BaseInfoDTO> holderUtil;
     @Override
+//    @GlobalTransactional(name = "oms-save")
     @Transactional
     public void save(MailingSaveDTO mailingSaveDTO) {
         //下单逻辑
@@ -179,7 +181,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
         AmapGeoCodeResult endResult = transportFeign.geoCode(endAddress);
         if(ObjectUtil.isEmpty(endResult)||ObjectUtil.isEmpty(endResult.getCity())
                 ||ObjectUtil.isEmpty(endResult.getDistrict())||ObjectUtil.isEmpty(endResult.getProvince())){
-            throw new RuntimeException("系统错误!高德api出错!");
+            throw new MyException("系统错误!高德api出错!");
         }
         String endResultDistrict = endResult.getDistrict();
         String endResultCity = endResult.getCity();
@@ -188,7 +190,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
         AmapGeoCodeResult startResult = transportFeign.geoCode(startAddress);
         if(ObjectUtil.isEmpty(startResult)||ObjectUtil.isEmpty(startResult.getCity())
                 ||ObjectUtil.isEmpty(startResult.getDistrict())||ObjectUtil.isEmpty(startResult.getProvince())){
-            throw new RuntimeException("系统错误!高德api出错!");
+            throw new MyException("系统错误!高德api出错!");
         }
         String startResultDistrict = startResult.getDistrict();
         String startResultCity = startResult.getCity();
@@ -207,7 +209,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
         FreightRuleDTO freightRule = carriageFeign.getCarriage(freightRuleTypeEnum);
 
         if(ObjectUtil.isEmpty(freightRule)){
-            throw new MyException(OrderExceptionEnum.SENDER_NOT_SERVICE);
+            throw new MyWebException(OrderExceptionEnum.SENDER_NOT_SERVICE);
         }
         //----------------------------par2计算实际重量-----------------------------
         Integer finalWeight=null;

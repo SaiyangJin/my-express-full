@@ -5,6 +5,8 @@ import cn.hutool.core.util.ObjectUtil;
 import com.github.computer114514.common.config.cache.MultilevelCacheManager;
 import com.github.computer114514.common.config.cache.MyCache;
 import com.github.computer114514.common.constant.RabbitMqConstant;
+import com.github.computer114514.common.exception.MyException;
+import com.github.computer114514.common.exception.MyWebException;
 import jakarta.annotation.Resource;
 import org.springframework.amqp.core.ExchangeTypes;
 import org.springframework.amqp.rabbit.annotation.Exchange;
@@ -34,7 +36,7 @@ public class CacheListener {
             //这边就传Cacheable注解的key就行了。
             cache.evict(Convert.toLong(caffeineRemoveMsgDTO.getKey()));
         }catch(Exception e){
-            throw new RuntimeException(e.getMessage());
+            throw new MyException("缓存清空错误,"+e.getMessage());
         }
     }
 }

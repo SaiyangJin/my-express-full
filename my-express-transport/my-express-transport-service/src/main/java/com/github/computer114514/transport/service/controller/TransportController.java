@@ -1,11 +1,13 @@
 package com.github.computer114514.transport.service.controller;
 
+import com.github.computer114514.common.dto.CoordinateDTO;
 import com.github.computer114514.transport.domain.dto.AmapGeoCodeResult;
 import com.github.computer114514.transport.domain.dto.RouteDTO;
 import com.github.computer114514.transport.domain.dto.TaskWaybillDTO;
 import com.github.computer114514.transport.domain.dto.WayBillDTO;
 import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
 import com.github.computer114514.transport.service.service.MapService;
+import com.github.computer114514.transport.service.service.RouteService;
 import com.github.computer114514.transport.service.service.TransportService;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
@@ -27,6 +29,8 @@ public class TransportController {
 
     @Resource
     private MapService mapService;
+    @Resource
+    private RouteService routeService;
 
     // ==================== 路线规划相关 ====================
 
@@ -81,5 +85,16 @@ public class TransportController {
     public AmapGeoCodeResult geoCode(
             @RequestParam("address") @NotBlank(message = "地址不能为空") String address) {
         return mapService.geoCode(address); // ⭐ 注意这里调用的是 mapService
+    }
+
+    @GetMapping("/getRoute")
+    public RouteDTO getRoute(@RequestParam("orderId") @NotBlank(message = "订单Id不能为空") String orderId) {
+        return routeService.getRouteByOrderId(orderId); // ⭐ 注意这里调用的是 mapService
+    }
+
+    @GetMapping("/map/driverRoutePlan")
+    public List<CoordinateDTO> driverRoutePlan(
+            @RequestParam("list") @NotEmpty(message = "途径坐标不能为空！") List<CoordinateDTO> list) {
+        return mapService.driverRoutePlan(list); // ⭐ 注意这里调用的是 mapService
     }
 }

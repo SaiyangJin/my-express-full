@@ -1,6 +1,7 @@
 package com.github.computer114514.courier.service.mq;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.courier.api.feign.CourierFeign;
 import com.github.computer114514.courier.domain.dto.task.CourierTaskDTO;import com.github.computer114514.courier.domain.dto.task.DispatchTaskMsgDTO;
 import jakarta.annotation.Resource;
@@ -21,7 +22,7 @@ public class CourierTaskListener {
         try{
             courierFeign.dispatchCourierTask(courierTaskDTO);
         }catch(RuntimeException e){
-            log.error("快递员任务分配出错!错误信息:{},DTO:{}",e.getMessage(),dispatchTaskMsgDTO);
+            throw new MyException("快递员任务分配出错！"+e.getMessage());
         }
     }
 }

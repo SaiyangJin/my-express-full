@@ -1,5 +1,6 @@
 package com.github.computer114514.common.dto;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 @Data
@@ -7,10 +8,9 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class CoordinateDTO {
-    @NonNull
+    @NotNull(message = "经度不能为空")
     private Double longitude;
-    //经度
-    @NonNull
+
+    @NotNull(message = "纬度不能为空")
     private Double latitude;
-    //纬度
 }

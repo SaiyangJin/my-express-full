@@ -1,6 +1,7 @@
 package com.github.computer114514.transport.service.repository;
 
 import com.github.computer114514.transport.service.entity.node.BaseNodeEntity;
+import org.apache.ibatis.annotations.Mapper;
 import org.springframework.data.neo4j.repository.Neo4jRepository;
 import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;

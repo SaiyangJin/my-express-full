@@ -12,6 +12,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
 import com.github.computer114514.common.enums.AuthExceptionEnum;
+import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.JwtUtils.JwtUtil;
 import com.github.computer114514.courier.service.service.CourierService;
@@ -82,7 +83,8 @@ public class CourierImplService extends ServiceImpl<CourierMapper, CourierEntity
             token = jwtUtil.generateToken(userInfoDTO);
         } catch (Exception e) {
             //7,token生成如果失败，直接抛异常，这里就是业务异常了。
-            throw new RuntimeException(e);
+            throw new MyException("token生成错误!"+e.getMessage());
+
         }
         //8,返回封装结果
         CourierLoginResponseDTO courierLoginResponseDTO = new CourierLoginResponseDTO();

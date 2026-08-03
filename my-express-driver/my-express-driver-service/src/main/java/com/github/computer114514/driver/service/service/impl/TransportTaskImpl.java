@@ -11,6 +11,7 @@ import com.github.computer114514.base.domain.enums.TruckStatusEnum;
 import com.github.computer114514.common.constant.RabbitMqConstant;
 import com.github.computer114514.common.dto.BaseInfoDTO;
 import com.github.computer114514.common.dto.BasePageDTO;
+import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.GenerateIdUtil;
 import com.github.computer114514.common.utils.HolderUtil;
@@ -67,19 +68,19 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
         //2,校验一些关键的数据
         String taskNo = generateIdUtil.generateTransportTaskId();
         if (StrUtil.isBlank(taskNo)) {
-            throw new RuntimeException("运输任务id生成失败!");
+            throw new MyException("运输任务id生成失败!");
         }
         Long startId = transportTaskDTO.getStartId();
         if (ObjectUtil.isEmpty(organFeign.getById(startId))) {
-            throw new RuntimeException("起点id错误!");
+            throw new MyException("起点id错误!");
         }
         Long endId = transportTaskDTO.getEndId();
         if (ObjectUtil.isEmpty(organFeign.getById(endId))) {
-            throw new RuntimeException("终点id错误!");
+            throw new MyException("终点id错误!");
         }
         Long truckId = transportTaskDTO.getTruckId();
         if (ObjectUtil.isEmpty(baseFeign.getByTruckId(truckId))) {
-            throw new RuntimeException("卡车id错误!");
+            throw new MyException("卡车id错误!");
         }
 
         //3,构建返回

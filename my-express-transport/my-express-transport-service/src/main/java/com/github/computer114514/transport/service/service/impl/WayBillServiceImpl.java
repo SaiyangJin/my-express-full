@@ -7,7 +7,9 @@ import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderFieldInfo;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.github.computer114514.common.dto.CoordinateDTO;
 import com.github.computer114514.common.exception.MyException;
+import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.courier.api.feign.CourierFeign;
 import com.github.computer114514.courier.domain.dto.task.DispatchTaskMsgDTO;
 import com.github.computer114514.courier.domain.enums.CourierTaskTypeEnum;
@@ -17,7 +19,6 @@ import com.github.computer114514.oms.domain.enums.OrderStatusEnum;
 import com.github.computer114514.organ.api.feign.OrganFeign;
 import com.github.computer114514.organ.domain.dto.OrganDTO;
 import com.github.computer114514.transport.domain.dto.FreightDTO;
-import com.github.computer114514.transport.domain.dto.PointDTO;
 import com.github.computer114514.transport.domain.dto.WayBillDTO;
 import com.github.computer114514.transport.domain.enums.WaybillExceptionEnum;
 import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
@@ -63,15 +64,15 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
         //防止两次创建运单。幂等性校验
         WaybillEntity one = lambdaQuery().eq(WaybillEntity::getOrderId, orderId).eq(WaybillEntity::getStatus, WaybillStatusEnum.CREATED).one();
         if(ObjectUtil.isNotEmpty(one)){
-            throw new RuntimeException("运单已经创建!");
+            throw new MyException("运单已经创建!");
         }
 
         Long endBid = routeDTO.getEndId();
         Long startBid = routeDTO.getStartId();
-        List<PointDTO> pointList = routeDTO.getPointList();
+        List<CoordinateDTO> pointList = routeDTO.getPointList();
         OrderDTO orderDTO = orderFeign.getByOrderId(orderId);
         if(ObjectUtil.isEmpty(orderDTO)){
-            throw new RuntimeException("订单找不到!");
+            throw new MyException("订单找不到!");
         }
         //1,判断起点终点是否一致
         String itemInfo = orderDTO.getItemInfo();
@@ -133,19 +134,19 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
     public void onArrive(Long organId, Long waybillId) {
         //=============================1,校验参数正确性==========================
         if(ObjectUtil.hasEmpty(organId,waybillId)) {
-            throw new MyException(PARAMS_ERROR);
+            throw new MyWebException(PARAMS_ERROR);
         }
         OrganDTO organDTO = organFeign.getById(organId);
         if(ObjectUtil.isEmpty(organDTO)){
-            throw new MyException(WaybillExceptionEnum.ORGAN_NOT_FOUND);
+            throw new MyWebException(WaybillExceptionEnum.ORGAN_NOT_FOUND);
         }
         WayBillDTO wayBillDTO = getWaybillById(waybillId);
         if(ObjectUtil.isEmpty(wayBillDTO)){
-            throw new MyException(WaybillExceptionEnum.WAYBILL_NOT_FOUND);
+            throw new MyWebException(WaybillExceptionEnum.WAYBILL_NOT_FOUND);
         }
         if(ObjectUtil.notEqual(wayBillDTO.getStatus(),WaybillStatusEnum.IN_TRANSIT))
         {
-            throw new RuntimeException("系统错误,运单状态不为运输中便到站!");
+            throw new MyException("系统错误,运单状态不为运输中便到站!");
         }
         //===============================2,寻找运单路线============================
         Long curOrganId=organId;
@@ -153,7 +154,7 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
         String orderId = wayBillDTO.getOrderId();
         RouteDTO routeDTO=routeService.getRouteByOrderId(orderId);
         if(ObjectUtil.isEmpty(routeDTO)){
-            throw new RuntimeException("系统错误,订单没有路线!");
+            throw new MyException("订单没有路线!");
         }
         List<Long> organIdList = routeDTO.getOrganIdList();
         for (int i = 0; i < organIdList.size(); i++) {
@@ -169,7 +170,7 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
         }
         if(ObjectUtil.isEmpty(nextOrganId)){
             //如果找不到，说明系统出问题了
-            throw new RuntimeException("系统错误,找不到下一个机构！");
+            throw new MyException("找不到下一个机构！");
         }
         //===============================3,更新===================================
         LambdaUpdateWrapper<WaybillEntity> lambdaUpdateWrapper = new LambdaUpdateWrapper<WaybillEntity>().eq(WaybillEntity::getId, waybillId)
@@ -188,19 +189,19 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
         for (Long waybillId : waybillIdList) {
             //=============================1,校验参数正确性==========================
             if(ObjectUtil.hasEmpty(organId,waybillId)) {
-                throw new MyException(PARAMS_ERROR);
+                throw new MyWebException(PARAMS_ERROR);
             }
             OrganDTO organDTO = organFeign.getById(organId);
             if(ObjectUtil.isEmpty(organDTO)){
-                throw new MyException(WaybillExceptionEnum.ORGAN_NOT_FOUND);
+                throw new MyWebException(WaybillExceptionEnum.ORGAN_NOT_FOUND);
             }
             WayBillDTO wayBillDTO = getWaybillById(waybillId);
             if(ObjectUtil.isEmpty(wayBillDTO)){
-                throw new MyException(WaybillExceptionEnum.WAYBILL_NOT_FOUND);
+                throw new MyWebException(WaybillExceptionEnum.WAYBILL_NOT_FOUND);
             }
             if(ObjectUtil.notEqual(wayBillDTO.getStatus(),WaybillStatusEnum.IN_TRANSIT))
             {
-                throw new RuntimeException("系统错误,运单状态不为运输中便到站!");
+                throw new MyException("运单状态不为运输中便到站!");
             }
             //===============================2,寻找运单路线============================
             Long curOrganId=organId;
@@ -208,7 +209,7 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
             String orderId = wayBillDTO.getOrderId();
             RouteDTO routeDTO=routeService.getRouteByOrderId(orderId);
             if(ObjectUtil.isEmpty(routeDTO)){
-                throw new RuntimeException("系统错误,订单没有路线!");
+                throw new MyException("订单没有路线!");
             }
             List<Long> organIdList = routeDTO.getOrganIdList();
             for (int i = 0; i < organIdList.size(); i++) {
@@ -224,7 +225,7 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
             }
             if(ObjectUtil.isEmpty(nextOrganId)){
                 //如果找不到，说明系统出问题了
-                throw new RuntimeException("系统错误,找不到下一个机构！");
+                throw new MyException("系统错误,找不到下一个机构！");
             }
             //===============================3,更新===================================
             LambdaUpdateWrapper<WaybillEntity> lambdaUpdateWrapper = new LambdaUpdateWrapper<WaybillEntity>().eq(WaybillEntity::getId, waybillId)

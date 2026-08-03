@@ -62,7 +62,7 @@ public class ArriveFreightPlanListener {
                 WayBillDTO wayBillDTO = transportFeign.getWayBillById(l);
                 //如果没有运单，异常
                 if(ObjectUtil.isEmpty(wayBillDTO)){
-                    throw new RuntimeException("系统异常，redis出现空数据");
+                    throw new MyException("运单有错误!");
                 }
                 OrderDTO orderDTO = orderFeign.getByOrderId(wayBillDTO.getOrderId());
 //                orderIdList.add(orderDTO.getId());
@@ -104,7 +104,7 @@ public class ArriveFreightPlanListener {
                 redisTemplate.opsForList().leftPush(key,freightDTO);
             }
         }catch(RuntimeException e){
-            log.error("消息出問題了:{}",e.getMessage());
+            throw new MyException("流轉物件邏輯出錯!"+e.getMessage());
         }
     }
 

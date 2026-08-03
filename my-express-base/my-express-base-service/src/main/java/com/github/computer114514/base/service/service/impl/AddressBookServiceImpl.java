@@ -13,7 +13,7 @@ import com.github.computer114514.base.service.mapper.AddressBookMapper;
 import com.github.computer114514.base.service.service.AddressBookService;
 import com.github.computer114514.common.dto.BaseInfoDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
-import com.github.computer114514.common.exception.MyException;
+import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.HolderUtil;
 import com.github.computer114514.common.vo.BasePageVO;
 import com.github.computer114514.user.api.feign.UserFeign;
@@ -60,11 +60,11 @@ public class AddressBookServiceImpl extends ServiceImpl<AddressBookMapper, Addre
 
         Integer isDefault = addressBookDTO.getIsDefault();
         if(isDefault!=0&&isDefault!=1){
-            throw new MyException(AddressBookExceptionEnum.IS_DEFAULT_ERROR);
+            throw new MyWebException(AddressBookExceptionEnum.IS_DEFAULT_ERROR);
         }
         UserBaseInfoDTO userDTO=userFeign.getByUserId(userId);
         if(ObjectUtil.isEmpty(userDTO)){
-            throw new MyException(AddressBookExceptionEnum.USER_NOT_FOUND);
+            throw new MyWebException(AddressBookExceptionEnum.USER_NOT_FOUND);
         }
         AddressBookEntity addressBookEntity = BeanUtil.copyProperties(addressBookDTO, AddressBookEntity.class);
         addressBookEntity.setCreateTime(LocalDateTime.now());
@@ -83,7 +83,7 @@ public class AddressBookServiceImpl extends ServiceImpl<AddressBookMapper, Addre
         Long userId = addressBookDTO.getUserId();
         boolean exists = exists(new LambdaUpdateWrapper<AddressBookEntity>().eq(AddressBookEntity::getId, id));
         if(!exists){
-            throw new MyException(AddressBookExceptionEnum.ADDRESS_BOOK_NOT_FOUND);
+            throw new MyWebException(AddressBookExceptionEnum.ADDRESS_BOOK_NOT_FOUND);
         }
         AddressBookEntity addressBookEntity = BeanUtil.copyProperties(addressBookDTO, AddressBookEntity.class);
         addressBookEntity.setCreateTime(LocalDateTime.now());
@@ -101,7 +101,7 @@ public class AddressBookServiceImpl extends ServiceImpl<AddressBookMapper, Addre
     public void delete(Long id) {
         boolean exists = exists(new LambdaUpdateWrapper<AddressBookEntity>().eq(AddressBookEntity::getId, id));
         if(!exists){
-            throw new MyException(AddressBookExceptionEnum.ADDRESS_BOOK_NOT_FOUND);
+            throw new MyWebException(AddressBookExceptionEnum.ADDRESS_BOOK_NOT_FOUND);
         }
         removeById(id);
     }

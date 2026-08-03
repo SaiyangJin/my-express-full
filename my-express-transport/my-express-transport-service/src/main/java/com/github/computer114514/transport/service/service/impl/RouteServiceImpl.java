@@ -4,12 +4,14 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
+import com.github.computer114514.common.dto.CoordinateDTO;
+import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.organ.api.feign.OrganFeign;
 import com.github.computer114514.organ.domain.dto.OrganDTO;
-import com.github.computer114514.transport.domain.dto.PointDTO;
 import com.github.computer114514.transport.domain.dto.RouteDTO;
 import com.github.computer114514.transport.service.entity.route.RouteEntity;
 import com.github.computer114514.transport.service.repository.RouteRepository;
+import com.github.computer114514.transport.service.service.MapService;
 import com.github.computer114514.transport.service.service.RouteService;
 import com.github.computer114514.transport.service.service.WayBillService;
 import jakarta.annotation.Resource;
@@ -32,7 +34,8 @@ public class RouteServiceImpl implements RouteService {
     private RouteRepository routeRepository;
     @Resource
     private MongoTemplate mongoTemplate;
-
+    @Resource
+    private MapService mapService;
     @Override
     public RouteDTO create(RouteDTO routeDTO) {
         //你这可以在前端校验啊，机构问题，如果不是营业部就返回不在营业范围，这是前端干的事情哦，不应该在rabbitmq的接受者干，因为不好返回错误给前端。
@@ -41,19 +44,16 @@ public class RouteServiceImpl implements RouteService {
         String orderId = routeDTO.getOrderId();
         //1,处理机构
         if(ObjectUtil.hasEmpty(startBid,endBid, orderId)){
-            throw new RuntimeException("参数错误!不得为空");
+            throw new MyException("创建路线参数错误!不得为空");
         }
         OrganDTO startOrganId = organFeign.getById(startBid);
         OrganDTO endOrganId = organFeign.getById(endBid);
         if(ObjectUtil.hasEmpty(startOrganId,endOrganId)){
-            throw new RuntimeException("订单找不到!");
+            throw new MyException("创建路线,机构找不到!");
         }
         List<Map<String, Object>> organList = routeRepository.findShortestPathNodes(startBid, endBid);
         if(organList.size()<3){
-            throw new RuntimeException("出现了规划不出来的情况!");
-        }
-        if(CollUtil.isEmpty(organList)){
-            throw new RuntimeException();
+            throw new MyException("出现了规划不出来的情况!");
         }
         //3,把存储之后的实体对象存入MongoDB(GeoStrLineString)
         RouteEntity routeEntity = new RouteEntity();
@@ -79,7 +79,7 @@ public class RouteServiceImpl implements RouteService {
 
         RouteDTO routeDTO1 = BeanUtil.copyProperties(routeEntity, RouteDTO.class);
         routeDTO1.setPointList(routeEntity.getLine().getCoordinates().stream().map(one->{
-            PointDTO pointDTO = new PointDTO();
+            CoordinateDTO pointDTO = new CoordinateDTO();
             pointDTO.setLongitude(one.getX());
             pointDTO.setLatitude(one.getY());
             return pointDTO;
@@ -98,6 +98,14 @@ public class RouteServiceImpl implements RouteService {
         if(ObjectUtil.isEmpty(routeEntity)){
             return null;
         }
-        return BeanUtil.copyProperties(routeEntity, RouteDTO.class);
+        RouteDTO routeDTO = BeanUtil.copyProperties(routeEntity, RouteDTO.class);
+        List<CoordinateDTO> list = routeEntity.getLine().getCoordinates().stream().map(one -> {
+            CoordinateDTO coordinateDTO = new CoordinateDTO();
+            coordinateDTO.setLongitude(one.getX());
+            coordinateDTO.setLatitude(one.getY());
+            return coordinateDTO;
+        }).toList();
+        routeDTO.setPointList(mapService.driverRoutePlan(list));
+        return routeDTO;
     }
 }

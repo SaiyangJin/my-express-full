@@ -15,7 +15,9 @@ public interface OrderService  {
 
     BasePageVO<OrderSimpleVO> getPage(OrderQueryTypeEnum type, OrderQueryRequestDTO orderQueryRequestDTO);
 
-    OrderDetailVO getDeatil(@NotNull(message = "请选择订单") String orderId);
+    OrderDetailVO getDetail(@NotNull(message = "请选择订单") String orderId);
 
     CancelOrderVO cancelOrder(@NotNull(message = "请选择订单") String orderId);
+
+    TrackVO getTrack(@NotNull(message = "请选择订单") String orderId);
 }

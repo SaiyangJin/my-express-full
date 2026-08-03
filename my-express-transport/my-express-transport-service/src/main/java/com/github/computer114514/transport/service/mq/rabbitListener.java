@@ -1,6 +1,8 @@
 package com.github.computer114514.transport.service.mq;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
+import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.transport.api.TransportFeign;
 import com.github.computer114514.transport.domain.dto.RouteDTO;
 import com.github.computer114514.transport.domain.dto.RouteMsgDTO;
@@ -22,7 +24,7 @@ public class rabbitListener {
         try {
             transportFeign.create(routeDTO);
         } catch (RuntimeException e) {
-            log.error("消息错误:{},消息内容:{}", e.getMessage(),routeMsgDTO);
+            throw new MyException(StrUtil.format("路线规划错误!消息错误:{},消息内容:{}",e.getMessage(),routeMsgDTO));
         }
     }
 }

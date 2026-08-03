@@ -11,6 +11,7 @@ import com.github.computer114514.admin.service.entity.AdminEntity;
 import com.github.computer114514.admin.service.mapper.AdminMapper;
 import com.github.computer114514.admin.service.service.AdminService;
 import com.github.computer114514.common.dto.BaseInfoDTO;
+import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.JwtUtils.JwtUtil;
 import com.github.computer114514.common.vo.BaseLoginVO;
@@ -57,8 +58,8 @@ public class AdminServiceImpl extends ServiceImpl<AdminMapper, AdminEntity> impl
         try {
             token = jwtUtil.generateToken(adminInfoDTO);
         } catch (Exception e) {
-            //7,token生成如果失败，直接抛异常，全局异常处理器处理后，返回给前端。
-            throw new RuntimeException(e);
+            //7,token生成如果失败，直接抛异常，全局异常处理器处理后。
+            throw new MyException("生成Token异常!错误信息:"+e.getMessage());
         }
         //8，封装最后的login vo返回
         BaseLoginVO<BaseInfoDTO> userLoginResponseDTO = new BaseLoginVO<>();

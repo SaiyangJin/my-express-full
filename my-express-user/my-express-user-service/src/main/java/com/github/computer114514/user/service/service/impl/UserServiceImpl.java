@@ -6,6 +6,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.digest.DigestUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.computer114514.common.enums.AuthExceptionEnum;
+import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.JwtUtils.JwtUtil;
 import com.github.computer114514.user.api.feign.UserFeign;
@@ -64,7 +65,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
             token = jwtUtil.generateToken(userBaseInfoDTO);
         } catch (Exception e) {
             //7,token生成如果失败，直接抛异常，全局异常处理器处理后，返回给前端。
-            throw new RuntimeException(e);
+            throw new MyException("生成Token异常!错误信息:"+e.getMessage());
         }
         //8，封装最后的login vo返回
         UserLoginResponseDTO userLoginResponseDTO = new UserLoginResponseDTO();

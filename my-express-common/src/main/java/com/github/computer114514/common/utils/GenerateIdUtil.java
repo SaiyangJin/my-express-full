@@ -3,6 +3,7 @@ package com.github.computer114514.common.utils;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
+import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.common.properties.TinyIdProperties;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Value;
@@ -49,7 +50,7 @@ public class GenerateIdUtil {
         try {
             response = HttpRequest.get(tinyIdProperties.getBaseUrl()).form(params).timeout(timeOut).execute();
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new MyException("tinyId生成Id错误!"+e.getMessage());
         }
         if(!response.isOk()){
             return "";
@@ -71,7 +72,7 @@ public class GenerateIdUtil {
         try {
             response = HttpRequest.post(tinyIdProperties.getBaseUrl()).form(params).timeout(timeOut).execute();
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new MyException("tinyId生成Id错误!"+e.getMessage());
         }
         if(!response.isOk()){
             return "";

@@ -2,6 +2,7 @@ package com.github.computer114514.transport.service.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.transport.api.TransportFeign;
 import com.github.computer114514.transport.domain.dto.TaskWaybillDTO;
 import com.github.computer114514.transport.service.entity.TaskWaybillEntity;
@@ -32,7 +33,7 @@ public class TaskWaybillImpl extends ServiceImpl<TaskWaybillMapper, TaskWaybillE
         //2,检查有无这个运单号,如果没有抛异常。
         boolean hasWaybill=wayBillService.has(waybillId);
         if(!hasWaybill){
-            throw new RuntimeException("无此运单!数据异常");
+            throw new MyException("无此运单!数据异常");
         }
         //3,构建实体加入。
         TaskWaybillEntity taskWaybillEntity = new TaskWaybillEntity();
