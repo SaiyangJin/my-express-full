@@ -32,8 +32,8 @@
 	const BASE_URL="http://localhost:8080";
 	
 	const loginForm=reactive({
-		account:"",
-		password:""
+		account:"my_J4T8Ve",
+		password:"123456"
 	})
 	//点击登录电钮
 	const onsubmit=async()=>{
