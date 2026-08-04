@@ -12,7 +12,8 @@ Page({
     },
     polyline:[],
     markers:[],
-    orderId:""
+    orderId:"",
+    trackCurrentInfoDTO:{}
   },
 
   /**
@@ -24,8 +25,9 @@ Page({
   },
   async drawMap(){
     const res=await api.get(`/user/order/track?orderId=${this.data.orderId}`)
-    console.log("res",res)
+    console.log("res",res);
     const routePoints = res.list;
+    this.setData({trackCurrentInfoDTO:res.trackCurrentInfoDTO})
     this.setData({center:this.centerCalculate(routePoints)})
     const polyline=[{
       points:routePoints,
@@ -35,12 +37,24 @@ Page({
     }];
     const markers=[{
       id:1,
-      latitude:32.0271,
-      longitude:120.8743,
+      latitude:this.data.trackCurrentInfoDTO.latitude??0,
+      longitude:this.data.trackCurrentInfoDTO.longitude??0,
       iconPath:'../../static/car.png',
       width:40,
       height:40,
-      anchor: { x: 0.5, y: 0.5 }
+      anchor: { x: 0.5, y: 0.5 },
+      callout: {
+        content: "目前到达: " + this.data.trackCurrentInfoDTO.curCityName + "\n下一站到达: " + this.data.trackCurrentInfoDTO.nextCityName,
+        color: "#333",
+        fontSize: 18,
+        bgColor: "#fff",
+        borderRadius: 8,
+        padding: 8,
+        borderColor: "#73af60",
+        borderWidth: 2,
+        display: 'ALWAYS',      // 常显，不点击也显示
+        // callout 没有 x/y 偏移，它默认就在图标正上方
+      }
     },{
       id:2,
       latitude:routePoints[0]?.latitude??32.0271,
@@ -55,7 +69,7 @@ Page({
         borderRadius:8,
         padding:3,
         borderColor:"#73af60",
-        borderWidth:1
+        borderWidth:1,
       }
     },{
       id:3,
