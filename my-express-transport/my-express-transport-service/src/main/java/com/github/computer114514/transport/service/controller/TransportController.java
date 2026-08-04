@@ -9,6 +9,7 @@ import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
 import com.github.computer114514.transport.service.service.MapService;
 import com.github.computer114514.transport.service.service.RouteService;
 import com.github.computer114514.transport.service.service.TransportService;
+import com.github.computer114514.transport.service.service.WayBillService;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -31,6 +32,8 @@ public class TransportController {
     private MapService mapService;
     @Resource
     private RouteService routeService;
+    @Resource
+    private WayBillService wayBillService;
 
     // ==================== 路线规划相关 ====================
 
@@ -97,4 +100,9 @@ public class TransportController {
             @RequestParam("list") @NotEmpty(message = "途径坐标不能为空！") List<CoordinateDTO> list) {
         return mapService.driverRoutePlan(list); // ⭐ 注意这里调用的是 mapService
     }
+
+    @GetMapping("/waybill/order-id/{orderId}")
+    WayBillDTO getWaybillByOrderId(@PathVariable("orderId") @NotNull(message="请输入订单Id！") String orderId){
+        return wayBillService.getWaybillByOrderId(orderId);
+    };
 }

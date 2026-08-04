@@ -1,5 +1,6 @@
 package com.github.computer114514.common.config;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.context.annotation.Bean;
@@ -25,6 +26,9 @@ public class RedisConfig {
         //==========================value序列化==============================//
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
+        objectMapper.activateDefaultTyping(    objectMapper.getPolymorphicTypeValidator(),
+                ObjectMapper.DefaultTyping.NON_FINAL,
+                JsonTypeInfo.As.PROPERTY);
         //后面需要子类的时候再序列化吧。
         GenericJackson2JsonRedisSerializer genericJackson2JsonRedisSerializer =
                 new GenericJackson2JsonRedisSerializer(objectMapper);

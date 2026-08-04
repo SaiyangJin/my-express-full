@@ -34,7 +34,6 @@ import com.github.computer114514.scope.api.feign.ScopeFeign;
 import com.github.computer114514.scope.domain.dto.OrganScopeDTO;
 import com.github.computer114514.transport.api.TransportFeign;
 import com.github.computer114514.transport.domain.dto.AmapGeoCodeResult;
-import io.seata.spring.annotation.GlobalTransactional;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.github.computer114514.common.constant.RabbitMqConstant;
 import com.github.computer114514.common.exception.MyException;
+import com.github.computer114514.common.rabbit.CacheRemoveMsgDTO;
 import com.github.computer114514.courier.domain.dto.task.DispatchTaskMsgDTO;
 import com.github.computer114514.courier.domain.enums.CourierTaskTypeEnum;
 
@@ -21,6 +22,7 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
@@ -102,6 +104,13 @@ public class ArriveFreightPlanListener {
                 //2.4构建key塞入redis
                 String key = "freight" +":"+ organId + ":" + wayBillDTO.getNextOrganId();
                 redisTemplate.opsForList().leftPush(key,freightDTO);
+
+                //2.5删除对应运单对应order的轨迹缓存
+                CacheRemoveMsgDTO cacheRemoveMsgDTO = new CacheRemoveMsgDTO();
+                cacheRemoveMsgDTO.setCacheNames("track_cache");
+                cacheRemoveMsgDTO.setKey(orderDTO.getId());
+                rabbitTemplate.convertAndSend(RabbitMqConstant.CACHE_REMOVE_FANOUT,"",cacheRemoveMsgDTO);
+//                @Cacheable(cacheNames = "track_cache",key = "#orderId")
             }
         }catch(RuntimeException e){
             throw new MyException("流轉物件邏輯出錯!"+e.getMessage());

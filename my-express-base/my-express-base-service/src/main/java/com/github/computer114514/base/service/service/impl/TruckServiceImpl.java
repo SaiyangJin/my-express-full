@@ -16,7 +16,7 @@ import com.github.computer114514.common.dto.BasePageRequestDTO;
 import com.github.computer114514.base.service.entity.TruckEntity;
 import com.github.computer114514.base.service.mapper.TruckMapper;
 import com.github.computer114514.common.exception.MyWebException;
-import com.github.computer114514.common.rabbit.CaffeineRemoveMsgDTO;
+import com.github.computer114514.common.rabbit.CacheRemoveMsgDTO;
 import com.github.computer114514.courier.api.feign.CourierFeign;
 import com.github.computer114514.courier.domain.dto.courier.CourierDTO;
 import jakarta.annotation.Resource;
@@ -29,7 +29,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -53,7 +52,7 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
         TruckEntity entity = new TruckEntity();
         BeanUtils.copyProperties(truckDTO, entity);
         // 注意：createTime, updateTime, isDeleted 由 MyBatis-Plus 自动填充或数据库默认值处理
-        entity.setStatus1(TruckStatusEnum.RELAX);
+        entity.setStatus(TruckStatusEnum.RELAX);
         entity.setNextOrganId(null);
         // 3. 插入数据库
         save(entity);
@@ -76,10 +75,10 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
         TruckEntity entity = new TruckEntity();
         BeanUtils.copyProperties(truckDTO, entity);
 
-        CaffeineRemoveMsgDTO caffeineRemoveMsgDTO = new CaffeineRemoveMsgDTO();
-        caffeineRemoveMsgDTO.setKey(truckDTO.getId().toString());
-        caffeineRemoveMsgDTO.setCacheNames("truck");
-        rabbitTemplate.convertAndSend(RabbitMqConstant.CAFFEINE_REMOVE_FANOUT,"",caffeineRemoveMsgDTO);
+        CacheRemoveMsgDTO cacheRemoveMsgDTO = new CacheRemoveMsgDTO();
+        cacheRemoveMsgDTO.setKey(truckDTO.getId().toString());
+        cacheRemoveMsgDTO.setCacheNames("truck");
+        rabbitTemplate.convertAndSend(RabbitMqConstant.CACHE_REMOVE_FANOUT,"", cacheRemoveMsgDTO);
         truckMapper.updateById(entity);
     }
 
@@ -138,7 +137,7 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
             return null;
         }
         lambdaUpdate().eq(TruckEntity::getId,truckEntity.getId())
-                .set(TruckEntity::getStatus1,TruckStatusEnum.TRANSPORTING).update();
+                .set(TruckEntity::getStatus,TruckStatusEnum.TRANSPORTING).update();
         return BeanUtil.copyProperties(truckEntity,TruckDTO.class);
     }
 
@@ -162,7 +161,7 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
     @Transactional
     public void setTruckStatus(Long truckId, TruckStatusEnum truckStatusEnum) {
         lambdaUpdate().eq(TruckEntity::getId,truckId)
-                .set(TruckEntity::getStatus1,truckStatusEnum)
+                .set(TruckEntity::getStatus,truckStatusEnum)
                 .update();
     }
 

@@ -79,7 +79,7 @@ public class DriverController {
     @Transactional
     public void setDriverStatus(
             @RequestParam("driverId") @NotNull(message = "司机ID不能为空") Long driverId,
-            @RequestParam("status") @NotNull(message = "状态不能为空") DriverStatusEnum driverStatusEnum) {
+            @RequestParam("driverStatusEnum") @NotNull(message = "状态不能为空") DriverStatusEnum driverStatusEnum) {
         driverService.setDriverStatus(driverId, driverStatusEnum);
     }
 

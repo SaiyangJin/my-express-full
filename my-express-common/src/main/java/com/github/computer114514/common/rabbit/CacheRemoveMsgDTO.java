@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class CaffeineRemoveMsgDTO {
+public class CacheRemoveMsgDTO {
     private String cacheNames;
     private String key;
 }

@@ -69,19 +69,19 @@ public class GlobalExceptionHandler {
     }
 
 
-//    @ExceptionHandler({FeignException.class, DecodeException.class})
-//    public ResponseEntity<Void> handleDecodeException(Exception e){
-//        Throwable cause = e.getCause();
-//        if(cause instanceof MyWebException myWebException){
-//            log.warn("业务异常：{}", myWebException.getMsg());
-//            return ResponseEntity.error(myWebException.getMsg(),myWebException.getCode());
-//        }
-//        if(cause instanceof MyException myException){
-//            log.warn("业务异常：{}", myException.getMsg());
-//            return ResponseEntity.error(myException.getMsg(),myException.getCode());
-//        }
-//        throw new RuntimeException("系统错误");
-//    }
+    @ExceptionHandler({FeignException.class, DecodeException.class})
+    public ResponseEntity<Void> handleDecodeException(Exception e){
+        Throwable cause = e.getCause();
+        if(cause instanceof MyWebException myWebException){
+            log.warn("业务异常：{}", myWebException.getMsg());
+            return ResponseEntity.error(myWebException.getMsg(),myWebException.getCode());
+        }
+        if(cause instanceof MyException myException){
+            log.warn("系统异常：{}", myException.getMsg());
+            return ResponseEntity.error(myException.getMsg(),myException.getCode());
+        }
+        throw new RuntimeException("系统错误");
+    }
 
 //    @ExceptionHandler(ConverterException.class)
 //    public ResponseEntity<Void> handleConverterException(ConverterException e){

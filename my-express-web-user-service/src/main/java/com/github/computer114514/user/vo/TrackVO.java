@@ -10,4 +10,5 @@ public class TrackVO {
     private List<CoordinateDTO> list;
     private String startCityName;
     private String endCityName;
+    private TrackCurrentInfoVO trackCurrentInfoDTO;
 }

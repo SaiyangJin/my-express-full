@@ -120,7 +120,6 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
     }
 
     @Override
-    @Cacheable(cacheNames = "waybillById",key="#waybillId")
     public WayBillDTO getWaybillById(Long waybillId) {
         return BeanUtil.copyProperties(lambdaQuery().eq(WaybillEntity::getId, waybillId).one(), WayBillDTO.class);
     }
@@ -256,6 +255,11 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
             longs.add(orderDTO.getId());
         });
         orderFeign.setOrderStatusList(longs, OrderStatusEnum.TRANSPORTING);
+    }
+
+    @Override
+    public WayBillDTO getWaybillByOrderId(String orderId) {
+        return BeanUtil.copyProperties(lambdaQuery().eq(WaybillEntity::getOrderId, orderId).one(), WayBillDTO.class);
     }
 
 

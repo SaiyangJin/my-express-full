@@ -3,6 +3,7 @@ package com.github.computer114514.transport.service.service;
 import com.github.computer114514.transport.domain.dto.RouteDTO;
 import com.github.computer114514.transport.domain.dto.WayBillDTO;
 import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
 
@@ -19,4 +20,5 @@ public interface WayBillService {
 
     void setWaybillStatusList(List<Long> list, WaybillStatusEnum waybillStatusEnum);
 
+    WayBillDTO getWaybillByOrderId(@NotNull(message="请输入订单Id！") String orderId);
 }

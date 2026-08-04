@@ -70,4 +70,7 @@ public interface TransportFeign {
 
     @GetMapping("/transport/map/driverRoutePlan")
      List<CoordinateDTO> driverRoutePlan(@RequestParam("list") List<CoordinateDTO> list);
+
+    @GetMapping("/transport/waybill/order-id/{orderId}")
+    WayBillDTO getWaybillByOrderId(@PathVariable("orderId") String orderId);
 }
