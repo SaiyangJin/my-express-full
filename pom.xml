@@ -70,6 +70,7 @@
         <version-hutool>5.8.39</version-hutool>
         <version-slf4j>2.0.17</version-slf4j>
         <version-aliyun-oss>3.17.4</version-aliyun-oss>
+        <version-nacos-config>2023.0.1.0</version-nacos-config>
     </properties>
 
     <dependencies>
@@ -92,6 +93,7 @@
             <artifactId>lombok</artifactId>
             <version>${version-lombok}</version>
         </dependency>
+
 
     </dependencies>
     <dependencyManagement>
@@ -140,6 +142,10 @@
                 <groupId>com.aliyun.oss</groupId>
                 <artifactId>aliyun-sdk-oss</artifactId>
                 <version>${version-aliyun-oss}</version> <!-- 请检查阿里云官网获取最新兼容版本 -->
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
             </dependency>
         </dependencies>
     </dependencyManagement>

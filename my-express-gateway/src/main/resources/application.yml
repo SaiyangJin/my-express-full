@@ -37,6 +37,8 @@ spring:
             allowedMethods: "*"
             allowedHeaders: "*"
             allowCredentials: true
+      httpclient:
+        response-timeout: 10s
 jwt:
   secretKey: ${jwt.secretKey}
   expireTime: 3600000
