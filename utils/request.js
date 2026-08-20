@@ -33,7 +33,7 @@ const request={
 		return await uni.request({
 						url:BASE_URL+url,
 						method:"GET",
-						timeout:"3000",
+						timeout:"15000",
 						data:data,
 						header
 					});
@@ -43,7 +43,7 @@ const request={
 		return await uni.request({
 						url:BASE_URL+url,
 						method:"POST",
-						timeout:"3000",
+						timeout:"15000",
 						data:data,
 						header
 					});
