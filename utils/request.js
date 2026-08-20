@@ -15,6 +15,7 @@ export const request = async (options) => {
         url: BASE_URL + url,
         method: method.toUpperCase(),
         data: data,
+        timeout: 15000,
         header: {
           'Content-Type': 'application/json',
           'Authorization': token ? `Bearer ${token}` : ''
