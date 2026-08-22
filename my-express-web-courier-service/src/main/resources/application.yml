@@ -1,6 +1,10 @@
 server:
   port: 8100
 spring:
+  config:
+    import:
+      - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:mybatis-plus-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
   application:
     name: courier-web-service
   profiles:
@@ -9,8 +13,8 @@ spring:
   cloud:
     nacos:
       server-addr: 127.0.0.1:8848 # Nacos Server 地址
-      username: ${spring.nacos.username}
-      password: ${spring.nacos.password}
+      username: nacos
+      password: nacos
 jwt:
   secretKey: ${jwt.secretKey}
   expireTime: 3600000

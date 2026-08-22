@@ -1,6 +1,10 @@
 server:
   port: 8105
 spring:
+  config:
+    import:
+      - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:mybatis-plus-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
   profiles:
     active: local
   datasource:
@@ -18,8 +22,3 @@ spring:
 jwt:
   secretKey: ${jwt.secretKey}
   expireTime: 3600000
-mybatis-plus:
-  configuration:
-    map-understore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
-  type-enums-package: com.github.computer114514.enums  # 👈 枚举包路径

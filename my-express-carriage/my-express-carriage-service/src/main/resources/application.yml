@@ -1,6 +1,10 @@
 server:
   port: 8092
 spring:
+  config:
+    import:
+      - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:mybatis-plus-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
   profiles:
     active: local
   datasource:
@@ -13,10 +17,5 @@ spring:
   cloud:
     nacos:
       server-addr: 127.0.0.1:8848 # Nacos Server 地址
-      username: ${spring.nacos.username}
-      password: ${spring.nacos.password}
-mybatis-plus:
-  configuration:
-    map-understore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
-  type-enums-package: com.github.computer114514.enums  # 👈 枚举包路径
+      username: nacos
+      password: nacos

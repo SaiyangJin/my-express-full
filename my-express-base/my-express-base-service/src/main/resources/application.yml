@@ -1,6 +1,16 @@
 server:
   port: 8107
 spring:
+  config:
+    import:
+      - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:mybatis-plus-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:neo4j-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848 # Nacos Server 地址
+      username: nacos
+      password: nacos
   profiles:
     active: local
   datasource:
@@ -10,21 +20,6 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
   application:
     name: base-service
-  neo4j:
-    url: bolt://localhost:7687
-    authentication:
-      username: ${spring.neo4j.authentication.username}
-      password: ${spring.neo4j.authentication.password}
-  cloud:
-    nacos:
-      server-addr: 127.0.0.1:8848 # Nacos Server 地址
-      username: nacos
-      password: nacos
-mybatis-plus:
-  configuration:
-    map-understore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
-  type-enums-package: com.github.computer114514.enums  # 👈 枚举包路径
 seata:
   enabled: true
   tx-service-group: base_group # 事务组名称，自定义
@@ -38,13 +33,7 @@ seata:
       namespace: ""
       group: DEFAULT_GROUP
       application: seata-server # TC在Nacos中的服务名
-      username: ${spring.nacos.username}
-      password: ${spring.nacos.password}
+      username: nacos
+      password: nacos
   config:
     type: file
-#    nacos:
-#      server-addr: 127.0.0.1:8848
-#      namespace: ""
-#      group: DEFAULT_GROUP
-#      username: ${spring.nacos.username}
-#      password: ${spring.nacos.password}

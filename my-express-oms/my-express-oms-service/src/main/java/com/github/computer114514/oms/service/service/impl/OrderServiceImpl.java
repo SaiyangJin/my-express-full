@@ -35,6 +35,7 @@ import com.github.computer114514.scope.domain.dto.OrganScopeDTO;
 import com.github.computer114514.transport.api.TransportFeign;
 import com.github.computer114514.transport.domain.dto.AmapGeoCodeResult;
 import jakarta.annotation.Resource;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,6 +58,8 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
     private CarriageFeign carriageFeign;
     @Resource
     private HolderUtil<BaseInfoDTO> holderUtil;
+    @Resource
+    private TestServiceImpl testService;
     @Override
 //    @GlobalTransactional(name = "oms-save")
     @Transactional
@@ -222,6 +225,10 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
         Integer firstWeight = freightRule.getFirstWeight();
         Integer additionalWeight = freightRule.getAdditionalWeight();
         Integer additionalPrice = freightRule.getAdditionalPrice();
+
+        //测试@Async
+        testService.sleep();
+
         if(finalWeight< firstWeight){
             return firstPrice;
         }else{
@@ -230,6 +237,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
         }
 
     }
+
 
     @Override
     public BasePageVO<OrderDTO> getPage(OrderQueryTypeEnum type,OrderQueryRequestDTO orderQueryRequestDTO) {

@@ -20,5 +20,4 @@ public class FreightRuleServiceImpl extends ServiceImpl<FreightRuleMapper, Freig
                 .one();
         return BeanUtil.copyProperties(freightRuleEntity, FreightRuleDTO.class);
     }
-
 }

@@ -71,6 +71,9 @@
         <version-slf4j>2.0.17</version-slf4j>
         <version-aliyun-oss>3.17.4</version-aliyun-oss>
         <version-nacos-config>2023.0.1.0</version-nacos-config>
+        <version-spring-cloud>2023.0.1</version-spring-cloud>
+        <version-feign-okhttp>13.5</version-feign-okhttp>
+        <version-spring-cloud-loadbalancer>4.1.2</version-spring-cloud-loadbalancer>
     </properties>
 
     <dependencies>
@@ -106,14 +109,14 @@
             <dependency>
                 <groupId>org.springframework.cloud</groupId>
                 <artifactId>spring-cloud-dependencies</artifactId>
-                <version>2023.0.1</version>
+                <version>${version-spring-cloud}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
             <dependency>
                 <groupId>com.alibaba.cloud</groupId>
                 <artifactId>spring-cloud-alibaba-dependencies</artifactId>
-                <version>2023.0.1.0</version>
+                <version>${version-nacos-config}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -146,6 +149,17 @@
             <dependency>
                 <groupId>com.alibaba.cloud</groupId>
                 <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+                <version>${version-nacos-config}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.openfeign</groupId>
+                <artifactId>feign-okhttp</artifactId>
+                <version>${version-feign-okhttp}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+                <version>${version-spring-cloud-loadbalancer}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

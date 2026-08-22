@@ -1,6 +1,9 @@
 server:
   port: 8080
 spring:
+  config:
+    import:
+      - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
   profiles:
     active: local
   application:
@@ -8,8 +11,8 @@ spring:
   cloud:
     nacos:
       server-addr: 127.0.0.1:8848 # Nacos Server 地址
-      username: ${spring.nacos.username}
-      password: ${spring.nacos.password}
+      username: nacos
+      password: nacos
     gateway:
       routes:
         - id: manager-web-service-route
@@ -50,4 +53,3 @@ logging:
     reactor.netty.http.client: ERROR
     # 开启负载均衡器日志（排查找不到服务实例问题时开启）
     org.springframework.cloud.loadbalancer: ERROR
-

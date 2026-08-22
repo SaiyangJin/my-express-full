@@ -1,32 +1,26 @@
 spring:
+  config:
+    import:
+      - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:mybatis-plus-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:redis-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:mongo-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:neo4j-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
   profiles:
     active: local
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+      username: nacos
+      password: nacos
   datasource:
     url: jdbc:mysql://localhost:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8
     username: ${spring.datasource.username}
     password: ${spring.datasource.username}
     driver-class-name: com.mysql.cj.jdbc.Driver
-  neo4j:
-    url: bolt://localhost:7687
-    authentication:
-      username: ${spring.neo4j.authentication.username}
-      password: ${spring.neo4j.authentication.password}
-  data:
-    mongodb:
-      uri: mongodb://localhost:27017/my_express
-  redis:
-    host: localhost
-    port: 6379
-    database: 0
-    password: 123456
 jwt:
   secretKey: ${jwt.secretKey}
   expireTime: 3600000
-mybatis-plus:
-  configuration:
-    map-understore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
-  type-enums-package: com.github.computer114514.enums  # 👈 枚举包路径
 tiny-id:
   baseUrl: "http://localhost:9999/tinyid/id/nextIdSimple"
 logging:

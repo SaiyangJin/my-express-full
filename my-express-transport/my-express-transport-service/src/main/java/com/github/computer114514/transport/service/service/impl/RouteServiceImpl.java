@@ -77,6 +77,7 @@ public class RouteServiceImpl implements RouteService {
         //4，存入数据库
         mongoTemplate.save(routeEntity);
 
+//          返回规划出来的路线
         RouteDTO routeDTO1 = BeanUtil.copyProperties(routeEntity, RouteDTO.class);
         routeDTO1.setPointList(routeEntity.getLine().getCoordinates().stream().map(one->{
             CoordinateDTO pointDTO = new CoordinateDTO();

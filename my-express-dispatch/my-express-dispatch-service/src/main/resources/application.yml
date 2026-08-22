@@ -2,15 +2,19 @@
 server:
   port: 8104
 spring:
+  config:
+    import:
+      - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:mybatis-plus-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
   profiles:
     active: local
   application:
     name: dispatch-service
   cloud:
     nacos:
-      server-addr: 127.0.0.1:8848 # Nacos Server 地址
-      username: ${spring.nacos.username}
-      password: ${spring.nacos.password}
+      server-addr: 127.0.0.1:8848
+      username: nacos
+      password: nacos
 xxl:
   job:
     admin:
