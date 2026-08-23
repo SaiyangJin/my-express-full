@@ -30,7 +30,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MyException.class)
     public ResponseEntity<Void> handleMyException(MyException e){
-        log.warn("捕获到系统异常:错误代码:{},错误信息:{}", e.getCode(),e.getMsg());
+        log.error("捕获到系统异常:错误代码:{},错误信息:{}", e.getCode(),e.getMsg());
         return ResponseEntity.error("系统错误~该死的程序员编写的系统又出BIG了",500);
     }
 
