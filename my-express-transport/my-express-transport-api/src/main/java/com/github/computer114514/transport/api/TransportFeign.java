@@ -1,10 +1,7 @@
 package com.github.computer114514.transport.api;
 
 import com.github.computer114514.common.dto.CoordinateDTO;
-import com.github.computer114514.transport.domain.dto.AmapGeoCodeResult;
-import com.github.computer114514.transport.domain.dto.RouteDTO;
-import com.github.computer114514.transport.domain.dto.TaskWaybillDTO;
-import com.github.computer114514.transport.domain.dto.WayBillDTO;
+import com.github.computer114514.transport.domain.dto.*;
 import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
 import jakarta.validation.constraints.NotEmpty;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -73,4 +70,8 @@ public interface TransportFeign {
 
     @GetMapping("/transport/waybill/order-id/{orderId}")
     WayBillDTO getWaybillByOrderId(@PathVariable("orderId") String orderId);
+
+    //这时候，输入
+    @GetMapping("/transport/getWaybillBatch")
+    List<WayBillDTO> getBatch(@RequestParam("waybillIdList") List<Long> waybillIdLIst);
 }

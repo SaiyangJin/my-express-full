@@ -1,4 +1,4 @@
-package com.github.computer114514.courier.contoller;
+package com.github.computer114514.courier.controller;
 
 import com.github.computer114514.common.entity.ResponseEntity;
 import com.github.computer114514.courier.service.CourierService;

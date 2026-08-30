@@ -105,4 +105,9 @@ public class TransportController {
     WayBillDTO getWaybillByOrderId(@PathVariable("orderId") @NotNull(message="请输入订单Id！") String orderId){
         return wayBillService.getWaybillByOrderId(orderId);
     };
+
+    @GetMapping("/getWaybillBatch")
+    List<WayBillDTO> getBatch(@RequestParam("waybillIdList") List<Long> waybillIdList) {
+        return transportService.getBatch(waybillIdList);
+    }
 }

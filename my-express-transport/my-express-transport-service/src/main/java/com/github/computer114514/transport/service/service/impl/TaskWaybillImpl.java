@@ -63,6 +63,5 @@ public class TaskWaybillImpl extends ServiceImpl<TaskWaybillMapper, TaskWaybillE
                 .eq(TaskWaybillEntity::getTaskId, taskId)
                 .select(TaskWaybillEntity::getWaybillId)
                 .list().stream().map(one->BeanUtil.copyProperties(one, TaskWaybillDTO.class)).toList();
-
     }
 }

@@ -262,5 +262,12 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
         return BeanUtil.copyProperties(lambdaQuery().eq(WaybillEntity::getOrderId, orderId).one(), WayBillDTO.class);
     }
 
+    @Override
+    public List<WayBillDTO> getBatch(List<Long> waybillIdList) {
+        return lambdaQuery().in(WaybillEntity::getId, waybillIdList).list().stream()
+                .map(one->BeanUtil.copyProperties(one,WayBillDTO.class))
+                .toList();
+    }
+
 
 }

@@ -30,6 +30,7 @@ import com.github.computer114514.driver.service.mapper.TransportTaskMapper;
 import com.github.computer114514.driver.service.service.TransportTaskService;
 import com.github.computer114514.organ.api.feign.OrganFeign;
 import com.github.computer114514.transport.api.TransportFeign;
+import com.github.computer114514.transport.domain.dto.FreightDTO;
 import com.github.computer114514.transport.domain.dto.TaskWaybillDTO;
 import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
 import io.seata.spring.annotation.GlobalTransactional;
@@ -41,6 +42,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, TransportTaskEntity>implements TransportTaskService {
@@ -56,8 +58,8 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
     private RabbitTemplate rabbitTemplate;
     @Resource
     private HolderUtil<BaseInfoDTO> holderUtil;
-
-
+    @Resource
+    private TransportTaskMapper transportTaskMapper;
     @Resource
     private TransportFeign transportFeign;
 
@@ -219,5 +221,13 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
         BaseInfoDTO driverBaseInfoDTO = holderUtil.get();
         driverFeign.setDriverStatus(driverBaseInfoDTO.getId(),DriverStatusEnum.RELAX);
         baseFeign.setTruckStatus(transportTaskEntity.getTruckId(), TruckStatusEnum.RELAX);
+    }
+
+    @Override
+    public List<FreightDTO> getBatch(List<Long> waybillIdList) {
+        //调用mp的batch方法，然后再BeanUtil一下。
+        return transportTaskMapper.selectByIds(waybillIdList).stream()
+                .map(one -> BeanUtil.copyProperties(one, FreightDTO.class))
+                .collect(Collectors.toList());
     }
 }

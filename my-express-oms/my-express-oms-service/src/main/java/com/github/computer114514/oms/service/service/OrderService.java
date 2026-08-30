@@ -28,4 +28,6 @@ public interface OrderService {
     OrderDTO getDetail(String orderId);
 
     CancelOrderDTO cancelOrder(@NotNull(message = "请选择订单") String orderId);
+
+    List<OrderDTO> getBatch(List<String> orderIdList);
 }

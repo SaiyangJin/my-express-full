@@ -80,6 +80,12 @@
             <artifactId>my-express-dispatch-service</artifactId>
             <version>1.0-SNAPSHOT</version>
         </dependency>
+        <!-- 种子数据程序需要订单实体与 Mapper -->
+        <dependency>
+            <groupId>com.github.computer114514</groupId>
+            <artifactId>my-express-oms-service</artifactId>
+            <version>1.0-SNAPSHOT</version>
+        </dependency>
     </dependencies>
 
 </project>

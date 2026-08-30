@@ -44,7 +44,7 @@ public class AddressBookServiceImpl extends ServiceImpl<AddressBookMapper, Addre
 
         Page<AddressBookEntity> page = page(addressBookEntityPage, queryWrapper);
 
-
+        int temp=0;
 
         BasePageVO<AddressBookDTO> addressBookDTOBasePageVO = new BasePageVO<>();
         addressBookDTOBasePageVO

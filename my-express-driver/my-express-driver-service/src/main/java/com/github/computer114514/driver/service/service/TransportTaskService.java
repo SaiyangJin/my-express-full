@@ -5,6 +5,9 @@ import com.github.computer114514.driver.domain.dto.TransportTaskArriveDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskStartTransportDTO;
 import com.github.computer114514.driver.domain.enums.DriverQueryTypeEnum;
+import com.github.computer114514.transport.domain.dto.FreightDTO;
+
+import java.util.List;
 
 public interface TransportTaskService {
     //分配运输任务
@@ -24,4 +27,6 @@ public interface TransportTaskService {
     void arrive(TransportTaskArriveDTO transportTaskArriveDTO);
 
     void comeBackRegistry(Long taskId);
+
+    List<FreightDTO> getBatch(List<Long> waybillIdList);
 }

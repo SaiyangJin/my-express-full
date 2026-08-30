@@ -15,5 +15,5 @@ spring:
       username: nacos
       password: nacos
 jwt:
-  secretKey: ${jwt.secretKey}
+  secretKey: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
   expireTime: 3600000

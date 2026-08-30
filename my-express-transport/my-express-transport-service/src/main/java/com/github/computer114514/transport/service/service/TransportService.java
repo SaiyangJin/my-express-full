@@ -31,4 +31,6 @@ public interface TransportService {
     List<TaskWaybillDTO> getFreightListByTaskId(Long taskId);
 
     AmapGeoCodeResult geoCode(String address);
+
+    List<WayBillDTO> getBatch(List<Long> waybillIdList);
 }

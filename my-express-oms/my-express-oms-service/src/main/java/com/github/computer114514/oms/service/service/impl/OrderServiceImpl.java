@@ -305,6 +305,11 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
     }
 
     @Override
+    public List<OrderDTO> getBatch(List<String> orderIdList) {
+        return lambdaQuery().in(OrderEntity::getId, orderIdList).list().stream().map(this::toDTO).toList();
+    }
+
+    @Override
     public void setOrderStatus(String orderId, OrderStatusEnum orderStatusEnum) {
         lambdaUpdate()
                 .set(OrderEntity::getStatus,orderStatusEnum)

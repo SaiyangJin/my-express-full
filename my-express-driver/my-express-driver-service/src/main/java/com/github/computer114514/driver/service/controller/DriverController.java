@@ -8,6 +8,7 @@ import com.github.computer114514.driver.domain.enums.DriverQueryTypeEnum;
 import com.github.computer114514.driver.domain.enums.DriverStatusEnum;
 import com.github.computer114514.driver.service.service.DriverService;
 import com.github.computer114514.driver.service.service.TransportTaskService;
+import com.github.computer114514.transport.domain.dto.FreightDTO;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -25,8 +26,7 @@ public class DriverController {
     @Resource
     private DriverService driverService;
 
-    @Resource
-    private TransportTaskService transportTaskService;
+
 
     // ==================== 司机管理相关 ====================
 
@@ -83,49 +83,5 @@ public class DriverController {
         driverService.setDriverStatus(driverId, driverStatusEnum);
     }
 
-    // ==================== 运输任务相关 ====================
 
-    @PostMapping("/task/dispatch")
-    public Long dispatchTransportTask(@RequestBody @Valid TransportTaskDTO transportTaskDTO) {
-        return transportTaskService.dispatchTransportTask(transportTaskDTO);
-    }
-
-    @GetMapping("/task/{taskId}")
-    public TransportTaskDTO getById(@PathVariable("taskId") long taskId) {
-        return transportTaskService.getById(taskId);
-    }
-
-    @GetMapping("/task/has")
-    public boolean hasTask(@RequestParam("taskId") long taskId) {
-        return transportTaskService.hasTask(taskId);
-    }
-
-    @GetMapping("/task/page")
-    public BasePageDTO<TransportTaskDTO> getPage(
-            @RequestParam("pageNum") @NotNull(message = "页码不能为空") Integer pageNum,
-            @RequestParam("pageSize") @NotNull(message = "每页数量不能为空") Integer pageSize,
-            @RequestParam("type") @NotNull(message = "查询类型不能为空") DriverQueryTypeEnum driverQueryTypeEnum) {
-        return transportTaskService.getPage(pageNum, pageSize, driverQueryTypeEnum);
-    }
-
-    @GetMapping("/task/detail/{taskId}")
-    public TransportTaskDTO getTransportTaskDetail(
-            @PathVariable("taskId") @NotNull(message = "任务ID不能为空") Long taskId) {
-        return transportTaskService.getTransportTaskDetail(taskId);
-    }
-
-    @PostMapping("/task/start")
-    public void startTransport(@RequestBody @Valid TransportTaskStartTransportDTO transportTaskStartTransportDTO) {
-        transportTaskService.startTransport(transportTaskStartTransportDTO);
-    }
-
-    @PostMapping("/task/arrive")
-    public void arrive(@RequestBody @Valid TransportTaskArriveDTO transportTaskArriveDTO) {
-        transportTaskService.arrive(transportTaskArriveDTO);
-    }
-
-    @PostMapping("/task/comeback")
-    public void comeBackRegistry(@RequestParam("taskId") @NotNull(message = "任务ID不能为空") Long taskId) {
-        transportTaskService.comeBackRegistry(taskId);
-    }
 }

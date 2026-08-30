@@ -3,6 +3,7 @@ package com.github.computer114514.web.driver.controller;
 import com.github.computer114514.common.entity.ResponseEntity;
 import com.github.computer114514.common.vo.BasePageVO;
 import com.github.computer114514.driver.domain.enums.DriverQueryTypeEnum;
+import com.github.computer114514.transport.domain.dto.FreightDTO;
 import com.github.computer114514.web.driver.service.TransportTaskService;
 import com.github.computer114514.web.driver.vo.TransportTaskArriveVO;
 import com.github.computer114514.web.driver.vo.TransportTaskDetailVO;
@@ -13,6 +14,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/driver/task")

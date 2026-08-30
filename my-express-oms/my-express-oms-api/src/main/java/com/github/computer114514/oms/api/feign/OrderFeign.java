@@ -4,6 +4,7 @@ import com.github.computer114514.common.vo.BasePageVO;
 import com.github.computer114514.oms.domain.dto.*;
 import com.github.computer114514.oms.domain.enums.OrderQueryTypeEnum;
 import com.github.computer114514.oms.domain.enums.OrderStatusEnum;
+import jakarta.validation.constraints.NotEmpty;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.cloud.openfeign.SpringQueryMap;
 import org.springframework.web.bind.annotation.*;
@@ -47,4 +48,7 @@ public interface OrderFeign {
 
     @PostMapping("/order/cancelOrder/{id}")
     CancelOrderDTO cancelOrder(@PathVariable("id") String orderId);
+
+    @GetMapping("/order/getByOrderIds")
+    List<OrderDTO> getBatch(@NotEmpty(message = "订单ID列表不能为空") @RequestParam List<String> orderIdList);
 }

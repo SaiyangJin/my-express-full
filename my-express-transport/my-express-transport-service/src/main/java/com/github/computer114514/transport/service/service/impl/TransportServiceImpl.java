@@ -76,4 +76,9 @@ private TransportFeign transportFeign;
     public AmapGeoCodeResult geoCode(String address) {
         return transportFeign.geoCode(address);
     }
+
+    @Override
+    public List<WayBillDTO> getBatch(List<Long> waybillIdList) {
+        return wayBillService.getBatch(waybillIdList);
+    }
 }

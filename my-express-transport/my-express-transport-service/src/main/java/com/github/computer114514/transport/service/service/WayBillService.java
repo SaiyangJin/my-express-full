@@ -21,4 +21,6 @@ public interface WayBillService {
     void setWaybillStatusList(List<Long> list, WaybillStatusEnum waybillStatusEnum);
 
     WayBillDTO getWaybillByOrderId(@NotNull(message="请输入订单Id！") String orderId);
+
+    List<WayBillDTO> getBatch(List<Long> waybillIdList);
 }

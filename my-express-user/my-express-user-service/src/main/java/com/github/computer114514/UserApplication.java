@@ -3,9 +3,11 @@ package com.github.computer114514;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.openfeign.EnableFeignClients;
+import org.springframework.context.annotation.ComponentScan;
 
-@EnableFeignClients
+ @EnableFeignClients
 @SpringBootApplication
+@ComponentScan({"com.github.computer114514.user", "com.github.computer114514.common"})
 public class UserApplication {
     public static void main(String[] args) {
         SpringApplication.run(UserApplication.class, args);

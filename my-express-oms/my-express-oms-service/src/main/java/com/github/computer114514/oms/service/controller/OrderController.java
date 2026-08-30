@@ -80,4 +80,8 @@ public class OrderController {
     CancelOrderDTO cancelOrder(@PathVariable("id") @NotNull(message = "请选择订单") @Parameter(required = true) String orderId){
         return orderService.cancelOrder(orderId);
     }
+    @GetMapping("/getByOrderIds")
+    List<OrderDTO> getBatch(@RequestParam List<String> orderIdList){
+        return orderService.getBatch(orderIdList);
+}
 }
