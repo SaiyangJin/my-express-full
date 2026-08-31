@@ -1,5 +1,5 @@
-server:
-  port: 8080
+#server:
+#  port: 8080
 spring:
   config:
     import:
@@ -48,7 +48,7 @@ jwt:
 logging:
   level:
     # 开启网关路由匹配、过滤器执行的详细日志
-    org.springframework.cloud.gateway: DEBUG
+    org.springframework.cloud.gateway: ERROR
     # 开启底层 Netty 网络通信日志（可选，排查连接问题时开启）
     reactor.netty.http.client: ERROR
     # 开启负载均衡器日志（排查找不到服务实例问题时开启）
