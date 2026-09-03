@@ -2,10 +2,6 @@ spring:
   datasource:
     username: root
     password: root
-  neo4j:
-    authentication:
-      username: neo4j
-      password: xiaohuile886
   nacos:
     username: nacos
     password: nacos

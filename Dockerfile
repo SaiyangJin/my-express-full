@@ -4,7 +4,7 @@ FROM docker.xuanyuan.run/library/maven:3.9-eclipse-temurin-17-alpine AS build
 #2，工作目录，开始编辑出jar包
 WORKDIR /app
 #2.1把整个项目都复制到/app上。
-COPY . .
+COPY .. .
 #2.2定义参数，后面传入
 ARG MODULE
 #2.3编译jar包(pl只构建指定模块防止全构建，am就是编译依赖的模块，-T 1C就是让CPU并行加速构建)

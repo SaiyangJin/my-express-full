@@ -1,22 +1,305 @@
 services:
-  # 定义要启动的服务
-  gateway:
-    # 服务名称
+  # ============ 网关 ============
+  my-express-gateway:
     build:
-      context: . # 自动构建，在 ./ 上下文找 Dockerfile
+      context: .
       args:
-        MODULE: my-express-gateway  # 参数，传给 Dockerfile 的 ARG MODULE
+        MODULE: my-express-gateway
     ports:
       - "8080:8080"
     environment:
-      # 环境变量，只需要填 docker 环境需要覆盖的配置即可
       SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
       JWT_SECRETKEY: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
     networks:
-    - my-express
-#    volumes:
-#      -
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ============ 运费计价 ============
+  my-express-carriage:
+    build:
+      context: .
+      args:
+        MODULE: my-express-carriage/my-express-carriage-service
+    ports:
+      - "8092:8092"
+    environment:
+      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ============ 快递员服务 ============
+  my-express-courier:
+    build:
+      context: .
+      args:
+        MODULE: my-express-courier/my-express-courier-service
+    ports:
+      - "8093:8093"
+    environment:
+      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
+      JWT_SECRETKEY: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ============ 司机服务（含Seata、TinyID） ============
+  my-express-driver:
+    build:
+      context: .
+      args:
+        MODULE: my-express-driver/my-express-driver-service
+    ports:
+      - "8094:8094"
+    environment:
+      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
+      JWT_SECRETKEY: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
+      SEATA_REGISTRY_NACOS_SERVER_ADDR: nacos:8848
+      # TinyID 容器名按你的中间件栈实际名称修改
+      TINY_ID_BASEURL: "http://tinyid:9999/tinyid/id/nextIdSimple"
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ============ 订单服务（含TinyID） ============
+  my-express-oms:
+    build:
+      context: .
+      args:
+        MODULE: my-express-oms/my-express-oms-service
+    ports:
+      - "8095:8095"
+    environment:
+      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
+      TINY_ID_BASEURL: "http://tinyid:9999/tinyid/id/nextIdSimple"
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ============ 网点机构 ============
+  my-express-organ:
+    build:
+      context: .
+      args:
+        MODULE: my-express-organ/my-express-organ-service
+    ports:
+      - "8096:8096"
+    environment:
+      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ============ 区域服务范围 ============
+  my-express-scope:
+    build:
+      context: .
+      args:
+        MODULE: my-express-scope/my-express-scope-service
+    ports:
+      - "8097:8097"
+    environment:
+      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ============ 运输服务 ============
+  my-express-transport:
+    build:
+      context: .
+      args:
+        MODULE: my-express-transport/my-express-transport-service
+    ports:
+      - "8098:8098"
+    environment:
+      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ============ 用户服务 ============
+  my-express-user:
+    build:
+      context: .
+      args:
+        MODULE: my-express-user/my-express-user-service
+    ports:
+      - "8099:8099"
+    environment:
+      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
+      JWT_SECRETKEY: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ============ BFF：快递员端 ============
+  my-express-web-courier-service:
+    build:
+      context: .
+      args:
+        MODULE: my-express-web-courier-service
+    ports:
+      - "8100:8100"
+    environment:
+      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+      JWT_SECRETKEY: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ============ BFF：司机端 ============
+  my-express-web-driver-service:
+    build:
+      context: .
+      args:
+        MODULE: my-express-web-driver-service
+    ports:
+      - "8101:8101"
+    environment:
+      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ============ BFF：管理端 ============
+  my-express-web-manager-service:
+    build:
+      context: .
+      args:
+        MODULE: my-express-web-manager-service
+    ports:
+      - "8102:8102"
+    environment:
+      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ============ BFF：用户端 ============
+  my-express-web-user-service:
+    build:
+      context: .
+      args:
+        MODULE: my-express-web-user-service
+    ports:
+      - "8103:8103"
+    environment:
+      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+      JWT_SECRETKEY: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ============ 调度服务（XXL-JOB执行器） ============
+  my-express-dispatch:
+    build:
+      context: .
+      args:
+        MODULE: my-express-dispatch/my-express-dispatch-service
+    ports:
+      - "8104:8104"
+      - "9998:9998" # XXL-JOB 执行器通讯端口
+    environment:
+      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+      # XXL-JOB Admin 容器名/端口按你的中间件栈实际名称修改
+      XXL_JOB_ADMIN_ADDRESSES: "http://xxl-job:8081/xxl-job-admin"
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ============ 后台管理 ============
+  my-express-admin:
+    build:
+      context: .
+      args:
+        MODULE: my-express-admin/my-express-admin-service
+    ports:
+      - "8105:8105"
+    environment:
+      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
+      JWT_SECRETKEY: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ============ 基础服务（含Seata） ============
+  my-express-base:
+    build:
+      context: .
+      args:
+        MODULE: my-express-base/my-express-base-service
+    ports:
+      - "8107:8107"
+    environment:
+      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
+      SEATA_REGISTRY_NACOS_SERVER_ADDR: nacos:8848
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+  # ==========nacos==========
+  nacos:
+
+
 networks:
-  #网络配置,指定这是一个外部就用docker网络
+  # 网络配置，指定这是一个已存在的 docker 外部网络
   my-express:
     external: true

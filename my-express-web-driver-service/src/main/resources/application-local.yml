@@ -2,9 +2,5 @@ spring:
   nacos:
     username: nacos
     password: nacos
-#  neo4j:
-#    authentication:
-#      username: neo4j
-#      password: xiaohuile886
 jwt:
   secretKey: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"

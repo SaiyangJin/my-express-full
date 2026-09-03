@@ -6,9 +6,6 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
   neo4j:
     url: bolt://localhost:7687
-    authentication:
-      username: neo4j
-      password: xiaohuile886
   data:
     mongodb:
       uri: mongodb://localhost:27017/my_express
