@@ -48,7 +48,10 @@
         <module>my-express-admin/my-express-admin-domain</module>
         <module>my-express-admin/my-express-admin-service</module>
         <module>my-express-admin/my-express-admin-api</module>
-
+<!--        tinyid模块-->
+        <module>tinyId/tinyid-client</module>
+        <module>tinyId/tinyid-base</module>
+        <module>tinyId/tinyid-server</module>
 
     </modules>
 

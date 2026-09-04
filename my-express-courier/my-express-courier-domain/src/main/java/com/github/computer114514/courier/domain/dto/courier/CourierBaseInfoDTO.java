@@ -6,6 +6,5 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
-
 public class CourierBaseInfoDTO extends BaseInfoDTO {
 }
