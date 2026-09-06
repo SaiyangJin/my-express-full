@@ -173,4 +173,28 @@
         </dependencies>
     </dependencyManagement>
 
+    <build>
+        <pluginManagement>
+            <plugins>
+                <!-- 显式声明 Lombok 注解处理器路径：
+                     maven-compiler-plugin 3.13.0 起不再自动从 classpath 发现注解处理器，
+                     否则命令行 mvn 编译/打包会因 Lombok 未织入而报大量“找不到符号”(getter/setter/log)。
+                     IDE(IntelliJ) 自带 Lombok 插件不受影响，但 CLI 构建必须显式配置。 -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <configuration>
+                        <annotationProcessorPaths>
+                            <path>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                                <version>${version-lombok}</version>
+                            </path>
+                        </annotationProcessorPaths>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
 </project>

@@ -23,7 +23,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class courierManagerWebServiceImpl  implements CourierManagerService {
+public class CourierManagerWebServiceImpl implements CourierManagerService {
 
     @Resource
     private CourierFeign courierFeign;

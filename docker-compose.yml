@@ -8,13 +8,13 @@ services:
       - "8080:8080"
     environment:
       SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
-      JWT_SECRETKEY: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
     networks:
       - my-express
     depends_on:
       nacos:
         condition: service_healthy
     restart: unless-stopped
+    mem_limit: 512m
 
   # ============ 运费计价 ============
   my-express-carriage:
@@ -35,6 +35,7 @@ services:
       mysql:
         condition: service_started
     restart: unless-stopped
+    mem_limit: 512m
 
   # ============ 快递员服务 ============
   my-express-courier:
@@ -59,6 +60,7 @@ services:
       mysql:
         condition: service_started
     restart: unless-stopped
+    mem_limit: 512m
 
   # ============ 司机服务（含Seata、TinyID） ============
   my-express-driver:
@@ -75,6 +77,9 @@ services:
       SEATA_REGISTRY_NACOS_SERVER_ADDR: nacos:8848
       # TinyID 容器名按你的中间件栈实际名称修改
       TINY_ID_BASEURL: "http://tinyid:9999/tinyid/id/nextIdSimple"
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: computer114514
+      SPRING_RABBITMQ_PASSWORD: 123456
     networks:
       - my-express
     depends_on:
@@ -83,6 +88,7 @@ services:
       mysql:
         condition: service_started
     restart: unless-stopped
+    mem_limit: 768m
 
   # ============ 订单服务（含TinyID） ============
   my-express-oms:
@@ -104,6 +110,7 @@ services:
       mysql:
         condition: service_started
     restart: unless-stopped
+    mem_limit: 512m
 
   # ============ 网点机构 ============
   my-express-organ:
@@ -126,6 +133,7 @@ services:
       tinyid:
         condition: service_started
     restart: unless-stopped
+    mem_limit: 512m
 
   # ============ 区域服务范围 ============
   my-express-scope:
@@ -144,6 +152,7 @@ services:
       nacos:
         condition: service_healthy
     restart: unless-stopped
+    mem_limit: 384m
 
   # ============ 运输服务 ============
   my-express-transport:
@@ -169,6 +178,7 @@ services:
       tinyid:
         condition: service_started
     restart: unless-stopped
+    mem_limit: 512m
 
   # ============ 用户服务 ============
   my-express-user:
@@ -190,6 +200,7 @@ services:
       mysql:
         condition: service_started
     restart: unless-stopped
+    mem_limit: 512m
 
   # ============ BFF：快递员端 ============
   my-express-web-courier-service:
@@ -211,6 +222,7 @@ services:
       nacos:
         condition: service_healthy
     restart: unless-stopped
+    mem_limit: 384m
 
   # ============ BFF：司机端 ============
   my-express-web-driver-service:
@@ -228,6 +240,7 @@ services:
       nacos:
         condition: service_healthy
     restart: unless-stopped
+    mem_limit: 384m
 
   # ============ BFF：管理端 ============
   my-express-web-manager-service:
@@ -245,6 +258,7 @@ services:
       nacos:
         condition: service_healthy
     restart: unless-stopped
+    mem_limit: 384m
 
   # ============ BFF：用户端 ============
   my-express-web-user-service:
@@ -255,6 +269,9 @@ services:
     ports:
       - "8103:8103"
     environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: computer114514
+      SPRING_RABBITMQ_PASSWORD: 123456
       SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
       JWT_SECRETKEY: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
     networks:
@@ -263,6 +280,7 @@ services:
       nacos:
         condition: service_healthy
     restart: unless-stopped
+    mem_limit: 384m
 
   # ============ 调度服务（XXL-JOB执行器） ============
   my-express-dispatch:
@@ -276,13 +294,17 @@ services:
     environment:
       SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
       # XXL-JOB Admin 容器名/端口按你的中间件栈实际名称修改
-      XXL_JOB_ADMIN_ADDRESSES: "http://xxl-job:8081/xxl-job-admin"
+      XXL_JOB_ADMIN_ADDRESSES: "http://xxl-job-admin:8080/xxl-job-admin"
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: computer114514
+      SPRING_RABBITMQ_PASSWORD: 123456
     networks:
       - my-express
     depends_on:
       nacos:
         condition: service_healthy
     restart: unless-stopped
+    mem_limit: 512m
 
   # ============ 后台管理 ============
   my-express-admin:
@@ -302,6 +324,8 @@ services:
       nacos:
         condition: service_healthy
     restart: unless-stopped
+    mem_limit: 512m
+
   # ============ 基础服务（含Seata） ============
   my-express-base:
     build:
@@ -323,6 +347,8 @@ services:
       nacos:
         condition: service_healthy
     restart: unless-stopped
+    mem_limit: 768m
+
   #===============================mysql=================================
   mysql:
     image: docker.xuanyuan.run/library/mysql:8.4.7
@@ -336,6 +362,8 @@ services:
     ports:
       - "3306:3306"
     restart: unless-stopped
+    mem_limit: 1g
+
   #===============================mongodb=================================
   mongodb:
     image: docker.xuanyuan.run/mongodb/mongodb-atlas-local:8.3.4
@@ -347,6 +375,8 @@ services:
     ports:
       - "27017:27017"
     restart: unless-stopped
+    mem_limit: 768m
+
   #===============================redis=================================
   redis:
     image: docker.xuanyuan.run/library/redis:5.0.14
@@ -360,6 +390,8 @@ services:
     ports:
       - "6379:6379"
     restart: unless-stopped
+    mem_limit: 256m
+
   #===============================rabbitmq=================================
   rabbitmq:
     image: docker.xuanyuan.run/library/rabbitmq:4.3.2-management
@@ -375,9 +407,11 @@ services:
       - "5672:5672"
       - "15672:15672"
     restart: unless-stopped
+    mem_limit: 512m
+
   #===============================xxljobadmin=================================
   xxl-job-admin:
-    image: docker.xuanyuan.run/xuxueli/xxl-job-admin:3.4.2
+    image: docker.xuanyuan.run/xuxueli/xxl-job-admin:2.2.0
     container_name: my-express-xxljob
     environment:
       PARAMS: "--spring.datasource.url=jdbc:mysql://mysql:3306/xxl_job?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai --spring.datasource.username=root --spring.datasource.password=root --spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver"
@@ -386,6 +420,8 @@ services:
     ports:
       - "8081:8080"
     restart: unless-stopped
+    mem_limit: 256m
+
   #===============================neo4j=================================
   neo4j:
     image: docker.xuanyuan.run/library/neo4j:2026.05.0-community
@@ -401,6 +437,8 @@ services:
       - C:\Users\30580\Desktop\重要资料\db_backup\my-express-docker\neo4j:/data
       - C:\Users\30580\Desktop\重要资料\db_backup\my-express-docker\neo4j_logs:/logs
     restart: unless-stopped
+    mem_limit: 1536m
+
   #===============================tinyid=================================
   tinyid:
     build:
@@ -408,16 +446,18 @@ services:
       dockerfile: Dockerfile.jdk8
     ports:
       - "9999:9999"
-#    command: >
-#      java
-#      -Ddatasource.tinyid.primary.url=jdbc:mysql://fake:3306/tinyid?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&autoReconnect=true
-#      -Ddatasource.tinyid.primary.username=root
-#      -Ddatasource.tinyid.primary.password=root
-#      -Ddatasource.tinyid.primary.driver-class-name=com.mysql.cj.jdbc.Driver
-#      -jar /app/app.jar
+    #    command: >
+    #      java
+    #      -Ddatasource.tinyid.primary.url=jdbc:mysql://fake:3306/tinyid?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&autoReconnect=true
+    #      -Ddatasource.tinyid.primary.username=root
+    #      -Ddatasource.tinyid.primary.password=root
+    #      -Ddatasource.tinyid.primary.driver-class-name=com.mysql.cj.jdbc.Driver
+    #      -jar /app/app.jar
     networks:
       - my-express
     restart: unless-stopped
+    mem_limit: 256m
+
   #===============================nacos===========================2======
   nacos:
     image: docker.xuanyuan.run/nacos/nacos-server:v2.5.3
@@ -433,7 +473,7 @@ services:
     environment:
       MODE: "standalone"
     networks:
-        - my-express
+      - my-express
     healthcheck:
       test: [ "CMD-SHELL", "curl -f http://localhost:8848/nacos/actuator/health || exit 1" ]
       interval: 15s        # 检查间隔
@@ -441,6 +481,22 @@ services:
       retries: 10          # 最大重试次数
       start_period: 60s    # ⚠️ Java 应用启动慢，至少给 60s 宽限期
     restart: unless-stopped
+    mem_limit: 768m
+
+  seata:
+    image: docker.xuanyuan.run/seataio/seata-server:2.0.0
+    container_name: my-express-seata
+    ports:
+      - "18091:8091"
+      - "7091:7091"
+    volumes:
+      - C:\Users\30580\Desktop\重要资料\db_backup\my-express-docker\seata-application.yml:/seata-server/resources/application.yml
+      - C:\Users\30580\Desktop\重要资料\db_backup\my-express-docker\seata:/root/logs/seata/store
+    networks:
+      - my-express
+    restart: unless-stopped
+    mem_limit: 512m
+
 networks:
   # 网络配置，指定这是一个已存在的 docker 外部网络
   my-express:

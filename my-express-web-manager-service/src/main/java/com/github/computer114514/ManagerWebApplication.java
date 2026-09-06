@@ -15,13 +15,7 @@ import org.springframework.context.annotation.ComponentScan;
         MybatisPlusAutoConfiguration.class
 })
 @EnableDiscoveryClient
-@EnableFeignClients(basePackages = {
-        "com.github.computer114514.base.api",
-        "com.github.computer114514.organ.api",
-        "com.github.computer114514.courier.api",
-        "com.github.computer114514.driver.api",
-        "com.github.computer114514.scope.api"
-})
+@EnableFeignClients
 @ComponentScan({"com.github.computer114514.web.manager", "com.github.computer114514.common"})
 public class ManagerWebApplication {
     public static void main(String[] args) {

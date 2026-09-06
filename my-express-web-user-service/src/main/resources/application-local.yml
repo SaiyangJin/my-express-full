@@ -1,10 +1,6 @@
 spring:
-  nacos:
-    username: nacos
-    password: nacos
-aliyun:
-  oss:
-    access-key-id: LTAI5t6UbdsxHZjuoAFgnBSV
-    access-key-secret: e48biomoKvTaGU6IKJoMHcmT1zQC6V
-jwt:
-  secretKey: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848 # Nacos Server 地址
+      username: nacos
+      password: nacos

@@ -3,6 +3,7 @@ package com.github.computer114514.common.config;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -12,6 +13,8 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 
 @Configuration
+// 仅当类路径存在 Redis 时才装配，避免未引入 redis 的服务被强制连接
+@ConditionalOnClass(RedisConnectionFactory.class)
 public class RedisConfig {
     @Bean
     public RedisTemplate<String,Object> redisTemplate(RedisConnectionFactory redisConnectionFactory){

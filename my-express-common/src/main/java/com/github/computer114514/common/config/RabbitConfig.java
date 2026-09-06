@@ -5,12 +5,15 @@ import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFacto
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.retry.support.RetryTemplate;
 
 
 @Configuration
+// 仅当类路径存在 RabbitMQ 时才装配，避免未引入 amqp 的服务因缺 ConnectionFactory 启动失败
+@ConditionalOnClass(ConnectionFactory.class)
 public class RabbitConfig {
     @Bean
     public MessageConverter Jackson2MessageConverter(){

@@ -1,6 +1,9 @@
 server:
   port: 8102
 spring:
+  rabbitmq:
+    username: computer114514
+    password: 123456
   config:
     import:
       - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
@@ -8,10 +11,4 @@ spring:
   application:
     name: manager-web-service
   profiles:
-    active: local
-#  secret-key: ""
-  cloud:
-    nacos:
-      server-addr: 127.0.0.1:8848 # Nacos Server 地址
-      username: nacos
-      password: nacos
+    active: prod

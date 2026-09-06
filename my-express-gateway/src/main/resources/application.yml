@@ -5,14 +5,10 @@ spring:
     import:
       - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
   profiles:
-    active: local
+    active: prod
   application:
     name: gateway-service
-  cloud:
-    nacos:
-      server-addr: 127.0.0.1:8848 # Nacos Server 地址
-      username: nacos
-      password: nacos
+
     gateway:
       routes:
         - id: manager-web-service-route
@@ -41,9 +37,9 @@ spring:
             allowedHeaders: "*"
             allowCredentials: true
       httpclient:
-        response-timeout: 2500ms
+        response-timeout: 8000ms
 jwt:
-  secretKey: ${jwt.secretKey}
+  secretKey: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
   expireTime: 3600000
 logging:
   level:

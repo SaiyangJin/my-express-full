@@ -1,6 +1,9 @@
 spring:
-  datasource:
-    username: root
-    password: root
-jwt:
-  secretKey: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
+  config:
+    import:
+      - optional:nacos:mysql-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848 # Nacos Server 地址
+      username: nacos
+      password: nacos

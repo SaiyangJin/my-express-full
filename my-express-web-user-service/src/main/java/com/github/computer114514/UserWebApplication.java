@@ -17,12 +17,7 @@ import org.springframework.context.annotation.ComponentScan;
         Neo4jAutoConfiguration.class
 })
 @EnableDiscoveryClient
-@EnableFeignClients(basePackages = {
-        "com.github.computer114514.oms.api",
-        "com.github.computer114514.transport.api",
-        "com.github.computer114514.organ.api",
-        "com.github.computer114514.base.api"
-})
+@EnableFeignClients
 @ComponentScan({"com.github.computer114514.user", "com.github.computer114514.common"})
 public class UserWebApplication {
     public static void main(String[] args) {

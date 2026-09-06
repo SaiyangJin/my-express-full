@@ -74,6 +74,16 @@
             <artifactId>my-express-transport-api</artifactId>
             <version>1.0-SNAPSHOT</version>
         </dependency>
+        <!-- OrderWebServiceImpl 使用 @Cacheable(track_cache) 多级缓存，需要 Redis -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+        <!-- track_cache 需通过 CACHE_REMOVE_FANOUT 广播失效(CacheListener)，需要 MQ -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-amqp</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

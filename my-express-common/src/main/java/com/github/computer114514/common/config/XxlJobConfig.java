@@ -13,8 +13,8 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @EnableConfigurationProperties(XxlJobProperties.class)
-//限制条件，有XxlProperties才渲染。
-@ConditionalOnClass(XxlJobProperties.class)
+//限制条件，类路径存在 xxl-job-core 时才渲染执行器，避免未引入的服务尝试注册到调度中心
+@ConditionalOnClass(XxlJobSpringExecutor.class)
 public class XxlJobConfig {
     private Logger logger = LoggerFactory.getLogger(XxlJobConfig.class);
 

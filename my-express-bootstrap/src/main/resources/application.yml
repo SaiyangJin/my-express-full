@@ -3,41 +3,14 @@ spring:
     import:
       - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
       - optional:nacos:mybatis-plus-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
-      - optional:nacos:redis-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
-      - optional:nacos:mongo-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
-      - optional:nacos:neo4j-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:jwt-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:oss-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:amap-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
   profiles:
-    active: local
-  cloud:
-    nacos:
-      server-addr: 127.0.0.1:8848
-      username: nacos
-      password: nacos
-  datasource:
-    url: jdbc:mysql://localhost:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8
-    username: ${spring.datasource.username}
-    password: ${spring.datasource.username}
-    driver-class-name: com.mysql.cj.jdbc.Driver
-jwt:
-  secretKey: ${jwt.secretKey}
-  expireTime: 3600000
-tiny-id:
-  baseUrl: "http://localhost:9999/tinyid/id/nextIdSimple"
+    active: prod
 logging:
   level:
     org.neo4j.driver: DEBUG
-aliyun:
-  oss:
-    endpoint: oss-cn-beijing.aliyuncs.com # 你的 Bucket 所在区域的 Endpoint
-    access-key-id: ${aliyun.oss.access-key-id}
-    access-key-secret: ${aliyun.oss.access-key-secret}
-    bucket-name: my-express-manager-courier-image-bucket
-    # 允许上传的目录前缀
-    dir-prefix: images/
-amap:
-  geo-code-url: "https://restapi.amap.com/v3/geocode/geo"
-  api-key: ${amap.api-key}
-#  secret-key: ""
 xxl:
   job:
     admin:

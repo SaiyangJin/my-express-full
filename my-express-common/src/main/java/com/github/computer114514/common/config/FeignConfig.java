@@ -8,6 +8,7 @@ import cn.hutool.json.JSON;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.github.computer114514.common.dto.BaseInfoDTO;
+import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.HolderUtil;
 import feign.*;
@@ -104,9 +105,15 @@ public class FeignConfig {
                 String code = json.getStr("code");
                 String msg = json.getStr("msg");
 
-                if (ObjectUtil.isNotEmpty(code) && !"200".equals(code)
-                        &&ObjectUtil.isNotEmpty(msg)) {
-                    // 4. 不是 200，直接抛你的自定义异常！
+                //500，系统级别异常，抛系统异常类，但是堆栈已经被吞掉了，没意义
+//                if (ObjectUtil.isNotEmpty(code) && "500".equals(code)
+//                        &&ObjectUtil.isNotEmpty(msg)) {
+//                    // 4.1 特别判断是500,抛出系统级异常
+//                    throw new MyException(json.getStr("msg"));
+//                }
+                //只要消息不为空，确定是业务级别异常，抛业务异常类
+                if (ObjectUtil.isNotEmpty(code)&&ObjectUtil.isNotEmpty(msg)) {
+                    // 4.2 不是 200，直接抛异常出去，告诉前端系统出问题了。
                     throw new MyWebException(Integer.parseInt(code), json.getStr("msg"));
                 }
             }

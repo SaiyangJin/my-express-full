@@ -11,11 +11,18 @@ import org.springframework.amqp.rabbit.annotation.Exchange;
 import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.QueueBinding;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.stereotype.Component;
 
 @Component
+// 仅当同时存在 RabbitMQ 与 Redis(缓存) 时才注册：
+// 缓存失效广播监听依赖 CacheManager，而 CacheManager 仅在引入 Redis 时才存在
+@ConditionalOnClass(name = {
+        "org.springframework.amqp.rabbit.annotation.RabbitListener",
+        "org.springframework.data.redis.connection.RedisConnectionFactory"
+})
 public class CacheListener {
     @Resource
     private CacheManager cacheManager;

@@ -25,6 +25,10 @@
 
     <dependencies>
         <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+        <dependency>
             <groupId>com.github.computer114514</groupId>
             <artifactId>my-express-common</artifactId>
             <version>${common-version}</version>

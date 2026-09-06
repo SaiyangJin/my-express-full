@@ -32,6 +32,9 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-neo4j</artifactId>
+            <!-- @Node 实体均在 organ-service，本 domain 模块仅含普通 DTO；
+                 设为可选避免通过 organ-api 将 Neo4j 泄露给所有下游服务 -->
+            <optional>true</optional>
         </dependency>
     </dependencies>
 

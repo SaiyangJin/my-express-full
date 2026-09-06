@@ -7,6 +7,7 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.caffeine.CaffeineCacheManager;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -24,6 +25,8 @@ import java.util.concurrent.TimeUnit;
 @Configuration
 @EnableCaching
 //启动spring-cache，因为缓存有性能开销
+// 多级缓存以 Redis 为底层，仅当类路径存在 Redis 时才装配
+@ConditionalOnClass(RedisConnectionFactory.class)
 public class CacheConfig {
     @Bean
     public RedisCacheManager redisCacheManager(RedisConnectionFactory redisConnectionFactory){

@@ -13,11 +13,13 @@ public class MyWebException extends RuntimeException{
     private Integer status;
 
     public MyWebException(BaseExceptionEnum baseExceptionEnum){
+        super(baseExceptionEnum.getValue());
         this.status= baseExceptionEnum.getStatus();
         this.msg=baseExceptionEnum.getValue();
         this.code=baseExceptionEnum.getCode();
     }
     public MyWebException(Integer code,String msg){
+        super(msg);
         this.code=code;
         this.msg=msg;
     }
