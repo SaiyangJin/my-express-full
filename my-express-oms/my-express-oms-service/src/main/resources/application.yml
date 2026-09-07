@@ -1,11 +1,15 @@
 server:
   port: 8095
 spring:
+  cloud:
+    nacos:
+      username: nacos
+      password: nacos
   config:
     import:
       - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
       - optional:nacos:mybatis-plus-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
   profiles:
-    active: prod
+    active: local
   application:
     name: oms-service

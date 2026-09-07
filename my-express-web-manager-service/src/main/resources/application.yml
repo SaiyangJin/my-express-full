@@ -1,6 +1,10 @@
 server:
   port: 8102
 spring:
+  cloud:
+    nacos:
+      username: nacos
+      password: nacos
   rabbitmq:
     username: computer114514
     password: 123456
@@ -11,4 +15,4 @@ spring:
   application:
     name: manager-web-service
   profiles:
-    active: prod
+    active: local

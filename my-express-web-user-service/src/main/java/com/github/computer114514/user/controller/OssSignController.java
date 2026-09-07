@@ -4,6 +4,8 @@ import com.aliyun.oss.OSSClient;
 import com.aliyun.oss.model.MatchMode;
 import com.aliyun.oss.model.PolicyConditions;
 import com.github.computer114514.common.entity.ResponseEntity;
+import com.github.computer114514.user.config.OssProperties;
+import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,23 +24,30 @@ import java.util.Map;
 @RequestMapping("/oss")
 @RequiredArgsConstructor
 public class OssSignController {
+    @Resource
+    private OssProperties ossProperties;
 
-    @Value("${aliyun.oss.endpoint}")
-    private String endpoint;
-    @Value("${aliyun.oss.access-key-id}")
-    private String accessKeyId;
-    @Value("${aliyun.oss.access-key-secret}")
-    private String accessKeySecret;
-    @Value("${aliyun.oss.bucket-name}")
-    private String bucketName;
-    @Value("${aliyun.oss.dir-prefix}")
-    private String dirPrefix;
+//    @Value("${aliyun.oss.endpoint}")
+//    private String endpoint;
+//    @Value("${aliyun.oss.access-key-id}")
+//    private String accessKeyId;
+//    @Value("${aliyun.oss.access-key-secret}")
+//    private String accessKeySecret;
+//    @Value("${aliyun.oss.bucket-name}")
+//    private String bucketName;
+//    @Value("${aliyun.oss.dir-prefix}")
+//    private String dirPrefix;
 
     /**
      * 获取 OSS 直传签名凭证
      */
     @GetMapping("/sign")
     public ResponseEntity<Map<String, String>> getOssSign() {
+        String endpoint = ossProperties.getEndpoint();
+        String accessKeyId = ossProperties.getAccessKeyId();
+        String accessKeySecret = ossProperties.getAccessKeySecret();
+        String bucketName = ossProperties.getBucketName();
+        String dirPrefix = ossProperties.getDirPrefix();
         // 1. 设置签名过期时间（例如 30 秒后过期）
         long expireTime = 30;
         long expireEndTime = System.currentTimeMillis() + expireTime * 1000;

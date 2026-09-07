@@ -7,7 +7,11 @@ spring:
       - optional:nacos:mybatis-plus-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
       - optional:nacos:jwt-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
   profiles:
-    active: prod
+    active: local
   application:
     name: courier-service
+  cloud:
+    nacos:
+      username: nacos
+      password: nacos
 

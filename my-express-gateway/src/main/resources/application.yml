@@ -1,14 +1,10 @@
 #server:
 #  port: 8080
 spring:
-  config:
-    import:
-      - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
-  profiles:
-    active: prod
-  application:
-    name: gateway-service
-
+  cloud:
+    nacos:
+      username: nacos
+      password: nacos
     gateway:
       routes:
         - id: manager-web-service-route
@@ -21,11 +17,11 @@ spring:
             - Path=/user/**
           filters:
             - StripPrefix=1
-        - id: driver-service-route-route
+        - id: driver-service-route
           uri: lb://driver-web-service
           predicates:
             - Path=/driver/**
-        - id: courier-service-route-route
+        - id: courier-service-route
           uri: lb://courier-web-service
           predicates:
             - Path=/courier/**
@@ -38,9 +34,14 @@ spring:
             allowCredentials: true
       httpclient:
         response-timeout: 8000ms
-jwt:
-  secretKey: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
-  expireTime: 3600000
+  config:
+    import:
+      - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:jwt-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+  profiles:
+    active: local
+  application:
+    name: gateway-service
 logging:
   level:
     # 开启网关路由匹配、过滤器执行的详细日志

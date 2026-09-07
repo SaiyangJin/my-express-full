@@ -23,5 +23,4 @@ public class AuthController {
     public ResponseEntity<BaseLoginVO<BaseInfoVO>> login(@RequestBody @Valid AdminLoginRequestVO adminLoginRequestVO){
         return authService.login(adminLoginRequestVO);
     }
-
 }

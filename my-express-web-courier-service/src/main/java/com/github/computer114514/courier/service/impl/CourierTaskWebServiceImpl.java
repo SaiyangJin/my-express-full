@@ -18,6 +18,7 @@ import com.github.computer114514.oms.domain.enums.OrderStatusEnum;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +28,7 @@ import java.util.List;
 import static com.github.computer114514.common.constant.RabbitMqConstant.*;
 
 @Service
+@Slf4j
 public class CourierTaskWebServiceImpl  implements CourierTaskService {
     @Resource
     private CourierFeign courierFeign;
@@ -69,7 +71,7 @@ public class CourierTaskWebServiceImpl  implements CourierTaskService {
     @Transactional
     public void pickUp(PickUpVO pickUpVO) {
         PickUpDTO pickUpDTO = BeanUtil.copyProperties(pickUpVO, PickUpDTO.class);
-        //1,快递员取件成功
+        //1,快递员取件
         courierFeign.pickUp(pickUpDTO);
         //2,获取对应的订单信息
         CourierTaskDTO courierTaskDTO = courierFeign.getTaskById(pickUpVO.getTaskId());

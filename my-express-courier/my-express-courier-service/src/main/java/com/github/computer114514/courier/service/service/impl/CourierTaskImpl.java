@@ -26,6 +26,7 @@ import com.github.computer114514.courier.service.mapper.CourierTaskMapper;
 import com.github.computer114514.scope.domain.dto.CourierScopeQueryDTO;
 import jakarta.annotation.Resource;
 import jakarta.validation.constraints.NotNull;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
@@ -37,6 +38,7 @@ import static com.github.computer114514.common.constant.RabbitMqConstant.*;
 import static com.github.computer114514.common.constant.RabbitMqConstant.COURIER_TASK_CREATE_ROUTE_KEY;
 
 @Service
+@Slf4j
 public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskEntity>
         implements CourierTaskService {
     @Resource
@@ -131,6 +133,8 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
 
     @Override
     public void pickUp(PickUpDTO pickUpDTO) {
+        //0,处理DTO数据
+
         List<String> credList = pickUpDTO.getCredList();
         Long taskId = pickUpDTO.getTaskId();
         Integer volume = pickUpDTO.getVolume();
@@ -152,6 +156,7 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
 //        String orderId = courierTaskEntity.getOrderId();
         //5.3更新任务状态
         updateById(courierTaskEntity);
+        log.info("快递员完成取件,取件任务号是{},重量{},体积{}",  pickUpDTO.getTaskId(), pickUpDTO.getWeight(), pickUpDTO.getVolume());
 
     }
 
@@ -159,6 +164,7 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
     public void sendDispatchTaskMsg(DispatchTaskMsgDTO dispatchTaskMsgDTO) {
         rabbitTemplate.convertAndSend(COURIER_TASK_EXCHANGE,COURIER_TASK_CREATE_ROUTE_KEY,dispatchTaskMsgDTO);
     }
+
 
     @Override
     public CourierTaskDTO dispatch(DispatchDTO dispatchDTO) {

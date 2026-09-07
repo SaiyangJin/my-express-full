@@ -1,23 +1,15 @@
 server:
   port: 8104
 spring:
+  cloud:
+    nacos:
+      username: nacos
+      password: nacos
   config:
     import:
       - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
       - optional:nacos:mybatis-plus-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
   profiles:
-    active: prod
+    active: local
   application:
     name: dispatch-service
-xxl:
-  job:
-    admin:
-      addresses: http://127.0.0.1:8081/xxl-job-admin # 调度中心地址（改成你实际的IP和端口）
-    accessToken: this-is-my-xxl-job-access-token
-    executor:
-      appname: my-express-dispatch # 【重要】执行器名称，后面在控制台配置时要用
-      address: # 一般留空，自动获取本机IP
-      ip: # 一般留空。如果多网卡或Docker环境导致注册失败，需手动指定IP
-      port: 9998 # 【重要】执行器通讯端口，默认9999。如果起多个执行器实例，需改成不同端口防冲突
-      logpath: /data/applogs/xxl-job/jobhandler # 任务执行日志本地保存路径
-      logretentiondays: 30 # 日志保留天数

@@ -1,3 +1,7 @@
+x-common-env: &common-env
+  SPRING_PROFILES_ACTIVE: prod
+  SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+
 services:
   my-express-gateway:
     build:
@@ -7,7 +11,9 @@ services:
     ports:
       - "8080:8080"
     environment:
-      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+      <<: *common-env
+      LOGGING_LEVEL_REACTOR_NETTY_HTTP_SERVER_ACCESSLOG: INFO
+      SPRING_CLOUD_GATEWAY_HTTPSERVER_WIRETAP: true
     networks:
       - my-express
     depends_on:
@@ -25,8 +31,7 @@ services:
     ports:
       - "8092:8092"
     environment:
-      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
-      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
+      <<: *common-env
     networks:
       - my-express
     depends_on:
@@ -46,12 +51,7 @@ services:
     ports:
       - "8093:8093"
     environment:
-      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
-      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
-      JWT_SECRETKEY: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
-      SPRING_RABBITMQ_HOST: rabbitmq
-      SPRING_RABBITMQ_USERNAME: computer114514
-      SPRING_RABBITMQ_PASSWORD: 123456
+      <<: *common-env
     networks:
       - my-express
     depends_on:
@@ -71,15 +71,7 @@ services:
     ports:
       - "8094:8094"
     environment:
-      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
-      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
-      JWT_SECRETKEY: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
-      SEATA_REGISTRY_NACOS_SERVER_ADDR: nacos:8848
-      # TinyID 容器名按你的中间件栈实际名称修改
-      TINY_ID_BASEURL: "http://tinyid:9999/tinyid/id/nextIdSimple"
-      SPRING_RABBITMQ_HOST: rabbitmq
-      SPRING_RABBITMQ_USERNAME: computer114514
-      SPRING_RABBITMQ_PASSWORD: 123456
+      <<: *common-env
     networks:
       - my-express
     depends_on:
@@ -99,9 +91,7 @@ services:
     ports:
       - "8095:8095"
     environment:
-      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
-      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
-      TINY_ID_BASEURL: "http://tinyid:9999/tinyid/id/nextIdSimple"
+      <<: *common-env
     networks:
       - my-express
     depends_on:
@@ -121,8 +111,7 @@ services:
     ports:
       - "8096:8096"
     environment:
-      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
-      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
+      <<: *common-env
     networks:
       - my-express
     depends_on:
@@ -144,8 +133,7 @@ services:
     ports:
       - "8097:8097"
     environment:
-      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
-      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
+      <<: *common-env
     networks:
       - my-express
     depends_on:
@@ -163,11 +151,7 @@ services:
     ports:
       - "8098:8098"
     environment:
-      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
-      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
-      SPRING_RABBITMQ_HOST: rabbitmq
-      SPRING_RABBITMQ_USERNAME: computer114514
-      SPRING_RABBITMQ_PASSWORD: 123456
+      <<: *common-env
     networks:
       - my-express
     depends_on:
@@ -189,9 +173,7 @@ services:
     ports:
       - "8099:8099"
     environment:
-      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
-      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
-      JWT_SECRETKEY: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
+      <<: *common-env
     networks:
       - my-express
     depends_on:
@@ -211,11 +193,7 @@ services:
     ports:
       - "8100:8100"
     environment:
-      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
-      JWT_SECRETKEY: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
-      SPRING_RABBITMQ_HOST: rabbitmq
-      SPRING_RABBITMQ_USERNAME: computer114514
-      SPRING_RABBITMQ_PASSWORD: 123456
+      <<: *common-env
     networks:
       - my-express
     depends_on:
@@ -233,7 +211,7 @@ services:
     ports:
       - "8101:8101"
     environment:
-      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+      <<: *common-env
     networks:
       - my-express
     depends_on:
@@ -251,7 +229,7 @@ services:
     ports:
       - "8102:8102"
     environment:
-      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+      <<: *common-env
     networks:
       - my-express
     depends_on:
@@ -269,11 +247,7 @@ services:
     ports:
       - "8103:8103"
     environment:
-      SPRING_RABBITMQ_HOST: rabbitmq
-      SPRING_RABBITMQ_USERNAME: computer114514
-      SPRING_RABBITMQ_PASSWORD: 123456
-      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
-      JWT_SECRETKEY: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
+      <<: *common-env
     networks:
       - my-express
     depends_on:
@@ -292,12 +266,7 @@ services:
       - "8104:8104"
       - "9998:9998" # XXL-JOB 执行器通讯端口
     environment:
-      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
-      # XXL-JOB Admin 容器名/端口按你的中间件栈实际名称修改
-      XXL_JOB_ADMIN_ADDRESSES: "http://xxl-job-admin:8080/xxl-job-admin"
-      SPRING_RABBITMQ_HOST: rabbitmq
-      SPRING_RABBITMQ_USERNAME: computer114514
-      SPRING_RABBITMQ_PASSWORD: 123456
+      <<: *common-env
     networks:
       - my-express
     depends_on:
@@ -315,9 +284,7 @@ services:
     ports:
       - "8105:8105"
     environment:
-      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
-      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
-      JWT_SECRETKEY: "this-is-my-jwt-secret-key-which-is-very-important-sodayo-l-like-every-one"
+      <<: *common-env
     networks:
       - my-express
     depends_on:
@@ -332,15 +299,10 @@ services:
       context: .
       args:
         MODULE: my-express-base/my-express-base-service
+    environment:
+      <<: *common-env
     ports:
       - "8107:8107"
-    environment:
-      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
-      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8"
-      SEATA_REGISTRY_NACOS_SERVER_ADDR: nacos:8848
-      SPRING_RABBITMQ_HOST: rabbitmq
-      SPRING_RABBITMQ_USERNAME: computer114514
-      SPRING_RABBITMQ_PASSWORD: 123456
     networks:
       - my-express
     depends_on:
@@ -366,7 +328,7 @@ services:
 
   #===============================mongodb=================================
   mongodb:
-    image: docker.xuanyuan.run/mongodb/mongodb-atlas-local:8.3.4
+    image: docker.xuanyuan.run/mongodb/mongodb-community-server:8.3.4-ubi9-20260722T064523Z
     container_name: my-express-mongodb
     volumes:
       - C:\Users\30580\Desktop\重要资料\db_backup\my-express-docker\mongodb:/data/db
@@ -446,17 +408,12 @@ services:
       dockerfile: Dockerfile.jdk8
     ports:
       - "9999:9999"
-    #    command: >
-    #      java
-    #      -Ddatasource.tinyid.primary.url=jdbc:mysql://fake:3306/tinyid?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&autoReconnect=true
-    #      -Ddatasource.tinyid.primary.username=root
-    #      -Ddatasource.tinyid.primary.password=root
-    #      -Ddatasource.tinyid.primary.driver-class-name=com.mysql.cj.jdbc.Driver
-    #      -jar /app/app.jar
+    environment:
+      DATASOURCE_TINYID_PRIMARY_URL: jdbc:mysql://mysql:3306/my-express-user?autoReconnect=true&useUnicode=true&characterEncoding=UTF-8&useSSL=false
     networks:
       - my-express
     restart: unless-stopped
-    mem_limit: 256m
+    mem_limit: 512m
 
   #===============================nacos===========================2======
   nacos:

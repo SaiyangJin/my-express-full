@@ -1,29 +1,16 @@
 server:
   port: 8094
 spring:
+  cloud:
+    nacos:
+      username: nacos
+      password: nacos
   config:
     import:
       - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
       - optional:nacos:mybatis-plus-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
       - optional:nacos:jwt-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
   profiles:
-    active: prod
+    active: local
   application:
     name: driver-service
-
-seata:
-  enabled: true
-  tx-service-group: driver_group # 事务组名称，自定义
-  service:
-    vgroup-mapping:
-      driver_group: default # 事务组与TC集群的映射关系
-  registry:
-    type: nacos
-    nacos:
-      namespace: ""
-      group: DEFAULT_GROUP
-      application: seata-server # TC在Nacos中的服务名
-      username: nacos
-      password: nacos
-  config:
-    type: file

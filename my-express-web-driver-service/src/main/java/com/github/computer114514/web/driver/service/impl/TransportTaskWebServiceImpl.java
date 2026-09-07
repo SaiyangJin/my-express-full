@@ -118,6 +118,7 @@ public class TransportTaskWebServiceImpl implements TransportTaskService {
 
         List<Long> waybillIdList = freightListByTaskId.stream().map(TaskWaybillDTO::getWaybillId).toList();
         long startTime3 = System.currentTimeMillis();
+
         List<WayBillDTO> freightDTOList = transportFeign.getBatch(waybillIdList);
         long endTime3 = System.currentTimeMillis();
         System.out.println("[transportFeign]transportFeign.getBatch方法查询运单信息时间：" + (endTime3 - startTime3) + "ms");
@@ -125,6 +126,7 @@ public class TransportTaskWebServiceImpl implements TransportTaskService {
         //5,根据运单信息查出订单id，并封装freightVO列表(需要运单id，需要建立起连接，所以需要一个orderId-orderDTO，map助阵)
 
         List<String> orderIdList = freightDTOList.stream().map(WayBillDTO::getOrderId).toList();
+
         long startTime31 = System.currentTimeMillis();
         List<OrderDTO> batch = orderFeign.getBatch(orderIdList);
         long endTime31 = System.currentTimeMillis();

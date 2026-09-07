@@ -22,12 +22,12 @@ public class AddressBookController {
         return addressBookService.getPage(basePageRequestDTO);
     }
 
-    @PostMapping
+    @PostMapping("/create")
     public void create(@RequestBody @Valid AddressBookDTO addressBookDTO) {
         addressBookService.create(addressBookDTO);
     }
 
-    @PutMapping
+    @PostMapping("/update")
     public void update(@RequestBody @Valid AddressBookDTO addressBookDTO) {
         addressBookService.update(addressBookDTO);
     }

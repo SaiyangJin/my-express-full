@@ -13,10 +13,10 @@ public interface BaseFeign {
     @PostMapping("/base/addressBook/page")
     BasePageVO<AddressBookDTO> getPage(@RequestBody BasePageRequestDTO basePageRequestDTO);
 
-    @PostMapping("/base/addressBook")
+    @PostMapping("/base/addressBook/create")
     void create(@RequestBody AddressBookDTO addressBookDTO);
 
-    @PutMapping("/base/addressBook")
+    @PostMapping("/base/addressBook/update")
     void update(@RequestBody AddressBookDTO addressBookDTO);
 
     @DeleteMapping("/base/addressBook/{id}")
@@ -26,7 +26,7 @@ public interface BaseFeign {
     @PostMapping("/base/truck/create")
     void createTruck(@RequestBody TruckDTO truckDTO);
 
-    @PutMapping("/base/truck/update")
+    @PostMapping("/base/truck/update")
     void updateTruck(@RequestBody TruckDTO truckDTO);
 
     @PostMapping("/base/truck/page")
@@ -41,11 +41,11 @@ public interface BaseFeign {
     @GetMapping("/base/truck/undispatched/{organId}")
     TruckDTO getUnDispatchedTruck(@PathVariable("organId") Long organId);
 
-    @PutMapping("/base/truck/{truckId}/bind/{courierId}")
+    @PostMapping("/base/truck/{truckId}/bind/{courierId}")
     void bindCourier2Truck(@PathVariable("truckId") Long truckId,
                            @PathVariable("courierId") Long courierId);
 
-    @PutMapping("/base/truck/{truckId}/status")
+    @PostMapping("/base/truck/{truckId}/status")
     void setTruckStatus(@PathVariable("truckId") Long truckId,
                         @RequestParam("status") TruckStatusEnum truckStatusEnum);
 }

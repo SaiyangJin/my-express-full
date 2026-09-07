@@ -6,6 +6,10 @@ spring:
       - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
       - optional:nacos:mybatis-plus-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
   profiles:
-    active: prod
+    active: local
+  cloud:
+    nacos:
+      username: nacos
+      password: nacos
   application:
     name: carriage-service

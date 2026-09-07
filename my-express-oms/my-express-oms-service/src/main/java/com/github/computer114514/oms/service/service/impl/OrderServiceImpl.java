@@ -35,6 +35,7 @@ import com.github.computer114514.scope.domain.dto.OrganScopeDTO;
 import com.github.computer114514.transport.api.TransportFeign;
 import com.github.computer114514.transport.domain.dto.AmapGeoCodeResult;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +45,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@Slf4j
 public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> implements OrderService {
 
     @Resource
@@ -156,6 +158,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
                 .set(OrderEntity::getStatus, OrderStatusEnum.PROCESSING.getCode())
                 .set(OrderEntity::getWeight,weight)
                 .set(OrderEntity::getVolume, volume));
+        log.info(" 更新订单状态成功!信息：订单号={}", orderId);
     }
 
     @Override

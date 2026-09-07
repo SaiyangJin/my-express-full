@@ -72,6 +72,7 @@ public class TruckPlanJob {
                     //条件都满足才能继续取
                     weight+=freightDTO.getWeight();
                     volume+=freightDTO.getVolume();
+                    log.info("货物存入redis成功,信息：物品信息：{}，运单号：{}",freightDTO.getItemInfo(),freightDTO.getWaybillId());
                     freightDTOS.add(freightDTO);
                 }catch (Exception e){
                     log.error("处理redis货物信息错误：{}",e.getMessage());

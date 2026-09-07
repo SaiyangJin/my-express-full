@@ -1,6 +1,10 @@
 server:
   port: 8099
 spring:
+  cloud:
+    nacos:
+      username: nacos
+      password: nacos
   config:
     import:
       - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
@@ -9,7 +13,7 @@ spring:
   application:
     name: user-service
   profiles:
-    active: prod
+    active: local
   rabbitmq:
     host: localhost
     username: computer114514

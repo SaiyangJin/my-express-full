@@ -15,6 +15,7 @@ import com.github.computer114514.transport.service.service.MapService;
 import com.github.computer114514.transport.service.service.RouteService;
 import com.github.computer114514.transport.service.service.WayBillService;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.geo.Point;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.geo.GeoJsonLineString;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service
+@Slf4j
 public class RouteServiceImpl implements RouteService {
     @Resource
     private OrganFeign organFeign;
@@ -76,7 +78,7 @@ public class RouteServiceImpl implements RouteService {
         routeEntity.setOrganIdList(OrganIdList);
         //4，存入数据库
         mongoTemplate.save(routeEntity);
-
+        log.info("{}到{}的路线规划完毕,订单号{}", startBid, endBid, orderId);
 //          返回规划出来的路线
         RouteDTO routeDTO1 = BeanUtil.copyProperties(routeEntity, RouteDTO.class);
         routeDTO1.setPointList(routeEntity.getLine().getCoordinates().stream().map(one->{
