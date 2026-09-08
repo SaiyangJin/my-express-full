@@ -13,3 +13,4 @@ spring:
     active: local
   application:
     name: dispatch-service
+

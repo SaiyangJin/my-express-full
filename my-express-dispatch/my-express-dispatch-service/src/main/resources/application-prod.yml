@@ -4,5 +4,18 @@ spring:
       server-addr: nacos:8848 # Nacos Server 地址
   config:
     import:
-      - optional:nacos:xxljob-common-pord.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      #写错了，好厉害！
+#      - optional:nacos:xxljob-common-pord.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:xxljob-common-prod.yaml?group=DEFAULT_GROUP&refreshEnabled=true
       - optional:nacos:rabbit-common-prod.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:redis-common-prod.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+
+xxl:
+  job:
+    executor:
+      appname: dispatch-service-prod # 【重要】执行器名称，后面在控制台配置时要用
+      address: # 一般留空，自动获取本机IP
+      ip: # 一般留空。如果多网卡或Docker环境导致注册失败，需手动指定IP
+      port: 9998 # 【重要】执行器通讯端口，默认9999。如果起多个执行器实例，需改成不同端口防冲突
+      logpath: /data/applogs/xxl-job/jobhandler # 任务执行日志本地保存路径
+      logretentiondays: 30 # 日志保留天数

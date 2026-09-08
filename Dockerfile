@@ -31,4 +31,5 @@ WORKDIR /app
 #copy是从构建上下文拷贝的，前面的永远是相对路径，而这边的app.jar，如果写了/就是绝对路径，如果没写/就是相对路径，这边是绝对
 COPY ${MODULE}/target/*.jar /app.jar
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app.jar"]
+#ENTRYPOINT ["java", "-jar", "/app.jar"]
+ENTRYPOINT ["sh","-c","exec java $JAVA_OPTS -jar /app.jar"]

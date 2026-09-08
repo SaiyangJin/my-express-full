@@ -105,16 +105,16 @@ public class FeignConfig {
                 String code = json.getStr("code");
                 String msg = json.getStr("msg");
 
-                //500，系统级别异常，抛系统异常类，但是堆栈已经被吞掉了，没意义
-//                if (ObjectUtil.isNotEmpty(code) && "500".equals(code)
-//                        &&ObjectUtil.isNotEmpty(msg)) {
-//                    // 4.1 特别判断是500,抛出系统级异常
-//                    throw new MyException(json.getStr("msg"));
-//                }
-                //只要消息不为空，确定是业务级别异常，抛业务异常类
-                if (ObjectUtil.isNotEmpty(code)&&ObjectUtil.isNotEmpty(msg)) {
-                    // 4.2 不是 200，直接抛异常出去，告诉前端系统出问题了。
-                    throw new MyWebException(Integer.parseInt(code), json.getStr("msg"));
+                if (ObjectUtil.isNotEmpty(code) && "500".equals(code)
+                        &&ObjectUtil.isNotEmpty(msg)) {
+                    // 500 系统级别异常，打印下游服务提示信息
+                    //TODO 需要打出下游的微服务名称，代办
+                    log.error("【严重】下游微服务出现系统异常！异常信息:{}",msg);
+                    // 4.1 特别判断是500,抛出系统级异常,这个MyException就是一个runtime替身罢了。
+                    throw new MyException();
+                } else if (ObjectUtil.isNotEmpty(code)&&ObjectUtil.isNotEmpty(msg)) {
+                    // 4.2 不是 200，不是500，那就是业务异常，返回业务异常类，给前端提示业务错误
+                    throw new MyWebException(Integer.parseInt(code),msg);
                 }
             }
 

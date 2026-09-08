@@ -12,6 +12,8 @@ public class MyException extends RuntimeException{
 
     private Integer status;
 
+    public MyException() {
+    }
 
     public MyException(BaseExceptionEnum baseExceptionEnum){
         this.status= baseExceptionEnum.getStatus();

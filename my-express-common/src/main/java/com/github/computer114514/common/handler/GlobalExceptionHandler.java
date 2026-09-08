@@ -30,8 +30,8 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MyException.class)
     public ResponseEntity<Void> handleMyException(MyException e){
-        log.error("捕获到预知的系统异常:错误代码:{},错误信息:{}，堆栈信息：", e.getCode(),e.getMsg(),e);
-        return ResponseEntity.error("系统错误~该死的程序员编写的系统又出BIG了",500);
+//        log.error("捕获到预知的系统异常:错误代码:{},错误信息:{}，堆栈信息：", e.getCode(),e.getMsg(),e);
+        return ResponseEntity.error("系统错误~",500);
     }
 
 
@@ -64,7 +64,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<Void> handleRuntimeException(RuntimeException e){
-        log.error("未知系统错误！",e);
+        log.error("【严重】未知系统错误！错误信息:{}",e.getMessage(),e);
         return ResponseEntity.error("系统错误~",500);
     }
 
