@@ -4,7 +4,8 @@ import router from '@/router'
 
 const request = axios.create({
   baseURL: '',
-  timeout: 10000
+  timeout: 3000
+  // 三秒超時
 })
 
 // 请求拦截器

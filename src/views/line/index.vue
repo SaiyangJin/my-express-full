@@ -161,7 +161,7 @@ const fetchData = async () => {
         const res = await getTransportLinePage(queryParams)
         // 根据你提供的返回结构：data: { count: 2, list: [...] }
         tableData.value = res.list
-        total.value = res.count
+        total.value = Number(res.count)
     } catch (error) {
         console.error('获取列表失败', error)
     } finally {
