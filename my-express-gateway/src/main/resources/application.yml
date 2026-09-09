@@ -33,7 +33,7 @@ spring:
             allowedHeaders: "*"
             allowCredentials: true
       httpclient:
-        response-timeout: 8000ms
+        response-timeout: 2500ms
   config:
     import:
       - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true

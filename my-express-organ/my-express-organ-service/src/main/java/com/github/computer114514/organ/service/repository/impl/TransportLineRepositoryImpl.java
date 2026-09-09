@@ -96,8 +96,10 @@ public class TransportLineRepositoryImpl  implements TransportLineRepository {
                             .updateTime(updateTime)
                             .build();
                 }).all().stream().toList();
+        //3,单独查询数据总数
+        Long total = neo4jClient.query("match (n)-[p]->(m) return count(p)").fetchAs(Long.class).one().orElse(0L);
         BasePageVO<TransportLineDTO> transportLineDTOBasePageVO = new BasePageVO<>();
-        transportLineDTOBasePageVO.setCount((long)transportLineDTOList.size());
+        transportLineDTOBasePageVO.setCount(total);
         transportLineDTOBasePageVO.setList(transportLineDTOList);
         return transportLineDTOBasePageVO;
     }

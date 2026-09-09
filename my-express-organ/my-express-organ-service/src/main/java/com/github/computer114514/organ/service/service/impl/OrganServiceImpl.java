@@ -73,9 +73,7 @@ public class OrganServiceImpl implements OrganService {
     }
     @Override
     @Caching(evict = {
-            @CacheEvict(cacheNames = "organ_get_organ" ,key = "#organDTO.id"),
             @CacheEvict(cacheNames = "organ_all_organ" ,key = "'all_organ'")
-
     })
     public void create(OrganDTO organDTO) throws RuntimeException{
         //根据organDTO找到属于这个的bean来操作。

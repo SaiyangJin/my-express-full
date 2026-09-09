@@ -9,3 +9,26 @@ spring:
   cloud:
     nacos:
       server-addr: 127.0.0.1:8848 # Nacos Server 地址
+    openfeign:
+      client:
+        config:
+          carriage-service:
+            url: http://localhost:8092 #运费计价服务
+          courier-service:
+            url: http://localhost:8093 #快递员服务
+          driver-service:
+            url: http://localhost:8094 #司机服务
+          oms-service:
+            url: http://localhost:8095 #订单服务
+          organ-service:
+            url: http://localhost:8096 #网点机构服务
+          scope-service:
+            url: http://localhost:8097 #区域服务范围服务
+          transport-service:
+            url: http://localhost:8098 #运输服务
+          user-service:
+            url: http://localhost:8099 #用户服务
+          admin-service:
+            url: http://localhost:8105 #后台管理服务
+          base-service:
+            url: http://localhost:8107 #基础服务
