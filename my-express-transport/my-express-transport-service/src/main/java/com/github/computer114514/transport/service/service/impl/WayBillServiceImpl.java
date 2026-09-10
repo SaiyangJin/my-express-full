@@ -264,6 +264,9 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
 
     @Override
     public List<WayBillDTO> getBatch(List<Long> waybillIdList) {
+        if(ObjectUtil.isEmpty(waybillIdList)){
+            return ListUtil.empty();
+        }
         return lambdaQuery().in(WaybillEntity::getId, waybillIdList).list().stream()
                 .map(one->BeanUtil.copyProperties(one,WayBillDTO.class))
                 .toList();
