@@ -169,7 +169,7 @@ public class CourierImplService extends ServiceImpl<CourierMapper, CourierEntity
     @Override
     public CourierDTO getByCourierId(Long courierId) {
         return BeanUtil.copyProperties(lambdaQuery()
-                .eq(CourierEntity::getId, courierId), CourierDTO.class);
+                .eq(CourierEntity::getId, courierId).one(), CourierDTO.class);
     }
 
     @Override

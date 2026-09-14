@@ -66,8 +66,4 @@ public class TransportTaskController {
     public void comeBackRegistry(@RequestParam("taskId") @NotNull(message = "任务ID不能为空") Long taskId) {
         transportTaskService.comeBackRegistry(taskId);
     }
-    @GetMapping("/task/getBatch")
-    List<FreightDTO> getBatch(@RequestParam("waybillIdList") List<Long> waybillIdList){
-        return transportTaskService.getBatch(waybillIdList);
-    }
 }

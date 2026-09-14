@@ -18,6 +18,7 @@ import com.github.computer114514.courier.domain.dto.task.DispatchDTO;
 import com.github.computer114514.courier.domain.dto.task.DispatchTaskMsgDTO;
 import com.github.computer114514.courier.domain.dto.task.PickUpDTO;
 import com.github.computer114514.courier.domain.enums.*;
+import com.github.computer114514.oms.api.feign.OrderFeign;
 import com.github.computer114514.scope.api.feign.ScopeFeign;
 import com.github.computer114514.scope.domain.dto.CourierScopeDTO;
 import com.github.computer114514.courier.service.entity.CourierEntity;
@@ -49,6 +50,8 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
     private HolderUtil<BaseInfoDTO> holderUtil;
     @Resource
     private RabbitTemplate rabbitTemplate;
+    @Resource
+    private OrderFeign orderFeign;
     @Override
     public void dispatchCourierTask(CourierTaskDTO courierTaskDTO) {
         //1,先找出在岗的快递员id
@@ -153,7 +156,8 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
         courierTaskEntity.setStatus(CourierTaskStatusEnum.COMPLETED);
         courierTaskEntity.setCredImages(JSONUtil.toJsonStr(credList));
         //4,把订单设置为已签收状态。
-//        String orderId = courierTaskEntity.getOrderId();
+        String orderId = courierTaskEntity.getOrderId();
+        orderFeign.onPickUp(orderId,weight,volume);
         //5.3更新任务状态
         updateById(courierTaskEntity);
         log.info("快递员完成取件,取件任务号是{},重量{},体积{}",  pickUpDTO.getTaskId(), pickUpDTO.getWeight(), pickUpDTO.getVolume());

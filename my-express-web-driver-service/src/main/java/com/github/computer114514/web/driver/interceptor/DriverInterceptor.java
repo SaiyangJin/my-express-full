@@ -43,7 +43,7 @@ public class DriverInterceptor extends TokenInterceptor {
         String token=request.getHeader("Authorization");
         //校验token咯。
         if(ObjectUtil.isEmpty(token)){
-            return true;
+            return false;
         }
 
         DriverBaseInfoDTO driverBaseInfoDTO=checkToken(token);;

@@ -42,7 +42,7 @@ public class CourierInterceptor extends TokenInterceptor {
 //            token = StrUtil.sub(token,7,request.getHeader("Authorization").length());
 //        }
         if(ObjectUtil.isEmpty(token)){
-            return true;
+            return false;
         }
         //校验token咯。
         CourierBaseInfoDTO courierBaseInfoDTO= checkToken(token);

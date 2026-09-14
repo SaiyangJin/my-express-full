@@ -7,16 +7,16 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-@TableName("truck_courier")
+@TableName("truck_driver")
 @Data
 @Builder
-public class TruckCourierEntity {
+public class TruckDriverEntity {
     @TableId("id")
     private Integer id;
 
     private Long truckId;
 
-    private Long courierId;
+    private Long driverId;
 
     private LocalDateTime createTime;
 

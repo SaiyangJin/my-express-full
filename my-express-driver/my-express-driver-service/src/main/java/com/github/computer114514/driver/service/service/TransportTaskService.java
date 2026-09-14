@@ -27,6 +27,4 @@ public interface TransportTaskService {
     void arrive(TransportTaskArriveDTO transportTaskArriveDTO);
 
     void comeBackRegistry(Long taskId);
-
-    List<FreightDTO> getBatch(List<Long> waybillIdList);
 }

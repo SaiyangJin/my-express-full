@@ -58,15 +58,15 @@ public class JwtUtil <T extends BaseInfoDTO>{
                 .parseSignedClaims(token)
                 .getPayload();
 
-        String userName = claims.get("userName", String.class);
+        String name = claims.get("name", String.class);
         String account = claims.get("account", String.class);
-        String phoneNumber = claims.get("phoneNumber", String.class);
+        String phone = claims.get("phone", String.class);
         String id = claims.getSubject();
 
         BaseInfoDTO userInfoDTO = new BaseInfoDTO();
-        userInfoDTO.setName(userName);
+        userInfoDTO.setName(name);
         userInfoDTO.setAccount(account);
-        userInfoDTO.setPhone(phoneNumber);
+        userInfoDTO.setPhone(phone);
         userInfoDTO.setId(Convert.toLong(id));
 
         return  userInfoDTO;

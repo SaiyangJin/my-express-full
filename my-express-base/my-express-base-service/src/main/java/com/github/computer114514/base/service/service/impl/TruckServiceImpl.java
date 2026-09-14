@@ -153,6 +153,9 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
             throw new MyWebException(TruckExceptionEnum.COURIER_NOT_FOUND);
         }
         //2,合理那就再次校验机构是否一致
+        if(!truckDTO.getOrganId().equals(courierDTO.getOrganBid())) {
+            throw new MyWebException(TruckExceptionEnum.ORGAN_ID_NOT_MATCH);
+        }
 
     }
 

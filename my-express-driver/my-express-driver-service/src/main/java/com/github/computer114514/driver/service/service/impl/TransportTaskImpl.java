@@ -106,7 +106,7 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
 
     @Override
     public TransportTaskDTO getById(long taskId) {
-        return null;
+        return BeanUtil.copyProperties(transportTaskMapper.selectById(taskId), TransportTaskDTO.class);
     }
 
     @Override
@@ -223,11 +223,4 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
         baseFeign.setTruckStatus(transportTaskEntity.getTruckId(), TruckStatusEnum.RELAX);
     }
 
-    @Override
-    public List<FreightDTO> getBatch(List<Long> waybillIdList) {
-        //调用mp的batch方法，然后再BeanUtil一下。
-        return transportTaskMapper.selectByIds(waybillIdList).stream()
-                .map(one -> BeanUtil.copyProperties(one, FreightDTO.class))
-                .collect(Collectors.toList());
-    }
 }

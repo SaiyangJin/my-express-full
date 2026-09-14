@@ -49,6 +49,8 @@ public class TruckPlanJob {
             TruckDTO unDispatchedTruck = baseFeign.getUnDispatchedTruck(startOrganId);
             if(ObjectUtil.isEmpty(unDispatchedTruck)){
                 //TODO 人工分配卡车;
+                continue;
+                //目前就是没车就不发了，很正常
             }
             Integer maxVolume = unDispatchedTruck.getVolume();
             Integer maxWeight = unDispatchedTruck.getWeight();
