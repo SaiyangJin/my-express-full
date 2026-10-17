@@ -9,7 +9,8 @@ import org.springframework.context.annotation.ComponentScan;
 @EnableFeignClients(basePackages = {
         "com.github.computer114514.courier.api",
         "com.github.computer114514.organ.api",
-        "com.github.computer114514.scope.api"
+        "com.github.computer114514.scope.api",
+        "com.github.computer114514.oms.api"
 })
 @EnableDiscoveryClient
 @SpringBootApplication

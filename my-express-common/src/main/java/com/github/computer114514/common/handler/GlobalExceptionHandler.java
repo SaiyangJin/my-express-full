@@ -18,10 +18,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
-    //web异常，返回前端异常信息
+    //正常的业务异常，无需打日志，只需返回前端
     @ExceptionHandler(MyWebException.class)
     public ResponseEntity<Void> handleMyWebException(MyWebException e){
-//        log.warn("业务异常：{}", e.getMsg());
         return ResponseEntity.error(e.getMsg(),e.getCode());
     }
 
@@ -70,7 +69,7 @@ public class GlobalExceptionHandler {
 
 
     /**
-     * 处理Feign
+     * Feign转发问题兜底拦截器
      * @param e
      * @return
      */
