@@ -105,65 +105,62 @@ const emit = defineEmits(['save', 'delete', 'get'])
 //======================================END=========================================
 
 onMounted(async () => {
+  //只有以vite开头的变量，才能注入进去
+  let amapAK = import.meta.env.VITE_AMAP_AK;
+  let amapSK = import.meta.env.VITE_AMAP_SK;
     id = props.routeQuery.id
     coordinateData.id = id
     //1,配置安全密钥
     window._AmapSecurityConfig = {
-        amapSecurityCode: '2daf5ab9c52b87b02f17c595eb97200d'
+        amapSecurityCode: amapSK
     }
-    //2,AMap.load,加载器加载，加入key和版本
-    /** @type {typeof AMap} */
-    // debugger
-    Amap = await AMapLoader.load({
-        key: '9763b5f3da277c247b8f2d71c4e0dc42',
+    try {
+      //2,AMap.load,加载器加载，加入key和版本
+      /** @type {typeof AMap} */
+      Amap = await AMapLoader.load({
+        key: amapAK,
         version: '2.0',
         plugins: [
-            'AMap.Polygon', // 多边形覆盖物
-            'AMap.MouseTool',
-            'AMap.PolygonEditor'
+          'AMap.Polygon', // 多边形覆盖物
+          'AMap.MouseTool',
+          'AMap.PolygonEditor'
         ]
-    })
-    //3,初始化mouseTool
-    /** @type {typeof Map_2} */
-    map = new Amap.Map('MapContainer', {
+      })
+      //3,初始化mouseTool
+      /** @type {typeof Map_2} */
+      map = new Amap.Map('MapContainer', {
         zoom: 11,
         center: getCenter()
-    })
-    map.setDefaultCursor('pointer')
+      })
+      map.setDefaultCursor('pointer')
 
-    // map.setDefaultCursor
-    //4，给map新建一个对象，配置一下，挂载到id上
-    mouseTool = new Amap.MouseTool(map)
+      // map.setDefaultCursor
+      //4，给map新建一个对象，配置一下，挂载到id上
+      mouseTool = new Amap.MouseTool(map)
 
-    //5,获取多边形数据
-
-    try {
-        init()
-        //==0怎么办？
-    } catch (e) {
-        ElMessage.warning('有问题啊' + e.toString())
-    }
-    //5,监听完成事件
-    mouseTool.on('draw', (event) => {
+      await init()
+      //==0怎么办？
+      //5,监听完成事件
+      mouseTool.on('draw', (event) => {
         const coordinateListStr = event.obj.toString()
 
         mouseTool.close(true)
         if (event.obj.getPath().length < 3) {
-            //地图上移除图形对象
-            map.remove(event.obj)
-            //清除当前未完成的绘制
-            //提示
-            ElMessage.warning('绘制的点不可小于3个!')
+          //地图上移除图形对象
+          map.remove(event.obj)
+          //清除当前未完成的绘制
+          //提示
+          ElMessage.warning('绘制的点不可小于3个!')
 
-            //继续绘制
-            mouseTool.polygon({
-                fillColor: '#00b0ff',
-                fillOpacity: 0.3,
-                strokeColor: '#004de6',
-                strokeWeight: 3,
-                strokeOpacity: 0.8
-            })
-            return
+          //继续绘制
+          mouseTool.polygon({
+            fillColor: '#00b0ff',
+            fillOpacity: 0.3,
+            strokeColor: '#004de6',
+            strokeWeight: 3,
+            strokeOpacity: 0.8
+          })
+          return
         }
 
         //处理数据，形成请求体;
@@ -171,12 +168,12 @@ onMounted(async () => {
         const coordinateStrList = coordinateListStr.split(';')
         const coordinateList = []
         coordinateStrList.forEach((element) => {
-            //element=="132.2121,23.21"
-            const pointArray = element.split(',')
-            const oneCoordinate = {}
-            oneCoordinate.longitude = pointArray[0]
-            oneCoordinate.latitude = pointArray[1]
-            coordinateList.push(oneCoordinate)
+          //element=="132.2121,23.21"
+          const pointArray = element.split(',')
+          const oneCoordinate = {}
+          oneCoordinate.longitude = pointArray[0]
+          oneCoordinate.latitude = pointArray[1]
+          coordinateList.push(oneCoordinate)
         })
         coordinateData.coordinateList = coordinateList
         //2,处理快递员id
@@ -184,11 +181,11 @@ onMounted(async () => {
         purePath = toPurePath(coordinateList)
 
         polygon.value = new Amap.Polygon({
-            path: purePath,
-            strokeColor: '#FF33FF',
-            strokeWeight: 3,
-            fillColor: '#1791fc',
-            fillOpacity: 0.3
+          path: purePath,
+          strokeColor: '#FF33FF',
+          strokeWeight: 3,
+          fillColor: '#1791fc',
+          fillOpacity: 0.3
         })
         map.add(polygon.value)
         map.setFitView([polygon.value])
@@ -196,7 +193,12 @@ onMounted(async () => {
         polygonEditior.open()
         //记得把那个mousetool移除，不然会一直描绘
         isEditing.value = true
-    })
+      })
+    } catch (e) {
+        ElMessage.warning('有问题啊' + e.toString())
+        console.log("高德地图渲染出错",e)
+    }
+
 })
 
 onUnmounted(() => {
