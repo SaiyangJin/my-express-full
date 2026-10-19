@@ -28,12 +28,12 @@ spring:
       globalcors:
         cors-configurations:
           '[/**]':
-            allowedOriginPatterns: "*"
+            allowedOrigins: "*"
             allowedMethods: "*"
             allowedHeaders: "*"
             allowCredentials: true
       httpclient:
-        response-timeout: 2500ms
+        response-timeout: 7500ms
   config:
     import:
       - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true

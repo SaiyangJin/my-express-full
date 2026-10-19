@@ -1,9 +1,12 @@
 package com.github.computer114514.dispatch.service.job;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import com.github.computer114514.base.api.feign.BaseFeign;
 import com.github.computer114514.base.domain.dto.TruckDTO;
+import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.driver.domain.dto.DriverDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
 import com.github.computer114514.driver.api.feign.DriverFeign;
@@ -12,39 +15,66 @@ import com.github.computer114514.driver.domain.enums.TransportTaskStatusEnum;
 import com.github.computer114514.transport.api.TransportFeign;
 import com.github.computer114514.transport.domain.dto.FreightDTO;
 import com.github.computer114514.transport.domain.dto.TaskWaybillDTO;
+import com.xxl.job.core.biz.model.ReturnT;
 import com.xxl.job.core.handler.annotation.XxlJob;
+import io.seata.spring.annotation.GlobalTransactional;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 @Component
 @Slf4j
 public class TruckPlanJob {
+    //你引入redis-sion的时候，依赖本身就已经帮你配置好了这个bean，你只需要引入就可以使用这个类操作redis
     @Resource
     private RedisTemplate<String,Object> redisTemplate;
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
     @Resource
     private BaseFeign baseFeign;
     @Resource
     private TransportFeign transportFeign;
     @Resource
     private DriverFeign driverFeign;
-    @XxlJob("truck_plan")
-    public void truckPlan(){
-        //0,先分配一辆卡车
-        Set<String> keys = redisTemplate.keys("freight:**");
+    private static final String FREIGHT_A2B_KEYS = "freight_A2B_keys";
 
+    //定点发车任务，
+    @XxlJob("truck_plan")
+    @GlobalTransactional(name="truck_plan")
+    public ReturnT<String> truckPlan(String param){
+        //0，从set找到keys
+        long startNanoTime = System.nanoTime();
+        //不要忘记freight:*
+        Set<String> keys = stringRedisTemplate.opsForSet().members(FREIGHT_A2B_KEYS);
+//        Set<String> keys = redisTemplate.keys("freight:*");
+        //计算代码耗时
+        log.info("获取A地到B地的货物信息的keys耗时：{}nano", (System.nanoTime() - startNanoTime) / 1000000);
+        //如果是空的，那就log空一下，然后返回即可
+        if(CollUtil.isEmpty(keys)){
+            log.info("没有两地之间的货物信息,没有待分配的货物");
+            return new ReturnT<>(ReturnT.SUCCESS_CODE,"没有两地之间的货物信息,没有待分配的货物");
+        }
         //这边的话，需要获取redis的所有key，找到以freight开头的，找到中间的机构Id，然后找找这个机构空闲的卡车
         for (String key : keys) {
+            //出错的货物列表
+            LinkedList<FreightDTO> errorFreightDTOList = new LinkedList<>();
+            //先判空，如果key对应的货物列表为空，跳过
+            //如果没有这个key，或者key对应的货物列表为空
+            if(!redisTemplate.hasKey(key)||CollUtil.isEmpty(redisTemplate.opsForList().range(key,0,-1))){
+                continue;
+            }
             //0 寻找空闲的卡车
             String[] split = key.split(":");
             String startOrganIdStr = split[1];
-            String endOrganId = split[2];
+            String endOrganIdStr = split[2];
             Long startOrganId = Convert.toLong(startOrganIdStr);
             TruckDTO unDispatchedTruck = baseFeign.getUnDispatchedTruck(startOrganId);
             if(ObjectUtil.isEmpty(unDispatchedTruck)){
@@ -58,60 +88,97 @@ public class TruckPlanJob {
             //每个key对应一条路线，while反复取出，直到取不出来了/车被填满了；每取一个weight和volume++，，然后还要加入队列，方便保存。
             Integer weight=0;
             Integer volume=0;
+            //一条路线的货物列表
             ArrayList<FreightDTO> freightDTOS = new ArrayList<>();
+            //从redis取出货物，直到redis的list为空
             while(true){
+                //每一次取出的货物
                 FreightDTO freightDTO=null;
+                //为什么要在这边try？因为这边从redis取出，修改数据了，一旦出错，必须维护好数据，做好补偿
                 try{
+                    //取出货物
                     freightDTO = (FreightDTO) redisTemplate.opsForList().rightPop(key);
+                    //如果list以及空了，或单次卡车重量/体积上限，结束这条路线的装车
                     if (ObjectUtil.isEmpty(freightDTO)
                             || (freightDTO).getWeight()+weight>maxWeight
                             || (freightDTO).getVolume()+volume>maxVolume)
                     {
+                        //如果已经取出来了，塞回去，已经装不下了
                         if(ObjectUtil.isNotEmpty(freightDTO)){
                             redisTemplate.opsForList().rightPush(key,freightDTO);
                         }
                         break;
                     }
-                    //条件都满足才能继续取
+                    //卡车装上货物，更新重量体积
                     weight+=freightDTO.getWeight();
                     volume+=freightDTO.getVolume();
-                    log.info("货物存入redis成功,信息：物品信息：{}，运单号：{}",freightDTO.getItemInfo(),freightDTO.getWaybillId());
+                    log.info("货物取出成功,信息：物品信息：{}，运单号：{}",freightDTO.getItemInfo(),freightDTO.getWaybillId());
+                    //这样抛出没有错误信息，只有错误位置堆栈
+//                    throw new MyException("处理从机构id[" + startOrganIdStr + "]到机构id[" + endOrganIdStr + "]的列表时调度货物出现错误,错误信息:");
+                    //该车货物列表加入本次货物
                     freightDTOS.add(freightDTO);
+
                 }catch (Exception e){
-                    log.error("处理redis货物信息错误：{}",e.getMessage());
+                    //本次key装箱的时候出现了错误，就需要把货物维护到errorFreightDTOList。
+                    log.error("处理从机构id[{}]到机构id[{}]的运单id为[{}]的货物出现错误,错误信息:"
+                            ,startOrganIdStr
+                            ,endOrganIdStr
+                            ,freightDTO==null?"运单id为空,获取当前货物时出现错误!":freightDTO.getWaybillId().toString()
+                            ,e);
+                    //只有当freightDTO不为空，就是取出来了，才塞到错误货物列表
                     if (freightDTO != null) {
-                        redisTemplate.opsForList().rightPush(key,freightDTO);
+                        errorFreightDTOList.add(freightDTO);
                     }
                 }
             }
+            //把解析错误的货物重新放回redis,这部分不能解析，但是还是放在里面备用,注意要擦除泛型
+            if(CollUtil.isNotEmpty(errorFreightDTOList)){
+                redisTemplate.opsForList().rightPushAll(key,errorFreightDTOList.toArray());
+            }
+
             //2,给司机分配任务：TransportTaskDTO构建
             //2.1找到当前机构最空闲的司机
+            try {
+                List<DriverDTO> relaxDriverList = driverFeign.getRelaxDriverList(startOrganId);
+                DriverDTO driverDTO = relaxDriverList.get(0);
 
-            List<DriverDTO> relaxDriverList = driverFeign.getRelaxDriverList(startOrganId);
-            DriverDTO driverDTO = relaxDriverList.get(0);
-            driverFeign.setDriverStatus(driverDTO.getId(), DriverStatusEnum.PREPARING);
+                //封装任务DTo
+                TransportTaskDTO transportTaskDTO = TransportTaskDTO.builder()
+                        .driverId(driverDTO.getId())
+                        .startId(startOrganId)
+                        .endId(Convert.toLong(endOrganIdStr))
+                        .truckId(unDispatchedTruck.getId())
+                        .weight(weight)
+                        .volume(volume)
+                        .status(TransportTaskStatusEnum.CREATED)
+                        .build();
 
-            //封装任务DTo
-            TransportTaskDTO transportTaskDTO = TransportTaskDTO.builder()
-                    .driverId(driverDTO.getId())
-                    .startId(startOrganId)
-                    .endId(Convert.toLong(endOrganId))
-                    .truckId(unDispatchedTruck.getId())
-                    .weight(weight)
-                    .volume(volume)
-                    .status(TransportTaskStatusEnum.CREATED)
-                    .build();
-            Long taskId = driverFeign.dispatchTransportTask(transportTaskDTO);
-            //3,保存到运单-任务表
-            List<TaskWaybillDTO> list = freightDTOS.stream().map(freightDTO -> {
-                TaskWaybillDTO taskWaybillDTO = new TaskWaybillDTO();
-                taskWaybillDTO.setTaskId(taskId);
-                taskWaybillDTO.setWaybillId(freightDTO.getWaybillId());
-                taskWaybillDTO.setCreateTime(LocalDateTime.now());
-                taskWaybillDTO.setLoadTime(LocalDateTime.now());
-                return taskWaybillDTO;
-            }).toList();
-            transportFeign.saveTaskWaybillBatch(list);
+                //更改数据的都放到最下面
+                Long taskId = driverFeign.dispatchTransportTask(transportTaskDTO);
+                //3,保存到运单-任务表
+                List<TaskWaybillDTO> list = freightDTOS.stream().map(freightDTO -> {
+                    TaskWaybillDTO taskWaybillDTO = new TaskWaybillDTO();
+                    taskWaybillDTO.setTaskId(taskId);
+                    taskWaybillDTO.setWaybillId(freightDTO.getWaybillId());
+                    taskWaybillDTO.setCreateTime(LocalDateTime.now());
+                    taskWaybillDTO.setLoadTime(LocalDateTime.now());
+                    return taskWaybillDTO;
+                }).toList();
+                driverFeign.setDriverStatus(driverDTO.getId(), DriverStatusEnum.PREPARING);
+                transportFeign.saveTaskWaybillBatch(list);
+            } catch (Exception e) {
+                //一旦后续逻辑出错，立马补偿，把freightDTOS，就是取出来的，重新放回redis
+                log.error("处理从机构id[{}]到机构id[{}]的列表时出现错误,错误信息:"
+                        ,startOrganIdStr
+                        ,endOrganIdStr
+                        ,e);
+                if(CollUtil.isNotEmpty(freightDTOS)){
+                    redisTemplate.opsForList().rightPushAll(key,freightDTOS.toArray());
+                }
+                throw new MyException("处理从机构id[" + startOrganIdStr + "]到机构id[" + endOrganIdStr + "]的列表时调度司机出现错误,错误信息:" , e);
+            }
         }
+        return new ReturnT<>(ReturnT.SUCCESS_CODE,"处理成功");
+
     }
 }

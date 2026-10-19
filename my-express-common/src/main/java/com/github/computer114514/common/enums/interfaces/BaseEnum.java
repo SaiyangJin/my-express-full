@@ -6,6 +6,4 @@ public interface BaseEnum{
 
     String getValue();
 
-
-
 }

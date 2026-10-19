@@ -57,6 +57,7 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
     private RouteService routeService;
 
     private static final String  FREIGHT_PREFIX="freight:";
+    private static final String FREIGHT_A2B_KEYS = "freight_A2B_keys";
 
     @Override
     public void generateWaybillByRoute(RouteDTO routeDTO) {
@@ -113,8 +114,14 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
         Integer weight = waybillEntity.getWeight();
         Integer volume = waybillEntity.getVolume();
         FreightDTO freightDTO = new FreightDTO(waybillEntity.getId(), weight, volume, itemInfo);
+        //取件完成，路线规划完之后，开始放入redis
+        //先存入key于维护的set中，方便取出
+        String key = FREIGHT_PREFIX + waybillEntity.getCurrentOrganId() + ":" + waybillEntity.getNextOrganId();
+        redisTemplate.opsForSet().add(FREIGHT_A2B_KEYS,key);
+        //再把货物存进对应的list
         redisTemplate.opsForList()
-                .leftPush(FREIGHT_PREFIX+waybillEntity.getCurrentOrganId()+":"+waybillEntity.getNextOrganId(),freightDTO);
+                .leftPush(key,freightDTO);
+
         log.info("重量为:{}.体积为:{}的物品放入Redis成功",weight,volume);
 
     }

@@ -9,7 +9,7 @@ spring:
       - optional:nacos:xxljob-common-prod.yaml?group=DEFAULT_GROUP&refreshEnabled=true
       - optional:nacos:rabbit-common-prod.yaml?group=DEFAULT_GROUP&refreshEnabled=true
       - optional:nacos:redis-common-prod.yaml?group=DEFAULT_GROUP&refreshEnabled=true
-
+      - optional:nacos:seata-common-prod.yaml?group=DEFAULT_GROUP&refreshEnabled=true
 xxl:
   job:
     executor:

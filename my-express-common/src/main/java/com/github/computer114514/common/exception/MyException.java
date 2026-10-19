@@ -12,7 +12,10 @@ public class MyException extends RuntimeException{
 
     private Integer status;
 
+    private Exception exception;
+
     public MyException() {
+
     }
 
     public MyException(BaseExceptionEnum baseExceptionEnum){
@@ -25,6 +28,14 @@ public class MyException extends RuntimeException{
         super(msg);
         this.msg=msg;
     }
+
+    public MyException(String str,Exception e){
+        exception=e;
+        msg=str;
+        code=500;
+    }
+
+
 
 
 }

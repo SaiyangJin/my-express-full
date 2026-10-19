@@ -122,6 +122,7 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <!--  seata,nacos等等版本不用指定了          -->
             <dependency>
                 <groupId>com.alibaba.cloud</groupId>
                 <artifactId>spring-cloud-alibaba-dependencies</artifactId>

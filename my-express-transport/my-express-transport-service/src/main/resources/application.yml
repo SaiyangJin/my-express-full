@@ -15,3 +15,10 @@ spring:
     name: transport-service
   profiles:
     active: local
+  devtools:
+    restart:
+      enabled: false
+
+seata:
+  tx-service-group: base_group
+  enabled: true

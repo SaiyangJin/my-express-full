@@ -47,6 +47,7 @@ public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> i
     @Override
     public void create(DriverCreateDTO driverCreateDTO) {
         //1,基础字段
+
         DriverEntity driver = BeanUtil.copyProperties(driverCreateDTO, DriverEntity.class);
         //2,密码字段
         String account=ACCOUNT_PREFIX+ RandomUtil.randomString(6);

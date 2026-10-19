@@ -28,12 +28,10 @@ public class GlobalExceptionHandler {
      * 系统级拦截的异常
      */
     @ExceptionHandler(MyException.class)
-    public ResponseEntity<Void> handleMyException(MyException e){
-//        log.error("捕获到预知的系统异常:错误代码:{},错误信息:{}，堆栈信息：", e.getCode(),e.getMsg(),e);
+    public ResponseEntity<Void> handleMyException(MyException myException){
+        log.error("捕获到预知的系统异常:错误代码:{},错误信息:{}，堆栈信息：", myException.getCode(),myException.getMsg(),myException.getException());
         return ResponseEntity.error("系统错误~",500);
     }
-
-
 
     /**
      * 前端参数校验的异常

@@ -13,4 +13,40 @@ spring:
     active: local
   application:
     name: dispatch-service
+  #关闭日志提示
+  devtools:
+    restart:
+      log-condition-evaluation-delta: false
+      enabled: false
 
+seata:
+  enabled: true
+  tx-service-group: base_group
+
+
+
+logging:
+  level:
+    # 保留 DevTools 文件监听器的重启提示
+    org.springframework.boot.devtools.restart.ClassPathFileSystemWatcher: INFO
+
+    # 彻底静默 DevTools 内部其他组件（包含 RestartApplicationListener 等）
+    org.springframework.boot.devtools: WARN
+
+    # 过滤 Spring Boot Banner 重复打印及启动基础信息
+    org.springframework.boot.StartupInfoLogger: WARN
+    org.springframework.boot.context.logging.LoggingApplicationListener: WARN
+
+    # 过滤 Nacos 客户端所有生命周期与配置加载日志
+    com.alibaba.nacos: WARN
+
+    # 过滤 XXL-JOB、RabbitMQ、Redis、Feign、LoadBalancer 噪音
+    com.xxl: DEBUG
+    org.springframework.amqp: WARN
+    org.springframework.data.redis: WARN
+    org.springframework.cloud.openfeign: WARN
+    org.springframework.cloud.client.loadbalancer: ERROR
+    org.springframework.beans.factory.support.DefaultListableBeanFactory: WARN
+
+    #  确保你的业务日志正常输出
+    com.github.computer114514: DEBUG

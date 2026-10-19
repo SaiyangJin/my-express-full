@@ -41,7 +41,8 @@ public class ArriveFreightPlanListener {
     private OrderFeign orderFeign;
     @Resource
     private RedisTemplate<String,Object> redisTemplate;
-        //3,判断机构是什么机构，如果是。
+    private static final String FREIGHT_A2B_KEYS = "freight_A2B_keys";
+    private static final String  FREIGHT_PREFIX="freight:";
 
     @RabbitListener(queues = RabbitMqConstant.DISPATCH_ARRIVE_FREIGHT_PLAN_QUEUE)
     public void arriveFreightPlan(ArriveFreightPlanMsgDTO arriveFreightPlanMsgDTO){
@@ -102,8 +103,13 @@ public class ArriveFreightPlanListener {
                 freightDTO.setVolume(orderDTO.getVolume());
 
                 //2.4构建key塞入redis
-                String key = "freight" +":"+ organId + ":" + wayBillDTO.getNextOrganId();
-                redisTemplate.opsForList().leftPush(key,freightDTO);
+                String key = FREIGHT_PREFIX + organId + ":" + wayBillDTO.getNextOrganId();
+
+                //先入keys的set
+                redisTemplate.opsForSet().add(FREIGHT_A2B_KEYS,key);
+                //再把货物存进对应的list
+                redisTemplate.opsForList()
+                        .leftPush(key,freightDTO);
 
                 //2.5删除对应运单对应order的轨迹缓存
                 CacheRemoveMsgDTO cacheRemoveMsgDTO = new CacheRemoveMsgDTO();

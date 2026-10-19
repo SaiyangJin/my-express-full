@@ -52,7 +52,7 @@ public class TaskWaybillImpl extends ServiceImpl<TaskWaybillMapper, TaskWaybillE
     @Override
     public void saveBatch(List<TaskWaybillDTO> list) {
         List<TaskWaybillEntity> taskWaybillEntityList = list.stream().map(one -> BeanUtil.copyProperties(one, TaskWaybillEntity.class)).toList();
-        saveBatch(taskWaybillEntityList);
+        this.saveBatch(taskWaybillEntityList,50);
     }
 
     @Override

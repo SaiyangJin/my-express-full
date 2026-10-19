@@ -14,3 +14,6 @@ spring:
     active: local
   application:
     name: driver-service
+  devtools:
+    restart:
+      enabled: false
