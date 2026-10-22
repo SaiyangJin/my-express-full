@@ -1,25 +1,31 @@
 package com.github.computer114514.transport.service.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.computer114514.common.exception.MyException;
-import com.github.computer114514.transport.api.TransportFeign;
 import com.github.computer114514.transport.domain.dto.TaskWaybillDTO;
 import com.github.computer114514.transport.service.entity.TaskWaybillEntity;
 import com.github.computer114514.transport.service.mapper.TaskWaybillMapper;
-import com.github.computer114514.transport.service.service.TaskWayBillFeign;
+import com.github.computer114514.transport.service.service.TaskWayBillService;
 import com.github.computer114514.transport.service.service.WayBillService;
 import jakarta.annotation.Resource;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
-public class TaskWaybillImpl extends ServiceImpl<TaskWaybillMapper, TaskWaybillEntity> implements TaskWayBillFeign {
+public class TaskWaybillImpl extends ServiceImpl<TaskWaybillMapper, TaskWaybillEntity> implements TaskWayBillService {
     @Resource
     private WayBillService wayBillService;
+    @Resource
+    private TaskWaybillMapper taskWaybillMapper;
+
     @Override
     public void addFreight2Task(long waybillId, long taskId) {
         //校验空逻辑放到controller层吧！
@@ -50,9 +56,10 @@ public class TaskWaybillImpl extends ServiceImpl<TaskWaybillMapper, TaskWaybillE
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void saveBatch(List<TaskWaybillDTO> list) {
         List<TaskWaybillEntity> taskWaybillEntityList = list.stream().map(one -> BeanUtil.copyProperties(one, TaskWaybillEntity.class)).toList();
-        this.saveBatch(taskWaybillEntityList,50);
+        taskWaybillMapper.saveBatchOld(taskWaybillEntityList);
     }
 
     @Override
@@ -63,5 +70,11 @@ public class TaskWaybillImpl extends ServiceImpl<TaskWaybillMapper, TaskWaybillE
                 .eq(TaskWaybillEntity::getTaskId, taskId)
                 .select(TaskWaybillEntity::getWaybillId)
                 .list().stream().map(one->BeanUtil.copyProperties(one, TaskWaybillDTO.class)).toList();
+    }
+
+    @Override
+    public void removeTaskWaybillByTaskId(Long taskId) {
+        LambdaQueryWrapper<TaskWaybillEntity> eq = Wrappers.<TaskWaybillEntity>lambdaQuery().eq(TaskWaybillEntity::getTaskId, taskId);
+        taskWaybillMapper.delete(eq);
     }
 }

@@ -25,9 +25,7 @@ import org.springframework.retry.annotation.EnableRetry;
 })
 @ComponentScan({"com.github.computer114514.dispatch", "com.github.computer114514.common"})
 public class DispatchApplication {
-
     public static void main(String[] args) {
         SpringApplication.run(DispatchApplication.class, args);
     }
-
 }

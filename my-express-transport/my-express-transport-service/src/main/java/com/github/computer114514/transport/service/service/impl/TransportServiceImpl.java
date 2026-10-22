@@ -1,8 +1,6 @@
 package com.github.computer114514.transport.service.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
-import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
 import com.github.computer114514.transport.api.TransportFeign;
 import com.github.computer114514.transport.domain.dto.AmapGeoCodeResult;
 import com.github.computer114514.transport.domain.dto.TaskWaybillDTO;
@@ -10,7 +8,7 @@ import com.github.computer114514.transport.domain.dto.WayBillDTO;
 import com.github.computer114514.transport.domain.dto.RouteDTO;
 import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
 import com.github.computer114514.transport.service.service.RouteService;
-import com.github.computer114514.transport.service.service.TaskWayBillFeign;
+import com.github.computer114514.transport.service.service.TaskWayBillService;
 import com.github.computer114514.transport.service.service.TransportService;
 import com.github.computer114514.transport.service.service.WayBillService;
 import jakarta.annotation.Resource;
@@ -26,7 +24,7 @@ private RouteService routeService;
 @Resource
 private WayBillService wayBillService;
 @Resource
-private TaskWayBillFeign taskWayBillFeign;
+private TaskWayBillService taskWayBillService;
 @Resource
 private TransportFeign transportFeign;
 
@@ -64,12 +62,12 @@ private TransportFeign transportFeign;
 
     @Override
     public void saveTaskWaybillBatch(List<TaskWaybillDTO> list) {
-        taskWayBillFeign.saveBatch(list);
+        taskWayBillService.saveBatch(list);
     }
 
     @Override
     public List<TaskWaybillDTO> getFreightListByTaskId(Long taskId) {
-        return taskWayBillFeign.getFreightListByTaskId(taskId);
+        return taskWayBillService.getFreightListByTaskId(taskId);
     }
 
     @Override
@@ -81,4 +79,7 @@ private TransportFeign transportFeign;
     public List<WayBillDTO> getBatch(List<Long> waybillIdList) {
         return wayBillService.getBatch(waybillIdList);
     }
+
+
+
 }

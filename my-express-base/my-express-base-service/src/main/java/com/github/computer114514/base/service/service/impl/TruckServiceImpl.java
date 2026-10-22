@@ -1,7 +1,9 @@
 package com.github.computer114514.base.service.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.RandomUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -21,6 +23,7 @@ import com.github.computer114514.courier.api.feign.CourierFeign;
 import com.github.computer114514.courier.domain.dto.courier.CourierDTO;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.BeanUtils;
 import org.springframework.cache.annotation.CacheEvict;
@@ -34,6 +37,7 @@ import java.util.stream.Collectors;
 
 @RequiredArgsConstructor // 使用 Lombok 自动注入 final 字段
 @Service
+@Slf4j
 public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
         implements TruckService {
 
@@ -131,13 +135,28 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
     @Override
     public TruckDTO getUnDispatchedTruck(Long organId) {
         //1,通过organId获取到没有删除的，空闲的卡车返回
-        TruckEntity truckEntity = lambdaQuery().eq(TruckEntity::getOrganId, organId)
-                .last("limit 1").one();
-        if(ObjectUtil.isEmpty(truckEntity)){
+        List<TruckEntity> truckEntityList = lambdaQuery()
+                .eq(TruckEntity::getOrganId, organId)
+                .eq(TruckEntity::getStatus, TruckStatusEnum.RELAX)
+                .list();
+        //2,如果没有返回空
+        if (CollUtil.isEmpty(truckEntityList)) {
             return null;
         }
-        lambdaUpdate().eq(TruckEntity::getId,truckEntity.getId())
-                .set(TruckEntity::getStatus,TruckStatusEnum.TRANSPORTING).update();
+        //3,随机取一个空闲卡车
+        int index = RandomUtil.randomInt(0, truckEntityList.size());
+        TruckEntity truckEntity = truckEntityList.get(index);
+        //4,修改卡车状态
+        log.info("truckEntity: {}", truckEntity.getId());
+        //如果另外的事务正在修改本卡车，本事务便失败回滚
+        boolean update = lambdaUpdate().eq(TruckEntity::getId, truckEntity.getId())
+                .eq(TruckEntity::getStatus, TruckStatusEnum.RELAX)
+                .set(TruckEntity::getStatus, TruckStatusEnum.TRANSPORTING)
+                .update();
+        //如果更新失败则返回，因为你更新有可能失败，因为其他线程已经更新了，需要判断。
+        if(!update){
+            return null;
+        }
         return BeanUtil.copyProperties(truckEntity,TruckDTO.class);
     }
 

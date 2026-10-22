@@ -5,7 +5,6 @@ import com.github.computer114514.transport.service.mapper.TaskWaybillMapper;
 import com.github.computer114514.transport.service.mapper.WayBillMapper;
 import com.github.computer114514.transport.service.repository.RouteRepository;
 import com.github.computer114514.transport.service.service.MapService;
-import com.github.computer114514.transport.service.service.TaskWayBillFeign;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

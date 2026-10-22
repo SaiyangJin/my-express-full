@@ -6,15 +6,14 @@ import com.github.computer114514.transport.domain.dto.RouteDTO;
 import com.github.computer114514.transport.domain.dto.TaskWaybillDTO;
 import com.github.computer114514.transport.domain.dto.WayBillDTO;
 import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
-import com.github.computer114514.transport.service.service.MapService;
-import com.github.computer114514.transport.service.service.RouteService;
-import com.github.computer114514.transport.service.service.TransportService;
-import com.github.computer114514.transport.service.service.WayBillService;
+import com.github.computer114514.transport.service.service.*;
+import com.github.computer114514.transport.service.service.impl.TaskWaybillImpl;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,6 +33,8 @@ public class TransportController {
     private RouteService routeService;
     @Resource
     private WayBillService wayBillService;
+    @Resource
+    private TaskWayBillService taskWayBillService;
 
     // ==================== 路线规划相关 ====================
 
@@ -109,5 +110,10 @@ public class TransportController {
     @GetMapping("/getWaybillBatch")
     List<WayBillDTO> getBatch(@RequestParam("waybillIdList") List<Long> waybillIdList) {
         return transportService.getBatch(waybillIdList);
+    }
+
+    @DeleteMapping("/transport/task-waybill/delete")
+    void removeTaskWaybillByTaskId(@RequestParam("taskId") Long taskId){
+        taskWayBillService.removeTaskWaybillByTaskId(taskId);
     }
 }

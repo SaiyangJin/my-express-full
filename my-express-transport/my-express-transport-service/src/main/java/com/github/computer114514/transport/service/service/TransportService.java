@@ -23,7 +23,6 @@ public interface TransportService {
      */
     void waybillOnArriveList(List<Long> waybillIdList,Long organId);
 
-
     void setWaybillStatusList(List<Long> list, WaybillStatusEnum waybillStatusEnum);
 
     void saveTaskWaybillBatch(List<TaskWaybillDTO> list);

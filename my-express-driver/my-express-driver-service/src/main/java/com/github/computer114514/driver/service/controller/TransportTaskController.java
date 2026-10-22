@@ -1,6 +1,7 @@
 package com.github.computer114514.driver.service.controller;
 
 import com.github.computer114514.common.dto.BasePageDTO;
+import com.github.computer114514.driver.domain.dto.DriverDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskArriveDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskStartTransportDTO;
@@ -66,4 +67,9 @@ public class TransportTaskController {
     public void comeBackRegistry(@RequestParam("taskId") @NotNull(message = "任务ID不能为空") Long taskId) {
         transportTaskService.comeBackRegistry(taskId);
     }
+    @DeleteMapping("/task/remove")
+    void removeTask(@RequestParam("taskId") Long taskId){
+        transportTaskService.removeTask(taskId);
+    }
+
 }

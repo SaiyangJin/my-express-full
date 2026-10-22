@@ -64,13 +64,10 @@ public class DriverController {
 
     // ==================== 司机状态相关 ====================
 
-    @GetMapping("/relax")
-    public DriverDTO getRelaxDriver() {
-        return driverService.getRelaxDriver();
-    }
+
 
     @GetMapping("/relax/list")
-    public List<DriverDTO> getRelaxDriverList(
+    public List<Long> getRelaxDriverList(
             @RequestParam("organId") @NotNull(message = "机构ID不能为空") Long organId) {
         return driverService.getRelaxDriverList(organId);
     }
@@ -82,6 +79,9 @@ public class DriverController {
             @RequestParam("driverStatusEnum") @NotNull(message = "状态不能为空") DriverStatusEnum driverStatusEnum) {
         driverService.setDriverStatus(driverId, driverStatusEnum);
     }
-
+    @GetMapping("/relax/one")
+    Long getRelaxestDriver(@RequestParam("startOrganId") Long startOrganId){
+        return driverService.getRelaxestDriver(startOrganId);
+    };
 
 }

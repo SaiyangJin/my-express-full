@@ -17,10 +17,7 @@ import com.github.computer114514.common.utils.GenerateIdUtil;
 import com.github.computer114514.common.utils.HolderUtil;
 import com.github.computer114514.dispatch.domain.dto.ArriveFreightPlanMsgDTO;
 import com.github.computer114514.driver.api.feign.DriverFeign;
-import com.github.computer114514.driver.domain.dto.DriverBaseInfoDTO;
-import com.github.computer114514.driver.domain.dto.TransportTaskArriveDTO;
-import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
-import com.github.computer114514.driver.domain.dto.TransportTaskStartTransportDTO;
+import com.github.computer114514.driver.domain.dto.*;
 import com.github.computer114514.driver.domain.enums.DriverQueryTypeEnum;
 import com.github.computer114514.driver.domain.enums.DriverStatusEnum;
 import com.github.computer114514.driver.domain.enums.TransportTaskExceptionEnum;
@@ -221,6 +218,11 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
         BaseInfoDTO driverBaseInfoDTO = holderUtil.get();
         driverFeign.setDriverStatus(driverBaseInfoDTO.getId(),DriverStatusEnum.RELAX);
         baseFeign.setTruckStatus(transportTaskEntity.getTruckId(), TruckStatusEnum.RELAX);
+    }
+
+    @Override
+    public void removeTask(Long taskId) {
+        removeById(taskId);
     }
 
 }

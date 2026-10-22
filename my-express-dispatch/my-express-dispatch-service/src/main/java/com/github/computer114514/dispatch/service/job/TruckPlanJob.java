@@ -6,7 +6,9 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import com.github.computer114514.base.api.feign.BaseFeign;
 import com.github.computer114514.base.domain.dto.TruckDTO;
+import com.github.computer114514.base.domain.enums.TruckStatusEnum;
 import com.github.computer114514.common.exception.MyException;
+import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.driver.domain.dto.DriverDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
 import com.github.computer114514.driver.api.feign.DriverFeign;
@@ -48,14 +50,16 @@ public class TruckPlanJob {
 
     //定点发车任务，
     @XxlJob("truck_plan")
-    @GlobalTransactional(name="truck_plan")
+//    @GlobalTransactional(name="truck_plan")
     public ReturnT<String> truckPlan(String param){
+        log.info("开始处理卡车计划任务");
         //0，从set找到keys
         long startNanoTime = System.nanoTime();
         //不要忘记freight:*
         Set<String> keys = stringRedisTemplate.opsForSet().members(FREIGHT_A2B_KEYS);
 //        Set<String> keys = redisTemplate.keys("freight:*");
         //计算代码耗时
+        log.info("获取到的keys是{}",keys);
         log.info("获取A地到B地的货物信息的keys耗时：{}nano", (System.nanoTime() - startNanoTime) / 1000000);
         //如果是空的，那就log空一下，然后返回即可
         if(CollUtil.isEmpty(keys)){
@@ -65,12 +69,15 @@ public class TruckPlanJob {
         //这边的话，需要获取redis的所有key，找到以freight开头的，找到中间的机构Id，然后找找这个机构空闲的卡车
         for (String key : keys) {
             //出错的货物列表
+            log.info("开始处理key：{}",key);
             LinkedList<FreightDTO> errorFreightDTOList = new LinkedList<>();
             //先判空，如果key对应的货物列表为空，跳过
             //如果没有这个key，或者key对应的货物列表为空
             if(!redisTemplate.hasKey(key)||CollUtil.isEmpty(redisTemplate.opsForList().range(key,0,-1))){
+                log.info("key为空或者key对应的货物列表为空,跳过");
                 continue;
             }
+            log.info("寻找空闲的卡车");
             //0 寻找空闲的卡车
             String[] split = key.split(":");
             String startOrganIdStr = split[1];
@@ -82,10 +89,12 @@ public class TruckPlanJob {
                 continue;
                 //目前就是没车就不发了，很正常
             }
+            log.info("寻找空闲的卡车，卡车信息：{}",unDispatchedTruck);
             Integer maxVolume = unDispatchedTruck.getVolume();
             Integer maxWeight = unDispatchedTruck.getWeight();
             //1,消费redis队列：加入对应task--waybill数据还有所谓的重量体积,先保存到一个list里后面获取到taskId之后一次性保存。
             //每个key对应一条路线，while反复取出，直到取不出来了/车被填满了；每取一个weight和volume++，，然后还要加入队列，方便保存。
+            log.info("开始装车，卡车信息：{}",unDispatchedTruck);
             Integer weight=0;
             Integer volume=0;
             //一条路线的货物列表
@@ -97,6 +106,7 @@ public class TruckPlanJob {
                 //为什么要在这边try？因为这边从redis取出，修改数据了，一旦出错，必须维护好数据，做好补偿
                 try{
                     //取出货物
+                    log.info("开始取出货物");
                     freightDTO = (FreightDTO) redisTemplate.opsForList().rightPop(key);
                     //如果list以及空了，或单次卡车重量/体积上限，结束这条路线的装车
                     if (ObjectUtil.isEmpty(freightDTO)
@@ -138,13 +148,20 @@ public class TruckPlanJob {
 
             //2,给司机分配任务：TransportTaskDTO构建
             //2.1找到当前机构最空闲的司机
+            Long driverId=null;
+            Long taskId=null;
             try {
-                List<DriverDTO> relaxDriverList = driverFeign.getRelaxDriverList(startOrganId);
-                DriverDTO driverDTO = relaxDriverList.get(0);
-
+//                List<DriverDTO> relaxDriverList = driverFeign.getRelaxDriverList(startOrganId);
+                driverId = driverFeign.getRelaxestDriver(startOrganId);
+                if(driverId==null){
+                    log.warn("机构id[{}]当前没有空闲的司机",startOrganIdStr);
+                    throw new MyException("机构id[{}]当前没有空闲的司机");
+                }
+//                DriverDTO driverDTO = relaxDriverList.get(0);
+                log.debug("找到最空闲的司机：{}",driverId);
                 //封装任务DTo
                 TransportTaskDTO transportTaskDTO = TransportTaskDTO.builder()
-                        .driverId(driverDTO.getId())
+                        .driverId(driverId)
                         .startId(startOrganId)
                         .endId(Convert.toLong(endOrganIdStr))
                         .truckId(unDispatchedTruck.getId())
@@ -154,18 +171,32 @@ public class TruckPlanJob {
                         .build();
 
                 //更改数据的都放到最下面
-                Long taskId = driverFeign.dispatchTransportTask(transportTaskDTO);
+                taskId = driverFeign.dispatchTransportTask(transportTaskDTO);
                 //3,保存到运单-任务表
+                Long finalTaskId = taskId;
                 List<TaskWaybillDTO> list = freightDTOS.stream().map(freightDTO -> {
                     TaskWaybillDTO taskWaybillDTO = new TaskWaybillDTO();
-                    taskWaybillDTO.setTaskId(taskId);
+                    taskWaybillDTO.setTaskId(finalTaskId);
                     taskWaybillDTO.setWaybillId(freightDTO.getWaybillId());
                     taskWaybillDTO.setCreateTime(LocalDateTime.now());
                     taskWaybillDTO.setLoadTime(LocalDateTime.now());
                     return taskWaybillDTO;
                 }).toList();
-                driverFeign.setDriverStatus(driverDTO.getId(), DriverStatusEnum.PREPARING);
-                transportFeign.saveTaskWaybillBatch(list);
+//                driverFeign.setDriverStatus(driverDTO.getId(), DriverStatusEnum.PREPARING);
+                //3.1分块发送请求
+                List<TaskWaybillDTO> chunk=new LinkedList<>();
+                for(TaskWaybillDTO taskWaybillDTO : list){
+                    //3.2达到200，就发送请求
+                    if(chunk.size()==200){
+                        //3.3发送请求
+                        transportFeign.saveTaskWaybillBatch(chunk);
+                        //3.4清空list的api
+                        chunk.clear();
+                    }
+                    chunk.add(taskWaybillDTO);
+                }
+                if(!chunk.isEmpty())
+                    transportFeign.saveTaskWaybillBatch(chunk);
             } catch (Exception e) {
                 //一旦后续逻辑出错，立马补偿，把freightDTOS，就是取出来的，重新放回redis
                 log.error("处理从机构id[{}]到机构id[{}]的列表时出现错误,错误信息:"
@@ -174,6 +205,19 @@ public class TruckPlanJob {
                         ,e);
                 if(CollUtil.isNotEmpty(freightDTOS)){
                     redisTemplate.opsForList().rightPushAll(key,freightDTOS.toArray());
+                }
+                //补偿其他逻辑
+                if(driverId!=null){
+                    //司机状态补回来
+                    driverFeign.setDriverStatus(driverId, DriverStatusEnum.RELAX);
+                    //司机任务去除
+                    if(taskId!=null){
+                        driverFeign.removeTask(taskId);
+                    }
+                    //任务-运单删除
+                    transportFeign.removeTaskWaybillByTaskId(taskId);
+                    //卡车状态也要补回来
+                    baseFeign.setTruckStatus(unDispatchedTruck.getId(), TruckStatusEnum.RELAX);
                 }
                 throw new MyException("处理从机构id[" + startOrganIdStr + "]到机构id[" + endOrganIdStr + "]的列表时调度司机出现错误,错误信息:" , e);
             }

@@ -42,7 +42,7 @@ public interface DriverFeign {
     DriverDTO getRelaxDriver();
 
     @GetMapping("/driver/relax/list")
-    List<DriverDTO> getRelaxDriverList(@RequestParam("organId") Long organId);
+    List<Long> getRelaxDriverList(@RequestParam("organId") Long organId);
 
     @PostMapping("/driver/status")
     void setDriverStatus(
@@ -77,4 +77,10 @@ public interface DriverFeign {
 
     @PostMapping("/driver/task/comeback")
     void comeBackRegistry(@RequestParam("taskId") Long taskId);
+
+    @GetMapping("/driver/relax/one")
+    Long getRelaxestDriver(@RequestParam("startOrganId") Long startOrganId);
+
+    @DeleteMapping("/driver/task/remove")
+    void removeTask(@RequestParam("taskId") Long taskId);
 }

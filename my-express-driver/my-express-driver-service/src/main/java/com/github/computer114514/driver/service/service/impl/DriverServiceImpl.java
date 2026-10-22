@@ -3,6 +3,7 @@ package com.github.computer114514.driver.service.service.impl;
 import cn.hutool.captcha.CaptchaUtil;
 import cn.hutool.captcha.CircleCaptcha;
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
@@ -160,24 +161,9 @@ public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> i
         return driverBaseInfoDTOBaseLoginVO;
     }
 
-    @Override
-    public DriverDTO getRelaxDriver() {
 
-        return null;
-    }
 
-    @Override
-    public List<DriverDTO> getRelaxDriverList(Long organId) {
-        List<DriverDTO> driverDTOS = lambdaQuery()
-                .eq(DriverEntity::getStatus, DriverStatusEnum.RELAX)
-                .eq(DriverEntity::getOrganId, organId)
-                .select(DriverEntity::getId)
-                .list().stream()
-                .map(one -> BeanUtil.copyProperties(one, DriverDTO.class))
-                .toList();
-        //调度策略
-        return driverDTOS;
-    }
+
 
     @Override
     public void setDriverStatus(Long driverId,DriverStatusEnum driverStatusEnum) {
@@ -185,5 +171,51 @@ public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> i
                 .set(DriverEntity::getStatus,driverStatusEnum)
                 .update();
     }
+    @Override
+    public List<Long> getRelaxDriverList(Long organId) {
+        List<Long> driverIds = lambdaQuery()
+                .eq(DriverEntity::getStatus, DriverStatusEnum.RELAX)
+                .eq(DriverEntity::getOrganId, organId)
+                .select(DriverEntity::getId)
+                .list()
+                .stream()
+                .map(DriverEntity::getId)
+                .toList();
 
+        //调度策略
+        return driverIds;
+    }
+    @Override
+    public Long getRelaxestDriver(Long startOrganId) {
+        //重试三次
+        int count=3;
+        while(count-->0){
+            List<Long> driverIds = lambdaQuery()
+                    .eq(DriverEntity::getStatus, DriverStatusEnum.RELAX)
+                    .eq(DriverEntity::getOrganId, startOrganId)
+                    .select(DriverEntity::getId)
+                    .list()
+                    .stream()
+                    .map(DriverEntity::getId)
+                    .toList();
+            if(CollUtil.isEmpty(driverIds))   {
+                return null;
+            }
+            int randomIndex = RandomUtil.randomInt(0, driverIds.size());
+            //获取到随机的一名司机
+            Long driverId = driverIds.get(randomIndex);
+            //更新状态，乐观锁！说起来你可能不信，这就实现乐观锁了，要件1是状态条件保存一次更新才能成功，要件2是结果，必须判断结果来看到底成不成功
+            boolean result = lambdaUpdate()
+                    .eq(DriverEntity::getId, driverId)
+                    .eq(DriverEntity::getStatus, DriverStatusEnum.RELAX)
+                    .set(DriverEntity::getStatus, DriverStatusEnum.PREPARING)
+                    .update();
+            log.info("实例[{}] 抢司机 driverId={}, 结果={}",
+                    System.getProperty("server.port"), driverId, result);
+            if (result) {
+                return driverId;
+            }
+        }
+        return null;
+    }
 }

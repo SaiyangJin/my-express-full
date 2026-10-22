@@ -101,7 +101,7 @@ class TruckPlanJobTest
         long startTime = System.currentTimeMillis();
 
         // 1. 先将 List Key 注册到 Set 中（对应 SADD 操作）
-        redisTemplate.opsForSet().add(FREIGHT_A2B_KEYS, listKey);
+        stringRedisTemplate.opsForSet().add(FREIGHT_A2B_KEYS, listKey);
 
         // 2. 使用 Pipeline 批量 RPUSH
         for (int batchStart = 0; batchStart < totalItems; batchStart += batchSize) {

@@ -21,16 +21,20 @@ public interface DriverService {
 
     BaseLoginVO<DriverBaseInfoDTO> login(DriverLoginRequestDTO driverLoginRequestDTO);
 
-    DriverDTO getRelaxDriver();
+
 
     /**
      * 获取当前机构空闲的司机列表
      * @param organId
      * @return
      */
-    List<DriverDTO> getRelaxDriverList(Long organId);
+    List<Long> getRelaxDriverList(Long organId);
 
     void setDriverStatus(Long driverId,DriverStatusEnum driverStatusEnum);
 
-
+    /**
+     * 乐观锁实现获取空闲的司机
+     * @return
+     */
+    Long getRelaxestDriver(Long startOrganId);
 }

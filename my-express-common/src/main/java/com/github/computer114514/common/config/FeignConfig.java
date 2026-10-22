@@ -4,6 +4,7 @@ import cn.hutool.core.codec.Base64;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSON;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
@@ -13,6 +14,8 @@ import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.HolderUtil;
 import feign.*;
 import feign.codec.Decoder;
+import feign.codec.ErrorDecoder;
+import io.netty.util.internal.StringUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
@@ -50,41 +53,13 @@ public class FeignConfig {
             }
         };
     }
-//    @Bean
-//    public ResponseInterceptor responseInterceptor(){
-//        return new ResponseInterceptor() {
-//            @Override
-//            public Object intercept(InvocationContext invocationContext, Chain chain) throws Exception {
-//                //feign返回的可能是普通对象和数据类型，也可能是responseentity(如果经过了全局异常处理器)
-//                Response response = invocationContext.response();
-//                //获取请求体
-//                Response.Body body = response.body();
-//                if(ObjectUtil.isEmpty(body)){
-//                    //如果没有返回值，就继续
-//                    return chain.next(invocationContext);
-//                }
-//                String jsonStr = JSONUtil.toJsonStr(Util.toString(body.asReader(StandardCharsets.UTF_8)));
-//                if (!JSONUtil.isTypeJSON(JSONUtil.toJsonStr(jsonStr))) {
-//                    //返回如null、123、"123"
-//                    return chain.next(invocationContext);
-//                }
-//                JSONObject bodyJson = JSONUtil.parseObj(jsonStr);
-//                //检查对象有无code和msg，确认是不是entity
-//                String code = bodyJson.getStr("code");
-//                if(ObjectUtil.isEmpty(code)){
-//                    return chain.next(invocationContext);
-//                }
-//                String msg = bodyJson.getStr("msg");
-//                if(ObjectUtil.isEmpty(msg)){
-//                    return chain.next(invocationContext);
-//                }
-//                //大概率就是entity了
-//                throw new MyWebException(Convert.toInt(code),msg);
-//            }
-//        };
-//    }
 
-
+    /**
+     * 拦截statuscode为200的feign调用，因为是200，所以不会是系统级别异常(5xx)，所以没必要知道下游的客户端名
+     * 有可能是正常的响应，有可能是错误的json数据。
+     * @param messageConverters
+     * @return
+     */
     @Bean
     public Decoder feignDecoder(ObjectProvider<HttpMessageConverters> messageConverters) {
         // 1. 拿到 Spring Boot 3 默认的“翻译官” (Spring 会自动帮你处理泛型和日期)
@@ -92,34 +67,57 @@ public class FeignConfig {
 
         // 2. 返回我们的“拦截器”
         return (Response response, Type type) -> {
+            // 如果响应体为空，直接返回原始数据
             if (response.body() == null) return defaultDecoder.decode(response, type);
-
             // 3. 读流 -> 校验 code,msg
             String bodyStr = Util.toString(response.body().asReader(StandardCharsets.UTF_8));
-
+            // 当返回的是 json 格式字符串时，进行处理，如果不是，说明没有异常，直接返回即可
             if (ObjectUtil.isNotEmpty(bodyStr) && JSONUtil.isTypeJSON(bodyStr)) {
+                //如果是[]json数组的话，无需处理，直接返回
                 if(JSONUtil.isTypeJSONArray(bodyStr)){
                     return defaultDecoder.decode(response.toBuilder().body(bodyStr, StandardCharsets.UTF_8).build(), type);
                 }
+                //解析json，获取json信息
                 JSONObject json = JSONUtil.parseObj(bodyStr);
                 String code = json.getStr("code");
                 String msg = json.getStr("msg");
-
-                if (ObjectUtil.isNotEmpty(code) && "500".equals(code)
-                        &&ObjectUtil.isNotEmpty(msg)) {
-                    // 500 系统级别异常，打印下游服务提示信息
-                    //TODO 需要打出下游的微服务名称，代办
-                    log.error("【严重】下游微服务出现系统异常！异常信息:{}",msg);
-                    // 4.1 特别判断是500,抛出系统级异常,这个MyException就是一个runtime替身罢了。
-                    throw new MyException();
-                } else if (ObjectUtil.isNotEmpty(code)&&ObjectUtil.isNotEmpty(msg)) {
-                    // 4.2 不是 200，不是500，那就是业务异常，返回业务异常类，给前端提示业务错误
+                //只有当有code，有msg的时候，认为这是一个错误类，才可以抛给全局异常处理器
+                if(StrUtil.isNotBlank(code)&&StrUtil.isNotBlank(msg)){
                     throw new MyWebException(Integer.parseInt(code),msg);
                 }
             }
-
             // 5. 是 200，把流塞回去，交给 Spring 默认的 Decoder 变成 Java 对象
             return defaultDecoder.decode(response.toBuilder().body(bodyStr, StandardCharsets.UTF_8).build(), type);
+        };
+    }
+
+    /**
+     * 任何非200，都会进入这个decoder,如果是500+，那就返回系统错误MyException，
+     * 否则返回业务错误MyWebException
+     * @return
+     */
+    @Bean
+    public ErrorDecoder errorDecoder(){
+        return (String methodKey,Response response)-> {
+            if (response.body() == null) throw new MyException(StrUtil.format("下游微服务【{}】出现异常,且响应体为空,注意排查",methodKey));
+            //MethodKey是Feign客户端的唯一标识
+            int status = response.status();
+            //如果status大于500，说明是系统错误
+            //如果status小于500.说明不是系统级别的错误，是找不到，未授权什么的，这种返回200
+            //先把响应体取出来
+            String bodyStr="";
+            try {
+                bodyStr = Util.toString(response.body().asReader(StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                log.error("读取下游响应失败, method={}", methodKey, e);
+            }
+            JSONObject json = JSONUtil.parseObj(bodyStr);
+            String code = json.getStr("code");
+            String msg = json.getStr("msg");
+            if(status>=500) {
+                return new MyException(StrUtil.format("下游微服务【{}】出现系统异常,异常状态码：{},异常信息：{}", methodKey, code, msg));
+            }
+            return new MyWebException(status,StrUtil.format("下游微服务【{}】出现业务异常,异常状态码：{},异常信息：{}", methodKey, code, msg));
         };
     }
 }

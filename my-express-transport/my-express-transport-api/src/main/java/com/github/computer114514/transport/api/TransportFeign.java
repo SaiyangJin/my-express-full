@@ -74,4 +74,7 @@ public interface TransportFeign {
     //这时候，输入
     @GetMapping("/transport/getWaybillBatch")
     List<WayBillDTO> getBatch(@RequestParam("waybillIdList") List<Long> waybillIdLIst);
+
+    @DeleteMapping("/transport/task-waybill/delete")
+    void removeTaskWaybillByTaskId(@RequestParam("taskId") Long taskId);
 }

@@ -1,6 +1,7 @@
 package com.github.computer114514.driver.service.service;
 
 import com.github.computer114514.common.dto.BasePageDTO;
+import com.github.computer114514.driver.domain.dto.DriverDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskArriveDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskStartTransportDTO;
@@ -27,4 +28,6 @@ public interface TransportTaskService {
     void arrive(TransportTaskArriveDTO transportTaskArriveDTO);
 
     void comeBackRegistry(Long taskId);
+
+    void removeTask(Long taskId);
 }
