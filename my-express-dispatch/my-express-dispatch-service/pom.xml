@@ -114,10 +114,10 @@
             <!--    注意！版本必须和xxl-admin对齐，2.2        -->
             <version>2.2.1-SNAPSHOT</version>
         </dependency>
-        <!-- 此处需要全局事务       -->
         <dependency>
-            <groupId>com.alibaba.cloud</groupId>
-            <artifactId>spring-cloud-starter-alibaba-seata</artifactId>
+            <groupId>org.redisson</groupId>
+            <artifactId>redisson</artifactId>
+            <version>3.35.0</version>
         </dependency>
     </dependencies>
 

@@ -1,6 +1,7 @@
 package com.github.computer114514.base.api.feign;
 
 import com.github.computer114514.base.domain.dto.AddressBookDTO;
+import com.github.computer114514.base.domain.dto.StatsDTO;
 import com.github.computer114514.base.domain.dto.TruckDTO;
 import com.github.computer114514.base.domain.enums.TruckStatusEnum;
 import com.github.computer114514.common.dto.BasePageDTO;
@@ -48,4 +49,10 @@ public interface BaseFeign {
     @PostMapping("/base/truck/{truckId}/status")
     void setTruckStatus(@PathVariable("truckId") Long truckId,
                         @RequestParam("status") TruckStatusEnum truckStatusEnum);
+
+    @GetMapping("/base/stats/overview")
+    StatsDTO getStats();
+
+    @GetMapping("/base/stats/organ/{organId}")
+    StatsDTO getOrganStats(@PathVariable("organId") Long organId);
 }

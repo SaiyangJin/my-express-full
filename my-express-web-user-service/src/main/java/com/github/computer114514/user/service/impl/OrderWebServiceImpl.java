@@ -69,6 +69,11 @@ public class OrderWebServiceImpl implements OrderService {
         return BeanUtil.copyProperties(cancelORderDTO, CancelOrderVO.class);
     }
 
+    /**
+     * 这查看物流方法很适合做缓存呀
+     * @param orderId
+     * @return
+     */
     @Override
     @Cacheable(cacheNames = "track_cache",key = "#orderId")
     public TrackVO getTrack(String orderId) {

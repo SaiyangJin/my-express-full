@@ -20,9 +20,10 @@ import com.github.computer114514.transport.domain.dto.FreightDTO;
 import com.github.computer114514.transport.domain.dto.TaskWaybillDTO;
 import com.xxl.job.core.biz.model.ReturnT;
 import com.xxl.job.core.handler.annotation.XxlJob;
-import io.seata.spring.annotation.GlobalTransactional;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
@@ -49,18 +50,10 @@ public class TruckPlanJob {
     @Resource
     private TransportFeign transportFeign;
     @Resource
+    private RedissonClient redissonClient;
+    @Resource
     private DriverFeign driverFeign;
     private static final String FREIGHT_A2B_KEYS = "freight_A2B_keys";
-
-    //判断并删除的lua脚本
-    private final static String DELETE_LUA= """
-            if redis.call('get',KEYS[1]) ==ARGV[1] then
-                return redis.call('del',KEYS[1])
-            else
-                return 0
-            end
-            """;
-    public static final DefaultRedisScript<Long> LUA_DELETE_SCRIPT = new DefaultRedisScript<>(DELETE_LUA, Long.class);
 
     //定点发车任务，
     @XxlJob("truck_plan")
@@ -82,20 +75,15 @@ public class TruckPlanJob {
         }
         //这边的话，需要获取redis的所有key，找到以freight开头的，找到中间的机构Id，然后找找这个机构空闲的卡车
         for (String key : keys) {
-
-            //取锁，取锁成功才能执行，不然continue
-            String lockKey="lock:"+key;
-            //生成密钥，防止误操作其他线程的锁
-            String lockValue= UUID.randomUUID().toString();
-            //加锁
-            Boolean isGetLock = stringRedisTemplate.opsForValue().setIfAbsent(lockKey, lockValue, Duration.of(180, ChronoUnit.SECONDS));
-            //只有isGetLock内容正确的等于了True，才能继续逻辑,取锁失败可能是false或者null，null是pipeline和事务的情况下可能会发生的
-            if(!Boolean.TRUE.equals(isGetLock)){
+            //调用redission获取锁
+            //获取锁实例
+            RLock lock = redissonClient.getLock("lock" + key);
+            //tryLock尝试获取一次锁（tryLock Api启动看门狗，自动续期），超时就跳过，传入持锁时间
+            boolean isHasLock = lock.tryLock();
+            if(!isHasLock){
                 log.warn("本路线正在被处理，跳过");
                 continue;
             }
-            //成功获取到了锁！开始执行逻辑
-
             try {
                 //出错的货物列表
                 LinkedList<FreightDTO> errorFreightDTOList = new LinkedList<>();
@@ -255,18 +243,11 @@ public class TruckPlanJob {
                 }
                 log.info("装车逻辑正确结束");
                 //演示超时情况，锁会不会释放
-            } catch (MyException e) {
-                //这里逻辑冗余，为了演示，不写也没事，异常会直接上抛。
-                throw e;
             }finally {
-                //成不成功都会删除锁
-                try {
-                    stringRedisTemplate.execute(LUA_DELETE_SCRIPT
-                            ,List.of(lockKey)
-                            ,lockValue);
-                } catch (Exception e) {
-                    //防止执行lua抛异常吞掉原始异常
-                    log.error("执行删除锁[{}]脚本时出现错误,错误信息:",lockKey,e);
+                //判断是否是被当前线程所持有的
+                if(lock.isHeldByCurrentThread()){
+                    //unlock内部也有本线程检测，为什么还要写一个判断本锁的api？因为unlock内部的判断会报错，而你需求静默结束
+                    lock.unlock();
                 }
             }
         }

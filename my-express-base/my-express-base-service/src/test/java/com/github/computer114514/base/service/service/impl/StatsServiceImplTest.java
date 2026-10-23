@@ -1,0 +1,86 @@
+package com.github.computer114514.base.service.service.impl;
+
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HttpUtil;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+@SpringBootTest
+class StatsServiceImplTest {
+    //测试缓存穿透
+    //通过发送无数个不存在的id，一直打数据库
+    @Test
+    public void CachePenetrationTest() throws Exception {
+        //这个类是可以派发任务的线程池。定义200个线程
+        String pre="1145141919";
+        ExecutorService executorService = Executors.newFixedThreadPool(200);
+        //给线程派一个任务清单，防止测试框架执行完任务分配就直接退出，必须等到这个任务清单完成才能退出，没有这个对象junit直接结束代码
+        int total = 100000;
+        CountDownLatch countDownLatch = new CountDownLatch(total);
+        //循环200次，派发200个任务
+        for (int i = 0; i < total; i++) {
+            //try就是发请求
+            //不能直接用循环变量，lambda内部必须使用final,大概是不允许修改吧
+            final int index=1;
+            executorService.execute(
+                ()->{
+                    try{
+                        String url = StrUtil.format("http://localhost:8107/base/stats/organ/{}", pre + index);
+                        HttpUtil.get(url);
+                    }finally {
+                        //finally就是任务清单划掉
+                        countDownLatch.countDown();
+                    }
+                }
+            );
+
+        }
+        //等待所有任务完成
+        countDownLatch.await();
+        executorService.shutdown();
+
+    }
+    //测试缓存穿透对照组
+    //正常业务，发送几个正常的id
+    @Test
+    public void CachePenetrationNormalTest() throws Exception {
+        //这个类是可以派发任务的线程池。定义200个线程
+        ExecutorService executorService = Executors.newFixedThreadPool(200);
+        //给线程派一个任务清单，防止测试框架执行完任务分配就直接退出，必须等到这个任务清单完成才能退出，没有这个对象junit直接结束代码
+        int total = 100000;
+        CountDownLatch countDownLatch = new CountDownLatch(total);
+        //真实bid数据池
+        String[] realBids = {
+                "2068882907082412035", "2068882907082412033", "2068882907082412034",
+                "2068878997680754690", "2068879176823709699", "2068879663379767300",
+                "2069645937386848258", "2069650771896827906", "2069652937449537538",
+                "2072573857432477698", "2072575862523699201", "2079816586306658305",
+                "2097573895454515201", "2097574617512845314"
+        };
+        //循环派发任务
+        for (int i = 0; i < total; i++) {
+            //try就是发请求
+            //不能直接用循环变量，lambda内部必须使用final,大概是不允许修改吧
+            final int index = i;
+            executorService.execute(
+                    () -> {
+                        try {
+                            //从真实数据中随机取一个bid
+                            String bid = realBids[index % realBids.length];
+                            String url = StrUtil.format("http://localhost:8107/base/stats/organ/{}", bid);
+                            HttpUtil.get(url);
+                        } finally {
+                            //finally就是任务清单划掉
+                            countDownLatch.countDown();
+                        }
+                    }
+            );
+        }
+        //等待所有任务完成
+        countDownLatch.await();
+        executorService.shutdown();
+    }
+}
