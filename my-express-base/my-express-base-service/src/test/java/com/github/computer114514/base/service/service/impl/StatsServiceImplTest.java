@@ -29,7 +29,8 @@ class StatsServiceImplTest {
                 ()->{
                     try{
                         String url = StrUtil.format("http://localhost:8107/base/stats/organ/{}", pre + index);
-                        HttpUtil.get(url);
+                        String s = HttpUtil.get(url);
+                        System.out.println("结果是:"+s);
                     }finally {
                         //finally就是任务清单划掉
                         countDownLatch.countDown();
@@ -82,5 +83,37 @@ class StatsServiceImplTest {
         //等待所有任务完成
         countDownLatch.await();
         executorService.shutdown();
+    }
+
+    /**
+     * 测试缓存击穿问题，缓存失效时大量请求打入数据库
+     * @throws Exception
+     */
+    @Test
+    public void CacheBreakDownTest() throws Exception {
+        //这个类是可以派发任务的线程池。定义200个线程
+        ExecutorService executorService = Executors.newFixedThreadPool(200);
+        //给线程派一个任务清单，防止测试框架执行完任务分配就直接退出，必须等到这个任务清单完成才能退出，没有这个对象junit直接结束代码
+        int total = 10000;
+        CountDownLatch countDownLatch = new CountDownLatch(total);
+        //循环200次，派发200个任务
+        for (int i = 0; i < total; i++) {
+            //try就是发请求
+            //不能直接用循环变量，lambda内部必须使用final,大概是不允许修改吧
+            executorService.execute(
+                    ()->{
+                        try{
+                            String url = StrUtil.format("http://localhost:8107/base/stats/organ/{}", "2068882907082412035");
+                            String s = HttpUtil.get(url);
+                            System.out.println("结果是:"+s);
+                        }finally {
+                            countDownLatch.countDown();
+                        }
+                    }
+            );
+        }
+        countDownLatch.await();
+        executorService.shutdown();
+
     }
 }

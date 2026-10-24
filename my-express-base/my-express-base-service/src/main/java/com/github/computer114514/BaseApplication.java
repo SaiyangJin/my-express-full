@@ -7,10 +7,7 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.ComponentScans;
 
-@EnableFeignClients(basePackages = {
-        "com.github.computer114514.user.api",
-        "com.github.computer114514.courier.api"
-})
+@EnableFeignClients
 @EnableDiscoveryClient
 @SpringBootApplication
 @ComponentScan({
