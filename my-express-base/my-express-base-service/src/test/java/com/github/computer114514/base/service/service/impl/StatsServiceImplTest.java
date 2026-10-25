@@ -119,6 +119,5 @@ class StatsServiceImplTest {
         }
         countDownLatch.await();
         executorService.shutdown();
-
     }
 }

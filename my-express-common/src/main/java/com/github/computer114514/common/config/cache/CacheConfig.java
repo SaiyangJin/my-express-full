@@ -1,5 +1,6 @@
 package com.github.computer114514.common.config.cache;
 
+import cn.hutool.core.util.RandomUtil;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -37,7 +38,8 @@ public class CacheConfig {
                 JsonTypeInfo.As.PROPERTY);
 
         RedisCacheConfiguration configuration = RedisCacheConfiguration.defaultCacheConfig()
-                .entryTtl(Duration.ofMinutes(3))
+                //这里加个随机值，防止key同时过期,传入方法，这样每次使用才会重新计算
+                .entryTtl((key,value)-> Duration.ofMinutes(3).plusSeconds(RandomUtil.randomInt(0,60)))
                 .serializeKeysWith(RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
                 .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer
                         (new GenericJackson2JsonRedisSerializer(objectMapper)))
