@@ -11,6 +11,6 @@ import java.util.concurrent.TimeUnit;
 public class CaffeineConfig {
     @Bean
     public Cache<String, Object> cache(){
-        return Caffeine.newBuilder().maximumSize(1000).expireAfterWrite(5, TimeUnit.MINUTES).build();
+        return Caffeine.newBuilder().maximumSize(1000).expireAfterWrite(30, TimeUnit.SECONDS).build();
     }
 }

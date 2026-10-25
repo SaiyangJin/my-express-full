@@ -24,6 +24,7 @@ import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class OrganServiceImpl implements OrganService {
@@ -50,7 +51,7 @@ public class OrganServiceImpl implements OrganService {
 
         //返回dto
         return baseNodeEntities.stream().map(one ->
-                BeanUtil.copyProperties(one, BaseNodeDTO.class)).toList();
+                BeanUtil.copyProperties(one, BaseNodeDTO.class)).collect(Collectors.toList());
     }
 
     @Override

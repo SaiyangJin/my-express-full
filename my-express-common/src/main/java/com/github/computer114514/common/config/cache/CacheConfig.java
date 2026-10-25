@@ -47,17 +47,22 @@ public class CacheConfig {
                 .cacheDefaults(configuration)
                 .build();
     }
+
+    /**
+     * SpringCache需要一个缓存管理器来管理缓存，你在这个里面设置自定义缓存
+     * 这边我自定义了一个缓存管理器，集成了Caffeine和Redis，书写如下Bean告知spring有这个一个自定义的CacheManager
+     */
     @Bean
     @Primary
     //这个注解代表有多个bean的时候优先注入这个bean
     public CacheManager configCacheManager(RedisCacheManager redisCacheManager){
         CaffeineCacheManager caffeineCacheManager = new CaffeineCacheManager();
         caffeineCacheManager.setCaffeine(Caffeine.newBuilder()
-                .maximumSize(1000)
-                .expireAfterAccess(5, TimeUnit.MINUTES)//5分钟没更新就丢弃,防止一直不一致
+                        .maximumSize(1000)
+                        //不管怎么样，30s后数据必定过期：结合你的业务场景想一下，如果对旧数据的接受度不是特别高，那就设置这个
+                        .expireAfterWrite(30,TimeUnit.SECONDS)
+//                .expireAfterAccess(5, TimeUnit.MINUTES)//如果5分钟内有访问，那就更新过期时间，没有访问则丢弃缓存
         );
         return new MultilevelCacheManager(caffeineCacheManager, redisCacheManager);
     }
-
-
 }

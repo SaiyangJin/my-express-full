@@ -1,22 +1,20 @@
 package com.github.computer114514.common.config.cache;
 
+import org.checkerframework.checker.nullness.qual.NonNull;
 import org.springframework.cache.Cache;
-import org.springframework.cache.caffeine.CaffeineCacheManager;
-import org.springframework.data.redis.cache.RedisCacheManager;
-import org.springframework.stereotype.Component;
 
 import java.util.concurrent.Callable;
 
 public class MyCache implements Cache {
-    private Cache caffeineCache;
-    private Cache redisCache;
+    private final Cache caffeineCache;
+    private final Cache redisCache;
     public MyCache(Cache caffeine, Cache redis) {
         caffeineCache=caffeine;
         redisCache=redis;
     }
 
     @Override
-    public ValueWrapper get(Object key) {
+    public ValueWrapper get(@NonNull Object key) {
         ValueWrapper valueWrapper = caffeineCache.get(key);
         if(valueWrapper!=null){
             return valueWrapper;
@@ -30,13 +28,13 @@ public class MyCache implements Cache {
     }
 
     @Override
-    public void put(Object key, Object value) {
+    public void put(@NonNull Object key, Object value) {
         caffeineCache.put(key,value);
         redisCache.put(key,value);
     }
 
     @Override
-    public void evict(Object key) {
+    public void evict(@NonNull Object key) {
         caffeineCache.evict(key);
         redisCache.evict(key);
     }
@@ -52,7 +50,7 @@ public class MyCache implements Cache {
     }
 
     @Override
-    public <T> T get(Object key, Class<T> type) {
+    public <T> T get(@NonNull Object key, Class<T> type) {
 
         T caffeine = caffeineCache.get(key, type);
         if(caffeine!=null){
@@ -67,7 +65,7 @@ public class MyCache implements Cache {
     }
 
     @Override
-    public <T> T get(Object key, Callable<T> valueLoader) {
+    public <T> T get(@NonNull Object key, Callable<T> valueLoader) {
         // 1. 先查 L1 (纯查询，不带 loader)
         ValueWrapper l1Wrapper = caffeineCache.get(key);
         if (l1Wrapper != null) {

@@ -2,6 +2,8 @@ package com.github.computer114514.base.service.service.impl;
 
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpUtil;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import java.util.concurrent.CountDownLatch;
@@ -94,7 +96,7 @@ class StatsServiceImplTest {
         //这个类是可以派发任务的线程池。定义200个线程
         ExecutorService executorService = Executors.newFixedThreadPool(200);
         //给线程派一个任务清单，防止测试框架执行完任务分配就直接退出，必须等到这个任务清单完成才能退出，没有这个对象junit直接结束代码
-        int total = 10000;
+        int total = 100000;
         CountDownLatch countDownLatch = new CountDownLatch(total);
         //循环200次，派发200个任务
         for (int i = 0; i < total; i++) {
@@ -105,7 +107,10 @@ class StatsServiceImplTest {
                         try{
                             String url = StrUtil.format("http://localhost:8107/base/stats/organ/{}", "2068882907082412035");
                             String s = HttpUtil.get(url);
-                            System.out.println("结果是:"+s);
+                            JSONObject entries = JSONUtil.parseObj(s);
+                            if(entries.getInt("transportTaskCount")==null){
+                                System.out.println("结果是:"+s);
+                            }
                         }finally {
                             countDownLatch.countDown();
                         }
