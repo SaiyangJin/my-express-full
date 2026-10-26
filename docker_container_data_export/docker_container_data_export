@@ -1,0 +1,2 @@
+docker cp my-express-redis-1:/data C:\Users\30580\Desktop\重要资料\db_backup\my-express-docker\redis-1\data
+docker cp my-express-redis-2:/data C:\Users\30580\Desktop\重要资料\db_backup\my-express-docker\redis-2\data

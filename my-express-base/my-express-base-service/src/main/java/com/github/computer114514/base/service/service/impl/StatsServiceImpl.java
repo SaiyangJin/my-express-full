@@ -54,7 +54,7 @@ public class StatsServiceImpl implements StatsService {
     //要实现逻辑过期，就不能使用自定义注解了
 //    @Cacheable(cacheNames = "organStats", key = "#organId")
     public StatsDTO getOrganStats(Long organId) {
-        if(ObjectUtil.isNotEmpty(rBloomFilter)||!rBloomFilter.contains(organId)){
+        if(ObjectUtil.isNotEmpty(rBloomFilter)&&!rBloomFilter.contains(organId)){
             return new StatsDTO();
         }
         String cacheKey = cacheKeyPrefix + organId.toString();

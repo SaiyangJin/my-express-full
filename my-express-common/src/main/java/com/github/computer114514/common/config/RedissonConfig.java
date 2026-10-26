@@ -1,5 +1,6 @@
 package com.github.computer114514.common.config;
 
+import cn.hutool.core.util.ObjectUtil;
 import org.redisson.Redisson;
 import org.redisson.api.RedissonClient;
 import org.redisson.client.codec.StringCodec;
@@ -18,22 +19,37 @@ public class RedissonConfig {
     @Bean(destroyMethod = "shutdown")
     //spring容器关闭的时候，会执行shutdown方法，优雅的关闭。
     public  RedissonClient redissonClient(RedisProperties redisProperties){
+
         Config config = new Config();
         //设置编码方式
         config.setCodec(new StringCodec());
-        //定义单服务器配置
-        SingleServerConfig server = config.useSingleServer()
-                //设置地址
-                .setAddress("redis://" + redisProperties.getHost() + ":" + redisProperties.getPort())
-                //设置数据库
-                .setDatabase(redisProperties.getDatabase())
-                // 默认连接池是 64，16G 的机器没必要
-                .setConnectionPoolSize(8)
-                .setConnectionMinimumIdleSize(2);
-        //如果有密码设置密码
-        if (StringUtils.hasText(redisProperties.getPassword())) {
-            server.setPassword(redisProperties.getPassword());
+
+        RedisProperties.Sentinel sentinel = redisProperties.getSentinel();
+
+
+        if(ObjectUtil.isNull(sentinel)){
+            //sentinel配置为空,按照单服务器配置
+            config.useSingleServer()
+                    //设置地址
+                    .setAddress("redis://" + redisProperties.getHost() + ":" + redisProperties.getPort())
+//                    // 默认连接池是 64，16G 的机器没必要
+//                    .setConnectionPoolSize(8)
+//                    .setConnectionMinimumIdleSize(2)
+                    //设置数据库
+                    .setDatabase(redisProperties.getDatabase())
+                    .setPassword(redisProperties.getPassword());
+            //如果有密码设置密码
+
+        }else{
+            //有sentinel配置，那就按哨兵模式配置
+            config.useSentinelServers()
+                    .setMasterName(sentinel.getMaster())
+                    //收集成String元素
+                    .addSentinelAddress(sentinel.getNodes().stream().map(one->"redis://"+one).toArray(String[]::new))
+                    .setDatabase(redisProperties.getDatabase())
+                    .setPassword(redisProperties.getPassword());
         }
+
         return Redisson.create(config);
     }
 }
