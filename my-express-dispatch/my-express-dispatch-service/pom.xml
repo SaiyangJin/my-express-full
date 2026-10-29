@@ -21,17 +21,6 @@
     <dependencies>
         <dependency>
             <groupId>com.github.computer114514</groupId>
-            <artifactId>my-express-transport-api</artifactId>
-            <version>1.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>com.github.computer114514</groupId>
-            <artifactId>my-express-driver-api</artifactId>
-            <version>1.0-SNAPSHOT</version>
-        </dependency>
-
-        <dependency>
-            <groupId>com.github.computer114514</groupId>
             <artifactId>my-express-base-api</artifactId>
             <version>1.0-SNAPSHOT</version>
         </dependency>
@@ -53,31 +42,12 @@
         </dependency>
         <dependency>
             <groupId>com.github.computer114514</groupId>
-            <artifactId>my-express-courier-api</artifactId>
-            <version>1.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>com.github.computer114514</groupId>
             <artifactId>my-express-oms-api</artifactId>
             <version>1.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>com.github.computer114514</groupId>
             <artifactId>my-express-transport-api</artifactId>
-            <version>1.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.cloud</groupId>
-            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.github.computer114514</groupId>
-            <artifactId>my-express-transport-api</artifactId>
-            <version>1.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>com.github.computer114514</groupId>
-            <artifactId>my-express-organ-api</artifactId>
             <version>1.0-SNAPSHOT</version>
         </dependency>
         <dependency>
@@ -89,10 +59,10 @@
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
         </dependency>
-            <dependency>
-                <groupId>io.github.openfeign</groupId>
-                <artifactId>feign-okhttp</artifactId>
-            </dependency>
+        <dependency>
+            <groupId>io.github.openfeign</groupId>
+            <artifactId>feign-okhttp</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-loadbalancer</artifactId>
@@ -111,8 +81,8 @@
         <dependency>
             <groupId>com.xuxueli</groupId>
             <artifactId>xxl-job-core</artifactId>
-            <!--    注意！版本必须和xxl-admin对齐，2.2        -->
-            <version>2.2.1-SNAPSHOT</version>
+            <!-- 和 xxl-job-admin 2.2.0 对齐 -->
+            <version>2.2.0</version>
         </dependency>
         <dependency>
             <groupId>org.redisson</groupId>

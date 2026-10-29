@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.github.computer114514.common.exception.MyWebException;
+import com.github.computer114514.common.rabbit.CacheRemoveMsgSimpleDTO;
 import com.github.computer114514.organ.api.feign.OrganFeign;
 import com.github.computer114514.organ.domain.dto.BaseNodeDTO;
 import com.github.computer114514.organ.domain.dto.OrganDTO;
@@ -18,6 +19,7 @@ import com.github.computer114514.organ.service.repository.OrganRepository;
 import com.github.computer114514.organ.service.service.*;
 import com.github.computer114514.organ.service.utils.OrganUtil;
 import jakarta.annotation.Resource;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
@@ -25,6 +27,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static com.github.computer114514.common.constant.RabbitMqConstant.CUSTOMIZED_CACHE_REMOVE_FANOUT;
 
 @Service
 public class OrganServiceImpl implements OrganService {
@@ -36,6 +40,11 @@ public class OrganServiceImpl implements OrganService {
     TTCService ttcService;
     @Resource
     private OrganRepository organRepository;
+    @Resource
+    private RabbitTemplate rabbitTemplate;
+
+    private final String cacheKeyPrefix ="organStats:";
+
     @Override
     @Cacheable(cacheNames = "organ_all_organ" ,key = "'all_organ'")
     public List<BaseNodeDTO> getAllOrgan() {
@@ -48,6 +57,7 @@ public class OrganServiceImpl implements OrganService {
         baseNodeEntities.addAll(agencyNodeEntities);
         baseNodeEntities.addAll(otcNodeEntities);
         baseNodeEntities.addAll(ttcNodeEntities);
+
 
         //返回dto
         return baseNodeEntities.stream().map(one ->
@@ -121,6 +131,11 @@ public class OrganServiceImpl implements OrganService {
         specificNodeByOrganDTO.setBid(id);
         //直接创建，如果创建失败，怎么办？
         organServiceBean.update(specificNodeByOrganDTO);
+
+
+        //删除机构相关的缓存
+        CacheRemoveMsgSimpleDTO cacheRemoveMsgSimpleDTO = new CacheRemoveMsgSimpleDTO(cacheKeyPrefix + id);
+        rabbitTemplate.convertAndSend(CUSTOMIZED_CACHE_REMOVE_FANOUT,"", cacheRemoveMsgSimpleDTO);
     }
 
     @Override
@@ -131,6 +146,10 @@ public class OrganServiceImpl implements OrganService {
     })
     public void delete(Long bid) {
         organRepository.delete(bid);
+        //删除机构相关的缓存
+        CacheRemoveMsgSimpleDTO cacheRemoveMsgSimpleDTO = new CacheRemoveMsgSimpleDTO(cacheKeyPrefix + bid);
+
+        rabbitTemplate.convertAndSend(CUSTOMIZED_CACHE_REMOVE_FANOUT,"", cacheRemoveMsgSimpleDTO);
     }
 
     @Override

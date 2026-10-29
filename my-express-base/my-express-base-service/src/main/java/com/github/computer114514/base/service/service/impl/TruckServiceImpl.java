@@ -35,6 +35,9 @@ import org.springframework.util.StringUtils;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static com.github.computer114514.common.constant.RabbitMqConstant.CACHE_REMOVE_FANOUT;
+import static com.github.computer114514.common.constant.RabbitMqConstant.CUSTOMIZED_CACHE_REMOVE_FANOUT;
+
 @RequiredArgsConstructor // 使用 Lombok 自动注入 final 字段
 @Service
 @Slf4j
@@ -82,7 +85,8 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
         CacheRemoveMsgDTO cacheRemoveMsgDTO = new CacheRemoveMsgDTO();
         cacheRemoveMsgDTO.setKey(truckDTO.getId().toString());
         cacheRemoveMsgDTO.setCacheNames("truck");
-        rabbitTemplate.convertAndSend(RabbitMqConstant.CACHE_REMOVE_FANOUT,"", cacheRemoveMsgDTO);
+
+        rabbitTemplate.convertAndSend(CACHE_REMOVE_FANOUT,"", cacheRemoveMsgDTO);
         truckMapper.updateById(entity);
     }
 

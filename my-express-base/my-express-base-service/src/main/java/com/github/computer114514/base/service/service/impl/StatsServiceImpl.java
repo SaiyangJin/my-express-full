@@ -174,7 +174,7 @@ public class StatsServiceImpl implements StatsService {
     @PostConstruct
     public void getRBloomFilter(){
         try {
-            //跑redis去获取布隆过滤器
+            //跑redis去获取布隆过滤
             rBloomFilter = redissonClient.getBloomFilter("StatsService");
             //获取到本bean的业务数据，即所有机构的id
             List<Long> list = organFeign.getAllOrgan().stream().map(BaseNodeDTO::getBid).toList();

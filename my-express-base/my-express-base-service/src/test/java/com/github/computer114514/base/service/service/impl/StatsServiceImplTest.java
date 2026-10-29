@@ -1,15 +1,17 @@
 package com.github.computer114514.base.service.service.impl;
 
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-
+@Slf4j
 @SpringBootTest
 class StatsServiceImplTest {
     //测试缓存穿透
@@ -17,11 +19,12 @@ class StatsServiceImplTest {
     @Test
     public void CachePenetrationTest() throws Exception {
         //这个类是可以派发任务的线程池。定义200个线程
-        String pre="1145141919";
+        String pre=" 22412050";
         ExecutorService executorService = Executors.newFixedThreadPool(200);
         //给线程派一个任务清单，防止测试框架执行完任务分配就直接退出，必须等到这个任务清单完成才能退出，没有这个对象junit直接结束代码
-        int total = 100000;
+        int total = 10000;
         CountDownLatch countDownLatch = new CountDownLatch(total);
+        int count = 0;
         //循环200次，派发200个任务
         for (int i = 0; i < total; i++) {
             //try就是发请求
@@ -29,18 +32,25 @@ class StatsServiceImplTest {
             final int index=1;
             executorService.execute(
                 ()->{
-                    try{
-                        String url = StrUtil.format("http://localhost:8107/base/stats/organ/{}", pre + index);
-                        String s = HttpUtil.get(url);
-                        System.out.println("结果是:"+s);
-                    }finally {
-                        //finally就是任务清单划掉
-                        countDownLatch.countDown();
-                    }
                 }
             );
+            try{
+                String url = StrUtil.format("http://localhost:8107/base/stats/organ/{}", pre + index);
+                String s = HttpUtil.get(url);
+                if(ObjectUtil.isNull(JSONUtil.parseObj(s).get("transportTaskCount"))){
+                    count++;
+                }
+            }catch(Exception e) {
+                log.error("请求错误{}", e.getMessage());
+            }
+            finally
+             {
+                //finally就是任务清单划掉
+                countDownLatch.countDown();
+            }
 
         }
+        System.out.println("误判个数：" + count);
         //等待所有任务完成
         countDownLatch.await();
         executorService.shutdown();

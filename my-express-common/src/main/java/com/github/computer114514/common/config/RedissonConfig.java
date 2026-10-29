@@ -27,6 +27,7 @@ public class RedissonConfig {
         RedisProperties.Sentinel sentinel = redisProperties.getSentinel();
 
 
+
         if(ObjectUtil.isNull(sentinel)){
             //sentinel配置为空,按照单服务器配置
             config.useSingleServer()

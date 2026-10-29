@@ -11,20 +11,49 @@ spring:
           uri: lb://manager-web-service
           predicates:
             - Path=/manager/**
+          filters:
+            - name: ipRateLimiter
+            - args:
+                key-resolver: "#{@ipKeyResolver}"
+                redis-rate-limiter.replenishRate: 10 #每s补充10个令牌
+                redis-rate-limiter.burstCapacity: 20 #最多20个令牌
+                redis-rate-limiter.requestedTokens: 1 #请求需要1个令牌
         - id: user-web-service-route
           uri: lb://user-web-service
           predicates:
             - Path=/user/**
           filters:
             - StripPrefix=1
+            - name: ipRateLimiter
+            - args:
+                key-resolver: "#{@ipKeyResolver}"
+                redis-rate-limiter.replenishRate: 10 #每s补充10个令牌
+                redis-rate-limiter.burstCapacity: 20 #最多20个令牌
+                redis-rate-limiter.requestedTokens: 1 #请求需要1个令牌
         - id: driver-service-route
           uri: lb://driver-web-service
           predicates:
             - Path=/driver/**
+          filters:
+            - StripPrefix=1
+            - name: ipRateLimiter
+            - args:
+                key-resolver: "#{@ipKeyResolver}"
+                redis-rate-limiter.replenishRate: 10 #每s补充10个令牌
+                redis-rate-limiter.burstCapacity: 20 #最多20个令牌
+                redis-rate-limiter.requestedTokens: 1 #请求需要1个令牌
         - id: courier-service-route
           uri: lb://courier-web-service
           predicates:
             - Path=/courier/**
+          filters:
+            - StripPrefix=1
+            - name: ipRateLimiter
+            - args:
+                key-resolver: "#{@ipKeyResolver}"
+                redis-rate-limiter.replenishRate: 10 #每s补充10个令牌
+                redis-rate-limiter.burstCapacity: 20 #最多20个令牌
+                redis-rate-limiter.requestedTokens: 1 #请求需要1个令牌
       globalcors:
         cors-configurations:
           '[/**]':
