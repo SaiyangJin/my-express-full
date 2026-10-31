@@ -4,6 +4,7 @@ import cn.hutool.core.util.StrUtil;
 import com.github.computer114514.common.annoations.RedisFusing;
 import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.common.utils.RedisFusingCounter;
+import com.github.computer114514.common.utils.RedisUtil;
 import io.lettuce.core.RedisException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -45,7 +46,7 @@ public class redisFusingAop {
                 return proceed;
             } catch (Throwable e) {
                 //如果是业务异常，抛原异常
-                if(!isRedisException(e)){
+                if(!RedisUtil.isRedisException(e)){
                     throw e;
                 }
                 //记录失败
@@ -63,7 +64,7 @@ public class redisFusingAop {
             log.info("edisFusingCounter.tryAcquire()拒绝请求redis，当前redis已经熔断，当前status: {}，当前count: {},当前timeUntil: {}", redisFusingCounter.getRedisFusingCounterStatus(), redisFusingCounter.getCount(), redisFusingCounter.getTimeUntil());
             if(StrUtil.isBlank(fallback)){
                 //如果为空，无兜底，抛出异常
-                throw new MyException("【系统消息】Redis服务不可用");
+                throw new MyException("【系统消息】Redis服务正处于熔断中");
             }else {
                 //获取到原方法参数
                 return fallbackMethod(joinPoint, fallback);
@@ -71,31 +72,7 @@ public class redisFusingAop {
         }
     }
 
-    /**
-     * 判断异常类型可不简单，因为可能这个异常被包了好几层
-     */
-    private boolean isRedisException(Throwable e) {
-        //最深递归深度
-        int maxDepth = 10;
-        int depth = 0;
-        while(e!=null){
-            //如果是redis异常，返回true(判断这个异常的类前缀是不是redis客户端)
-            String name = e.getClass().getName();
-            if(name.startsWith("io.lettuce.core")||
-            name.startsWith("org.redisson")||
-            name.startsWith("org.springframework.data.redis")
-            ){
-                return true;
-            }
-            e=e.getCause();
-            depth++;
-            if(depth>maxDepth){
-                log.warn("Redis异常判断递归深度超过{}，可能有异常未被捕获", maxDepth);
-                return false;
-            }
-        }
-        return false;
-    }
+
 
     private static Object fallbackMethod(ProceedingJoinPoint joinPoint, String fallback) throws NoSuchMethodException, IllegalAccessException, InvocationTargetException {
         //redis不能访问，熔断了，那就走兜底

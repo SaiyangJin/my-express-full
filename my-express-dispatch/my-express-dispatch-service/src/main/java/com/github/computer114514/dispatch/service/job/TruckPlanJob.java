@@ -12,6 +12,8 @@ import com.github.computer114514.common.annoations.RedisFusing;
 import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.RedisFusingCounter;
+import com.github.computer114514.common.utils.RedisUtil;
+import com.github.computer114514.dispatch.service.service.TruckPlanService;
 import com.github.computer114514.driver.domain.dto.DriverDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
 import com.github.computer114514.driver.api.feign.DriverFeign;
@@ -52,11 +54,12 @@ public class TruckPlanJob {
     private final RedissonClient redissonClient;
     private final DriverFeign driverFeign;
     private final static String FREIGHT_A2B_KEYS = "freight_A2B_keys";
+    private final TruckPlanService truckPlanService;
 
     //定点发车任务，
     @XxlJob("truck_plan")
     @RedisFusing //加上注解，及时熔断redis
-    public ReturnT<String> truckPlan(String param) throws InterruptedException {
+    public ReturnT<String> truckPlan(String param){
         //0，从set找到keys
         Set<String> keys = stringRedisTemplate.opsForSet().members(FREIGHT_A2B_KEYS);
         //Set<String> keys = redisTemplate.keys("freight:*");不要忘记freight:*
@@ -72,7 +75,7 @@ public class TruckPlanJob {
             RLock lock = redissonClient.getLock("lock" + key);
             //tryLock尝试获取一次锁（tryLock Api启动看门狗，自动续期），超时就跳过，传入持锁时间
             boolean isHasLock;
-            isHasLock = lock.tryLock(0,TimeUnit.SECONDS);
+            isHasLock = lock.tryLock();
             if(!isHasLock){
                 log.warn("本路线正在被处理，跳过");
                 continue;
@@ -82,7 +85,6 @@ public class TruckPlanJob {
                 LinkedList<FreightDTO> errorFreightDTOList = new LinkedList<>();
                 //先判空，如果key对应的货物列表为空，跳过
                 //如果没有这个key，或者key对应的货物列表为空
-
                 if(!redisTemplate.hasKey(key)||CollUtil.isEmpty(redisTemplate.opsForList().range(key,0,-1))){
                     log.info("key为空或者key对应的货物列表为空,跳过");
                     continue;
@@ -100,7 +102,7 @@ public class TruckPlanJob {
                     //目前就是没车就不发了，很正常
                 }
                 log.info("寻找空闲的卡车，找到空闲卡车Id：{}",unDispatchedTruck.getId());
-                Long driverId = driverFeign.getRelaxestDriver(startOrganId);
+                Long driverId = truckPlanService.getRelaxestDriver(startOrganId);
                 if(driverId==null){
                     log.warn("机构id[{}]当前没有空闲的司机",startOrganIdStr);
                     baseFeign.setTruckStatus(unDispatchedTruck.getId(), TruckStatusEnum.RELAX);
@@ -151,10 +153,15 @@ public class TruckPlanJob {
                                 ,endOrganIdStr
                                 ,freightDTO==null?"运单id为空,获取当前货物时出现错误!":freightDTO.getWaybillId().toString()
                                 ,e);
-                        //只有当freightDTO不为空，就是取出来了，才塞到错误货物列表
+                        //这里抛出异常，有可能是redis异常，有可能是业务异常，可以使用之前写过的判断是否redis异常的方法
                         if (freightDTO != null) {
                             errorFreightDTOList.add(freightDTO);
                         }
+                        if(RedisUtil.isRedisException(e)){
+                            //如果是redis异常，抛出
+                            throw e;
+                        }
+                        //业务异常。有日志，不用管
                     }
                 }
                 log.info("货物取出成功,信息：总计{}件货物",freightDTOS.size());
@@ -240,7 +247,11 @@ public class TruckPlanJob {
                 //判断是否是被当前线程所持有的
                 if(lock.isHeldByCurrentThread()){
                     //unlock内部也有本线程检测，为什么还要写一个判断本锁的api？因为unlock内部的判断会报错，而你需求静默结束
-                    lock.unlock();
+                    try {
+                        lock.unlock();
+                    } catch (Exception e) {
+                        log.error("解锁失败！", e);
+                    }
                 }
             }
         }

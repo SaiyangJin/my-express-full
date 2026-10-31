@@ -50,3 +50,19 @@ logging:
 
     #  确保你的业务日志正常输出
     com.github.computer114514: DEBUG
+
+    io.github.resilience4j: DEBUG
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      driverFeign:
+        slidingWindowSize: 10  #查看最近10次调用
+        minimumNumberOfCalls: 5 #开始计算的最小调用数
+        failureRateThreshold: 60 #失败率达到多少开始熔断
+        waitDurationInOpenState: 30s #过30s进入试验期
+        permittedNumberOfCallsInHalfOpenState: 1 #探针个数
+        registerHealthIndicator: true #是否需要注册到executor
+
+
+
