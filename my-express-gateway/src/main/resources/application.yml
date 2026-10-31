@@ -12,8 +12,8 @@ spring:
           predicates:
             - Path=/manager/**
           filters:
-            - name: ipRateLimiter
-            - args:
+            - name: RequestRateLimiter
+              args:
                 key-resolver: "#{@ipKeyResolver}"
                 redis-rate-limiter.replenishRate: 10 #每s补充10个令牌
                 redis-rate-limiter.burstCapacity: 20 #最多20个令牌
@@ -24,8 +24,8 @@ spring:
             - Path=/user/**
           filters:
             - StripPrefix=1
-            - name: ipRateLimiter
-            - args:
+            - name: RequestRateLimiter
+              args:
                 key-resolver: "#{@ipKeyResolver}"
                 redis-rate-limiter.replenishRate: 10 #每s补充10个令牌
                 redis-rate-limiter.burstCapacity: 20 #最多20个令牌
@@ -36,8 +36,8 @@ spring:
             - Path=/driver/**
           filters:
             - StripPrefix=1
-            - name: ipRateLimiter
-            - args:
+            - name: RequestRateLimiter
+              args:
                 key-resolver: "#{@ipKeyResolver}"
                 redis-rate-limiter.replenishRate: 10 #每s补充10个令牌
                 redis-rate-limiter.burstCapacity: 20 #最多20个令牌
@@ -48,8 +48,8 @@ spring:
             - Path=/courier/**
           filters:
             - StripPrefix=1
-            - name: ipRateLimiter
-            - args:
+            - name: RequestRateLimiter
+              args:
                 key-resolver: "#{@ipKeyResolver}"
                 redis-rate-limiter.replenishRate: 10 #每s补充10个令牌
                 redis-rate-limiter.burstCapacity: 20 #最多20个令牌
@@ -57,7 +57,7 @@ spring:
       globalcors:
         cors-configurations:
           '[/**]':
-            allowedOrigins: "*"
+            allowedOriginPatterns: "*"
             allowedMethods: "*"
             allowedHeaders: "*"
             allowCredentials: true

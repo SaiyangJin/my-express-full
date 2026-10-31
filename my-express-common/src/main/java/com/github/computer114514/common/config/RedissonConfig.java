@@ -37,6 +37,9 @@ public class RedissonConfig {
 //                    .setConnectionPoolSize(8)
 //                    .setConnectionMinimumIdleSize(2)
                     //设置数据库
+                    .setTimeout(3000)
+                    .setConnectTimeout(3000)
+                    //max-wait没必要设置，因为redisson是异步调用式的
                     .setDatabase(redisProperties.getDatabase())
                     .setPassword(redisProperties.getPassword());
             //如果有密码设置密码
@@ -47,6 +50,9 @@ public class RedissonConfig {
                     .setMasterName(sentinel.getMaster())
                     //收集成String元素
                     .addSentinelAddress(sentinel.getNodes().stream().map(one->"redis://"+one).toArray(String[]::new))
+                    .setTimeout(3000)
+                    .setConnectTimeout(3000)
+                    //max-wait没必要设置，因为redisson是异步调用式的
                     .setDatabase(redisProperties.getDatabase())
                     .setPassword(redisProperties.getPassword());
         }

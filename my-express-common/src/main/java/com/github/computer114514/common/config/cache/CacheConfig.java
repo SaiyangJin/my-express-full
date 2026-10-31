@@ -5,6 +5,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.github.benmanes.caffeine.cache.Caffeine;
+import com.github.computer114514.common.utils.RedisFusingCounter;
+import lombok.RequiredArgsConstructor;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.caffeine.CaffeineCacheManager;
@@ -26,9 +28,16 @@ import java.util.concurrent.TimeUnit;
 @Configuration
 @EnableCaching
 //启动spring-cache，因为缓存有性能开销
+
 // 多级缓存以 Redis 为底层，仅当类路径存在 Redis 时才装配
-@ConditionalOnClass(RedisConnectionFactory.class)
+@ConditionalOnClass(name = {
+        "org.springframework.data.redis.connection.RedisConnectionFactory",
+        "org.springframework.cache.caffeine.CaffeineCacheManager"
+})
+@RequiredArgsConstructor
 public class CacheConfig {
+    private final RedisFusingCounter redisFusingCounter;
+
     @Bean
     public RedisCacheManager redisCacheManager(RedisConnectionFactory redisConnectionFactory){
         ObjectMapper objectMapper = new ObjectMapper();
@@ -65,6 +74,6 @@ public class CacheConfig {
                         .expireAfterWrite(30,TimeUnit.SECONDS)
 //                .expireAfterAccess(5, TimeUnit.MINUTES)//如果5分钟内有访问，那就更新过期时间，没有访问则丢弃缓存
         );
-        return new MultilevelCacheManager(caffeineCacheManager, redisCacheManager);
+        return new MultilevelCacheManager(caffeineCacheManager, redisCacheManager,redisFusingCounter);
     }
 }

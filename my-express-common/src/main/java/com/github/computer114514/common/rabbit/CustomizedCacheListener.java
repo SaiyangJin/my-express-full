@@ -9,7 +9,10 @@ import org.springframework.amqp.rabbit.annotation.Exchange;
 import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.QueueBinding;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.cache.CacheManager;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
@@ -19,11 +22,11 @@ import static com.github.computer114514.common.constant.RabbitMqConstant.CUSTOMI
 /**
  * 自定义缓存用的本地缓存请除类
  */
-//@ConditionalOnClass(name = {
-//        "org.springframework.amqp.rabbit.annotation.RabbitListener",
-//        "org.springframework.data.redis.connection.RedisConnectionFactory",
-//        "com.github.benmanes.caffeine.cache.Cache"
-//})
+@ConditionalOnClass(name = {
+        "org.springframework.data.redis.connection.RedisConnectionFactory",
+        "com.github.benmanes.caffeine.cache.Cache",
+        "org.springframework.amqp.rabbit.annotation.RabbitListener"
+})
 @AllArgsConstructor
 @Slf4j
 @Component

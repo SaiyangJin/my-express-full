@@ -1,55 +1,79 @@
 package com.github.computer114514.common.config.cache;
 
+import com.github.computer114514.common.utils.RedisFusingCounter;
+import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.springframework.cache.Cache;
 
 import java.util.concurrent.Callable;
 @Slf4j
+@RequiredArgsConstructor
+/*
+  干活的缓存类
+ */
 public class MyCache implements Cache {
     private final Cache caffeineCache;
     private final Cache redisCache;
-    public MyCache(Cache caffeine, Cache redis) {
-        caffeineCache=caffeine;
-        redisCache=redis;
-    }
+    private final  RedisFusingCounter redisFusingCounter;
 
+    /**
+     * 获取缓存方法
+     * @param key the key whose associated value is to be returned
+     */
     @Override
     public ValueWrapper get(@NonNull Object key) {
+        //先从caffeine找找有没有对应缓存
         ValueWrapper valueWrapper = caffeineCache.get(key);
         if(valueWrapper!=null){
             return valueWrapper;
         }
-        try {
-            ValueWrapper valueWrapper1 = redisCache.get(key);
-            if(valueWrapper1!=null){
-                caffeineCache.put(key,valueWrapper1.get());
-                return valueWrapper1;
+        //然后试着依赖Redis，不能就熔断
+        if(redisFusingCounter.tryAcquire()){
+            try {
+                ValueWrapper valueWrapper1 = redisCache.get(key);
+                redisFusingCounter.recordSuccess();
+                if(valueWrapper1!=null){
+                    //redis获取成功了
+                    caffeineCache.put(key,valueWrapper1.get());
+                    return valueWrapper1;
+                }
+            } catch (Exception e) {
+                //这边就是redis的操作，所以不用判断是不是redis的异常，不同于AOP
+                log.error("Redis获取缓存出现异常！",e);
+                redisFusingCounter.recordFailure();
             }
-        } catch (Exception e) {
-            //如果redis宕机，也要继续流程，不能中断
-            log.error("Redis获取缓存出现异常！",e);
         }
+        //redis熔断了，走兜底吧，这时候直接return null即可
         return null;
     }
 
     @Override
     public void put(@NonNull Object key, Object value) {
         caffeineCache.put(key,value);
-        try {
-            redisCache.put(key,value);
-        } catch (Exception e) {
-            log.error("Redis设置缓存出现异常！",e);
+        if(redisFusingCounter.tryAcquire()){
+            try {
+                redisCache.put(key,value);
+                redisFusingCounter.recordSuccess();
+            } catch (Exception e) {
+                log.error("Redis存入缓存出现异常！",e);
+                redisFusingCounter.recordFailure();
+            }
         }
     }
 
     @Override
     public void evict(@NonNull Object key) {
         caffeineCache.evict(key);
-        try {
-            redisCache.evict(key);
-        } catch (Exception e) {
-            log.error("Redis删除缓存出现异常！",e);
+        if(redisFusingCounter.tryAcquire()){
+            try {
+                redisCache.evict(key);
+                redisFusingCounter.recordSuccess();
+            } catch (Exception e) {
+                log.error("Redis删除缓存出现异常！",e);
+                redisFusingCounter.recordFailure();
+            }
         }
     }
 
@@ -65,19 +89,22 @@ public class MyCache implements Cache {
 
     @Override
     public <T> T get(@NonNull Object key, Class<T> type) {
-
         T caffeine = caffeineCache.get(key, type);
         if(caffeine!=null){
             return caffeine;
         }
-        try {
-            T redis = redisCache.get(key, type);
-            if(redis!=null){
-                caffeineCache.put(key,redis);
-                return redis;
+        if(redisFusingCounter.tryAcquire()){
+            try {
+                T redis = redisCache.get(key, type);
+                redisFusingCounter.recordSuccess();
+                if(redis!=null){
+                    caffeineCache.put(key,redis);
+                    return redis;
+                }
+            } catch (Exception e) {
+                log.error("Redis获取缓存出现异常！",e);
+                redisFusingCounter.recordFailure();
             }
-        } catch (Exception e) {
-            log.error("Redis获取缓存出现异常！",e);
         }
         return null;
     }
@@ -90,16 +117,19 @@ public class MyCache implements Cache {
             return (T) l1Wrapper.get();
         }
 
-        // 2. L1 miss，查 L2 (纯查询，不带 loader)
-        try {
-            ValueWrapper l2Wrapper = redisCache.get(key);
-            if (l2Wrapper != null) {
-                T redisValue = (T) l2Wrapper.get();
-                caffeineCache.put(key, redisValue); // 回填 L1
-                return redisValue;
+        if(redisFusingCounter.tryAcquire()) {
+            try {
+                ValueWrapper l2Wrapper = redisCache.get(key);
+                redisFusingCounter.recordSuccess();
+                if (l2Wrapper != null) {
+                    T redisValue = (T) l2Wrapper.get();
+                    caffeineCache.put(key, redisValue); // 回填 L1
+                    return redisValue;
+                }
+            } catch (Exception e) {
+                log.error("Redis获取缓存出现异常！", e);
+                redisFusingCounter.recordFailure();
             }
-        } catch (Exception e) {
-            log.error("Redis获取缓存出现异常！",e);
         }
 
         // 3. L1 & L2 都 miss，才由我们自己执行 valueLoader 查 DB
@@ -120,10 +150,14 @@ public class MyCache implements Cache {
     @Override
     public void clear() {
         caffeineCache.clear();
-        try {
-            redisCache.clear();
-        } catch (Exception e) {
-            log.error("Redis清空缓存出现异常！",e);
+        if(redisFusingCounter.tryAcquire()){
+            try {
+                redisCache.clear();
+                redisFusingCounter.recordSuccess();
+            } catch (Exception e) {
+                log.error("Redis清空缓存出现异常！",e);
+                redisFusingCounter.recordFailure();
+            }
         }
     }
 }

@@ -8,8 +8,10 @@ import cn.hutool.core.util.StrUtil;
 import com.github.computer114514.base.api.feign.BaseFeign;
 import com.github.computer114514.base.domain.dto.TruckDTO;
 import com.github.computer114514.base.domain.enums.TruckStatusEnum;
+import com.github.computer114514.common.annoations.RedisFusing;
 import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.common.exception.MyWebException;
+import com.github.computer114514.common.utils.RedisFusingCounter;
 import com.github.computer114514.driver.domain.dto.DriverDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
 import com.github.computer114514.driver.api.feign.DriverFeign;
@@ -21,6 +23,7 @@ import com.github.computer114514.transport.domain.dto.TaskWaybillDTO;
 import com.xxl.job.core.biz.model.ReturnT;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
@@ -39,47 +42,37 @@ import java.util.concurrent.TimeUnit;
 
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class TruckPlanJob {
     //你引入redis-sion的时候，依赖本身就已经帮你配置好了这个bean，你只需要引入就可以使用这个类操作redis
-    @Resource
-    private RedisTemplate<String,Object> redisTemplate;
-    @Resource
-    private StringRedisTemplate stringRedisTemplate;
-    @Resource
-    private BaseFeign baseFeign;
-    @Resource
-    private TransportFeign transportFeign;
-    @Resource
-    private RedissonClient redissonClient;
-    @Resource
-    private DriverFeign driverFeign;
-    private static final String FREIGHT_A2B_KEYS = "freight_A2B_keys";
+    private final RedisTemplate<String,Object> redisTemplate;
+    private final StringRedisTemplate stringRedisTemplate;
+    private final BaseFeign baseFeign;
+    private final TransportFeign transportFeign;
+    private final RedissonClient redissonClient;
+    private final DriverFeign driverFeign;
+    private final static String FREIGHT_A2B_KEYS = "freight_A2B_keys";
 
     //定点发车任务，
     @XxlJob("truck_plan")
-//    @GlobalTransactional(name="truck_plan")
-    public ReturnT<String> truckPlan(String param){
-        log.info("开始处理卡车计划任务");
+    @RedisFusing //加上注解，及时熔断redis
+    public ReturnT<String> truckPlan(String param) throws InterruptedException {
         //0，从set找到keys
-        long startNanoTime = System.nanoTime();
-        //不要忘记freight:*
         Set<String> keys = stringRedisTemplate.opsForSet().members(FREIGHT_A2B_KEYS);
-//        Set<String> keys = redisTemplate.keys("freight:*");
-        //计算代码耗时
-        log.info("获取到的keys是{}",keys);
-//        log.info("获取A地到B地的货物信息的keys耗时：{}nano", (System.nanoTime() - startNanoTime) / 1000000);
-        //如果是空的，那就log空一下，然后返回即可
+        //Set<String> keys = redisTemplate.keys("freight:*");不要忘记freight:*
         if(CollUtil.isEmpty(keys)){
+            //如果是空的，那就log空一下，然后返回即可
             log.info("没有两地之间的货物信息,没有待分配的货物");
             return new ReturnT<>(ReturnT.SUCCESS_CODE,"没有两地之间的货物信息,没有待分配的货物");
         }
         //这边的话，需要获取redis的所有key，找到以freight开头的，找到中间的机构Id，然后找找这个机构空闲的卡车
         for (String key : keys) {
-            //调用redission获取锁
+            //调用redisson获取锁
             //获取锁实例
             RLock lock = redissonClient.getLock("lock" + key);
             //tryLock尝试获取一次锁（tryLock Api启动看门狗，自动续期），超时就跳过，传入持锁时间
-            boolean isHasLock = lock.tryLock();
+            boolean isHasLock;
+            isHasLock = lock.tryLock(0,TimeUnit.SECONDS);
             if(!isHasLock){
                 log.warn("本路线正在被处理，跳过");
                 continue;

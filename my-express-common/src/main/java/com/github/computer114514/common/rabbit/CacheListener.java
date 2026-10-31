@@ -3,6 +3,7 @@ package com.github.computer114514.common.rabbit;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.github.computer114514.common.config.cache.CacheConfig;
 import com.github.computer114514.common.constant.RabbitMqConstant;
 import com.github.computer114514.common.exception.MyException;
 import jakarta.annotation.Resource;
@@ -13,9 +14,11 @@ import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.QueueBinding;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.stereotype.Component;
 
 /**
@@ -27,12 +30,13 @@ import org.springframework.stereotype.Component;
 @Component
 // 仅当同时存在 RabbitMQ 与 Redis 与 Caffeine 时才注册：
 
-@ConditionalOnClass(name = {
-        "org.springframework.cache.CacheManager"
-})
 @RequiredArgsConstructor
+@ConditionalOnClass(name = {
+        "org.springframework.data.redis.connection.RedisConnectionFactory",
+        "org.springframework.cache.caffeine.CaffeineCacheManager",
+        "org.springframework.amqp.rabbit.annotation.RabbitListener"
+})
 public class CacheListener {
-
     private final  CacheManager cacheManager;
 
     /**

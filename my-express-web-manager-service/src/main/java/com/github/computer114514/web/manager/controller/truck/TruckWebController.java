@@ -10,6 +10,7 @@ import com.github.computer114514.web.manager.vo.truck.TruckVO;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,7 +21,8 @@ public class TruckWebController {
     @Resource
     private TruckWebService truckWebService;
     @GetMapping("/getPage")
-    public ResponseEntity<BasePageVO<TruckVO>> getPage(@Valid BasePageRequestDTO basePageRequestDTO){
+    //@ParameterObject是把复杂对象展开形成的
+    public ResponseEntity<BasePageVO<TruckVO>> getPage(@Valid @ParameterObject BasePageRequestDTO basePageRequestDTO){
         BasePageVO<TruckVO> courierList = truckWebService.getTruckPage(basePageRequestDTO);
         return ResponseEntity.success(courierList);
     }

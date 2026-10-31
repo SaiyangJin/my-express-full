@@ -2,6 +2,7 @@ package com.github.computer114514.configuration;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.ratelimit.KeyResolver;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,6 +13,7 @@ import java.security.Key;
 import java.util.Objects;
 
 @Configuration
+@Slf4j
 public class limitConfig {
     /**
      * 根据Ip限流的Keyresolver，你需要返回用户的ip作为一个限流的key，
@@ -29,6 +31,7 @@ public class limitConfig {
                 //如果为null，直接抛异常
                  ip = Objects.requireNonNull(exchange.getRequest().getRemoteAddress()).getAddress().getHostAddress();
             }
+            log.info("发送请求的ip是{}",ip);
             //如果有客户端ip，说明没有走代理，就直接拿来用，getRemoteAddress是代理的ip，除非是测试环境。不然绝对不能用代理ip！
             return Mono.just(ip);
         };
