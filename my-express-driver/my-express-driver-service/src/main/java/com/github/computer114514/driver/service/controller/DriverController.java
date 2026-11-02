@@ -46,7 +46,7 @@ public class DriverController {
     }
 
     @PostMapping("/list")
-    public List<DriverDTO> getList(@RequestBody @Valid BasePageRequestDTO basePageRequestDTO) {
+    public BasePageDTO<DriverDTO> getList(@RequestBody @Valid BasePageRequestDTO basePageRequestDTO) {
         return driverService.getList(basePageRequestDTO);
     }
 

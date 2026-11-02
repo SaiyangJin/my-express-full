@@ -6,6 +6,7 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @EnableFeignClients(basePackages = {
         "com.github.computer114514.carriage.api",
@@ -16,6 +17,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 })
 @SpringBootApplication
 @EnableDiscoveryClient
+@EnableScheduling
 @EnableAsync
 @ComponentScan({"com.github.computer114514.oms", "com.github.computer114514.common"})
 public class OmsApplication {

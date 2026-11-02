@@ -13,6 +13,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.computer114514.common.dto.BaseInfoDTO;
+import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
 import com.github.computer114514.common.enums.AuthExceptionEnum;
 import com.github.computer114514.common.exception.MyException;
@@ -99,7 +100,7 @@ public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> i
     }
 
     @Override
-    public List<DriverDTO> getList(BasePageRequestDTO basePageRequestDTO) {
+    public BasePageDTO<DriverDTO> getList(BasePageRequestDTO basePageRequestDTO) {
         Integer pageNum = basePageRequestDTO.getPageNum();
         Integer pageSize = basePageRequestDTO.getPageSize();
         Page<DriverEntity> courierVOPage = new Page<>(pageNum,pageSize);
@@ -108,7 +109,8 @@ public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> i
         Page<DriverEntity> courierEntityPage = page(courierVOPage, courierEntityLambdaQueryWrapper);
 
 
-        return courierEntityPage.getRecords().stream().map(one -> BeanUtil.copyProperties(one, DriverDTO.class)).toList();
+        List<DriverDTO> list = courierEntityPage.getRecords().stream().map(one -> BeanUtil.copyProperties(one, DriverDTO.class)).toList();
+        return new BasePageDTO<>(courierEntityPage.getTotal(), list);
     }
     @Override
     public String getCaptcha(String sign) {

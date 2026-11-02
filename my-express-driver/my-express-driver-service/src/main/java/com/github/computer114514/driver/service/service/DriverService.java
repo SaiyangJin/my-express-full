@@ -1,5 +1,6 @@
 package com.github.computer114514.driver.service.service;
 
+import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
 import com.github.computer114514.common.vo.BaseLoginVO;
 import com.github.computer114514.driver.domain.dto.*;
@@ -15,7 +16,7 @@ public interface DriverService {
 
     void delete(Long id);
 
-    List<DriverDTO> getList(BasePageRequestDTO basePageRequestDTO);
+    BasePageDTO<DriverDTO> getList(BasePageRequestDTO basePageRequestDTO);
 
     String getCaptcha(String sign);
 

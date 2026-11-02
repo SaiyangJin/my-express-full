@@ -26,7 +26,7 @@ public interface DriverFeign {
     void delete(@PathVariable("id") Long id);
 
     @PostMapping("/driver/list")
-    List<DriverDTO> getList(@RequestBody BasePageRequestDTO basePageRequestDTO);
+    BasePageDTO<DriverDTO> getList(@RequestBody BasePageRequestDTO basePageRequestDTO);
 
     // ==================== 司机登录相关 ====================
 

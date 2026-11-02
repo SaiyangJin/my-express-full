@@ -51,7 +51,7 @@ private OrganFeign organFeign;
         //3,封装返回
         BasePageVO<CourierVO> courierVOBasePageVO = new BasePageVO<>();
         courierVOBasePageVO.setList(list);
-        courierVOBasePageVO.setCount((long) records.size());
+        courierVOBasePageVO.setCount(courierList.getCount());
         return courierVOBasePageVO;
     }
 

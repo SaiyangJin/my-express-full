@@ -49,6 +49,10 @@ public interface OrderFeign {
     @PostMapping("/order/cancelOrder/{id}")
     CancelOrderDTO cancelOrder(@PathVariable("id") String orderId);
 
+    /**
+     * 根据订单ID列表获取订单列表,注意Feign客户端，查询参数orderIds必须写上@RequestParam，不然无法解析
+     */
     @GetMapping("/order/getByOrderIds")
     List<OrderDTO> getBatch(@NotEmpty(message = "订单ID列表不能为空") @RequestParam List<String> orderIdList);
+
 }

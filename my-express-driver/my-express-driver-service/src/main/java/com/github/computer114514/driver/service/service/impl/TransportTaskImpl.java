@@ -136,7 +136,7 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
         //分页对象
         BasePageDTO<TransportTaskDTO> transportTaskEntityBasePageDTO = new BasePageDTO<>();
         transportTaskEntityBasePageDTO.setList(list);
-        transportTaskEntityBasePageDTO.setCount((long) list.size());
+        transportTaskEntityBasePageDTO.setCount(page.getTotal());
         return transportTaskEntityBasePageDTO;
     }
 

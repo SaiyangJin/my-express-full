@@ -32,4 +32,5 @@ public interface TransportService {
     AmapGeoCodeResult geoCode(String address);
 
     List<WayBillDTO> getBatch(List<Long> waybillIdList);
+
 }

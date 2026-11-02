@@ -1,6 +1,8 @@
 package com.github.computer114514.courier.service.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
@@ -31,8 +33,10 @@ import com.github.computer114514.organ.domain.dto.OrganDTO;
 import com.github.computer114514.courier.service.entity.CourierEntity;
 import com.github.computer114514.courier.service.mapper.CourierMapper;
 import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.List;
 
 
@@ -44,6 +48,8 @@ public class CourierImplService extends ServiceImpl<CourierMapper, CourierEntity
     @Resource
     private OrganFeign organFeign;
     private final String account_prefix="my_";
+    @Autowired
+    private CourierMapper courierMapper;
 
     @Override
     public CourierLoginResponseDTO login(CourierLoginRequestDTO courierLoginRequestDTO) {
@@ -97,15 +103,26 @@ public class CourierImplService extends ServiceImpl<CourierMapper, CourierEntity
     public BasePageDTO<CourierDTO> getCourierList(BasePageRequestDTO basePageRequestDTO) {
         Integer pageNum = basePageRequestDTO.getPageNum();
         Integer pageSize = basePageRequestDTO.getPageSize();
-        Page<CourierEntity> courierVOPage = new Page<>(pageNum,pageSize);
-        LambdaQueryWrapper<CourierEntity> courierEntityLambdaQueryWrapper = new LambdaQueryWrapper<>();
-
-        Page<CourierEntity> courierEntityPage = page(courierVOPage, courierEntityLambdaQueryWrapper);
+        //这边是执行分页查询，这边要做延迟关联
+        //0,查一次所有数据
+        long total = count();
+        //1,查出id列表
+        List<Long> courierIdList=courierMapper.getCourierIdListByPage((pageNum-1)*pageSize,pageSize);
+        //2,回表查出列表来
+        if(CollUtil.isEmpty(courierIdList)){
+            return new BasePageDTO<>(total, CollUtil.newArrayList());
+        }
+        List<CourierEntity> courierEntityList = listByIds(courierIdList);
+        //3，按时间排序！因为listByIds排出来是乱的
+        List<CourierDTO> list = courierEntityList.stream()
+                //按时间倒序，新的在前面
+                .sorted(Comparator.comparing(CourierEntity::getUpdateTime,Comparator.reverseOrder())
+                        .thenComparing(CourierEntity::getId,Comparator.reverseOrder()))
+                .map(one -> BeanUtil.copyProperties(one, CourierDTO.class)).toList();
 
         BasePageDTO<CourierDTO> courierDTOBasePageDTO = new BasePageDTO<>();
-        List<CourierDTO> list = courierEntityPage.getRecords().stream().map(one -> BeanUtil.copyProperties(one, CourierDTO.class)).toList();
         courierDTOBasePageDTO.setList(list);
-        courierDTOBasePageDTO.setCount((long) list.size());
+        courierDTOBasePageDTO.setCount(total);
 
         return courierDTOBasePageDTO;
     }

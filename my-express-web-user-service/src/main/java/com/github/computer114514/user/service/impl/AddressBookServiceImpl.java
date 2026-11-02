@@ -27,7 +27,7 @@ public class AddressBookServiceImpl implements AddressBookService {
         BasePageVO<AddressBookVO> addressBookVOBasePageVO = new BasePageVO<>();
         List<AddressBookVO> list = basePageDTO.getList().stream().map(one -> BeanUtil.copyProperties(one, AddressBookVO.class)).toList();
         addressBookVOBasePageVO.setList(list);
-        addressBookVOBasePageVO.setCount((long) list.size());
+        addressBookVOBasePageVO.setCount(basePageDTO.getCount());
         return addressBookVOBasePageVO;
     }
 

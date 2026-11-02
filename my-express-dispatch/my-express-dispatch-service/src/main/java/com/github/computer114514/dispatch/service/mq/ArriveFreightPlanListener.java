@@ -26,6 +26,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.HashMap;
 import java.util.List;
 
 @Slf4j
@@ -44,6 +45,10 @@ public class ArriveFreightPlanListener {
     private static final String FREIGHT_A2B_KEYS = "freight_A2B_keys";
     private static final String  FREIGHT_PREFIX="freight:";
 
+    /**
+     * 货物到站流转方法，传入到达的机构id和到站的运单号列表
+     * @param arriveFreightPlanMsgDTO
+     */
     @RabbitListener(queues = RabbitMqConstant.DISPATCH_ARRIVE_FREIGHT_PLAN_QUEUE)
     public void arriveFreightPlan(ArriveFreightPlanMsgDTO arriveFreightPlanMsgDTO){
         try{
@@ -57,26 +62,41 @@ public class ArriveFreightPlanListener {
             if(ObjectUtil.isEmpty(organDTO)){
                 throw new MyException(DispatchExceptionEnum.ORGAN_NOT_FOUND);
             }
+            //更新当前运单的"当前机构"和"下一站机构"
             transportFeign.waybillOnArriveList(wayBillIdList,organId);
-            //2,便利运单表
-//            ArrayList<String> orderIdList = new ArrayList<>();
+            //2,对每个运单进行流转：要么给快递员分发任务，要么继续发往下一站
+
+            //根据运单id列表获取运单详细信息列表
+            List<WayBillDTO> wayBillDTOList = transportFeign.getBatch(wayBillIdList);
+            //制作一张hash表，把id和DTO对应起来
+            HashMap<Long, WayBillDTO> wayBillIdDTOHashMap = new HashMap<>();
+            wayBillDTOList.forEach(wayBillDTO -> {
+                wayBillIdDTOHashMap.put(wayBillDTO.getId(),wayBillDTO);
+            });
+            //根据订单ids获取订单信息
+            List<String> orderIds = wayBillDTOList.stream().map(WayBillDTO::getOrderId).distinct().toList();
+            List<OrderDTO> orderDTOList = orderFeign.getBatch(orderIds);
+            //制作hash表，把orderId和DTO对应起来
+            HashMap<String, OrderDTO> orderIdDTOHashMap = new HashMap<>();
+            orderDTOList.forEach(orderDTO -> {
+                orderIdDTOHashMap.put(orderDTO.getId(),orderDTO);
+            });
+
             for (Long l : wayBillIdList) {
-                //2.2继续的逻辑
-                WayBillDTO wayBillDTO = transportFeign.getWayBillById(l);
+                //2.2获取到运单详细信息(DTO)
+                WayBillDTO wayBillDTO = wayBillIdDTOHashMap.get(l);
                 //如果没有运单，异常
                 if(ObjectUtil.isEmpty(wayBillDTO)){
                     throw new MyException("运单有错误!");
                 }
-                OrderDTO orderDTO = orderFeign.getByOrderId(wayBillDTO.getOrderId());
-//                orderIdList.add(orderDTO.getId());
-                  //2.2如果是营业部，需要做特别判断
+                //2.3获取到运单对应订单
+                OrderDTO orderDTO = orderIdDTOHashMap.get(wayBillDTO.getOrderId());
+                //2.4如果是营业部，需要做特别判断，因为只有到达营业部了，才有可能到终点
                 if(OrganTypeEnum.getByCode(organDTO.getType())==OrganTypeEnum.AGENCY){
                     //需要做一个特殊的判断
-                    //2.2.1遍历list
+                    //2.5.1遍历list
                     if(ObjectUtil.equal(wayBillDTO.getEndOrganId(),organId)){
                         //如果到达了，那就要给快递员分配任务了(rabbit)。
-                        //找到订单。
-                        //构建发送
                         DispatchTaskMsgDTO dispatchTaskMsgDTO = DispatchTaskMsgDTO.builder()
                                 .name(orderDTO.getReceiverName())
                                 .orderId(orderDTO.getId())
@@ -111,7 +131,7 @@ public class ArriveFreightPlanListener {
                 redisTemplate.opsForList()
                         .leftPush(key,freightDTO);
 
-                //2.5删除对应运单对应order的轨迹缓存
+                //2.5删除对应运单对应订单的用户端轨迹缓存
                 CacheRemoveMsgDTO cacheRemoveMsgDTO = new CacheRemoveMsgDTO();
                 cacheRemoveMsgDTO.setCacheNames("track_cache");
                 cacheRemoveMsgDTO.setKey(orderDTO.getId());

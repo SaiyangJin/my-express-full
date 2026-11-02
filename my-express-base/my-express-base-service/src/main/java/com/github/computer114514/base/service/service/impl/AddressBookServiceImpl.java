@@ -42,6 +42,7 @@ public class AddressBookServiceImpl extends ServiceImpl<AddressBookMapper, Addre
         queryWrapper.eq(AddressBookEntity::getUserId,userBaseInfoDTO.getId());
 
 
+
         Page<AddressBookEntity> page = page(addressBookEntityPage, queryWrapper);
 
         int temp=0;

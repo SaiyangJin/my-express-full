@@ -14,6 +14,7 @@ import org.springframework.data.neo4j.core.Neo4jClient;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class OrganRepositoryImpl implements OrganRepository {
@@ -48,6 +49,16 @@ public class OrganRepositoryImpl implements OrganRepository {
         String cypher = "match (n) where n.longitude=$longitude and n.latitude=$latitude return n";
         return neo4jClient.query(cypher).bind(x).to("longitude").bind(y).to("latitude").fetchAs(OrganDTO.class)
                 .mappedBy((type, record) -> handleOrganDTO(record)).one().orElse(null);
+    }
+
+    @Override
+    public List<OrganDTO> getByIds(List<Long> ids) {
+        String cypher = "match (n) where n.bid in $ids return n";
+        return neo4jClient.query(cypher)
+                .bind(ids).to("ids")
+                .fetchAs(OrganDTO.class)
+                .mappedBy((type,record)-> handleOrganDTO(record)) //返回还需要进行mappedBy处理映射,把neo4j
+                .all().stream().toList();
     }
 
     @Nonnull

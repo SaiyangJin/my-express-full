@@ -157,4 +157,9 @@ public class OrganServiceImpl implements OrganService {
         return organRepository.getByCoordinate(x,y);
     }
 
+    @Override
+    public List<OrganDTO> getListByIds(List<Long> ids) {
+        return organRepository.getByIds(ids);
+    }
+
 }

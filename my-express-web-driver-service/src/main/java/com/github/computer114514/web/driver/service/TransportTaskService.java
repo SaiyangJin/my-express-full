@@ -13,7 +13,13 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 public interface TransportTaskService {
-
+    /**
+     * 分页查询运输任务
+     * @param pageNum
+     * @param pageSize
+     * @param driverQueryTypeEnum
+     * @return
+     */
     BasePageVO<TransportTaskVO> getPage(@NotNull(message="頁面數不能爲空") Integer pageNum, @NotNull(message="页码不能为空")
     Integer pageSize, @NotNull(message="请选择查询类型") DriverQueryTypeEnum driverQueryTypeEnum);
 

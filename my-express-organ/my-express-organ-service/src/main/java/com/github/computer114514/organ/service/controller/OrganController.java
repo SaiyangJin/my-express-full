@@ -103,4 +103,9 @@ public class OrganController {
             @RequestParam("secondBid") @NotNull(message = "目的机构ID不能为空") Long secondBid) {
         return transportLineService.getOneLine(firstBid, secondBid);
     }
+    @GetMapping("/list")
+    List<OrganDTO> getListByIds(@RequestParam("ids") List<Long> ids){
+        return organService.getListByIds(ids);
+    }
+
 }

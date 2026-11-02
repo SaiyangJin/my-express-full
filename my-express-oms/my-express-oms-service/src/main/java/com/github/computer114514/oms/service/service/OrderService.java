@@ -6,11 +6,10 @@ import com.github.computer114514.oms.domain.enums.OrderQueryTypeEnum;
 import com.github.computer114514.oms.domain.enums.OrderStatusEnum;
 import jakarta.validation.constraints.NotNull;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public interface OrderService {
-    void save(MailingSaveDTO mailingSaveDTO);
+    void orderSave(MailingSaveDTO mailingSaveDTO);
 
 
     void setOrderStatus(String orderId, OrderStatusEnum orderStatusEnum);
@@ -23,6 +22,9 @@ public interface OrderService {
 
     Integer getPrice(GetPriceDTO getPriceDTO);
 
+    /**
+     * 用户端-查询自己的订单列表，有未寄出，已寄出，已取消三个条件
+     */
     BasePageVO<OrderDTO> getPage(OrderQueryTypeEnum type,OrderQueryRequestDTO orderQueryRequestDTO);
 
     OrderDTO getDetail(String orderId);
@@ -30,4 +32,5 @@ public interface OrderService {
     CancelOrderDTO cancelOrder(@NotNull(message = "请选择订单") String orderId);
 
     List<OrderDTO> getBatch(List<String> orderIdList);
+
 }

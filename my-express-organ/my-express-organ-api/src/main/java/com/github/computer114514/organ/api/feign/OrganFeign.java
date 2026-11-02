@@ -75,4 +75,11 @@ public interface OrganFeign {
     TransportLineDTO getOneLine(
             @RequestParam("firstBid") Long firstBid,
             @RequestParam("secondBid") Long secondBid);
+
+    /**
+     * 根据机构id列表获取对应DTO
+     */
+    @GetMapping("/organ/list")
+    List<OrganDTO> getListByIds(@RequestParam("ids") List<Long> ids);
+
 }

@@ -1,6 +1,7 @@
 package com.github.computer114514.web.manager.service.impl.driver;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
 import com.github.computer114514.common.vo.BasePageVO;
 import com.github.computer114514.driver.domain.dto.DriverCreateDTO;
@@ -42,7 +43,8 @@ public class DriverWebWebServiceImpl implements DriverWebService {
     }
     @Override
     public BasePageVO<DriverVO> getCourierList(BasePageRequestDTO basePageRequestDTO) {
-        List<DriverDTO> driverDTOS=driverFeign.getList(basePageRequestDTO);
+        BasePageDTO<DriverDTO> res = driverFeign.getList(basePageRequestDTO);
+        List<DriverDTO> driverDTOS= res.getList();
         List<DriverVO> list = driverDTOS.stream().map(one ->
                 {
                     DriverVO driverVO = BeanUtil.copyProperties(one, DriverVO.class);
@@ -55,7 +57,7 @@ public class DriverWebWebServiceImpl implements DriverWebService {
 
         BasePageVO<DriverVO> driverVOBasePageVO = new BasePageVO<>();
         driverVOBasePageVO.setList(list);
-        driverVOBasePageVO.setCount((long) list.size());
+        driverVOBasePageVO.setCount(res.getCount());
         return driverVOBasePageVO;
     }
 }

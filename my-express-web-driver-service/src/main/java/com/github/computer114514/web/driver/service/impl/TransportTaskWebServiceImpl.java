@@ -1,6 +1,7 @@
 package com.github.computer114514.web.driver.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
 import com.github.computer114514.base.api.feign.BaseFeign;
@@ -33,6 +34,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -56,20 +58,33 @@ public class TransportTaskWebServiceImpl implements TransportTaskService {
 
         //分页查询数据
         BasePageDTO<TransportTaskDTO> basePageDTO=driverFeign.getPage(pageNum,pageSize,driverQueryTypeEnum);
-        //封装vo
-        List<TransportTaskVO> list = basePageDTO.getList().stream().map(one -> {
+        
+        //分页运输任务列表
+        List<TransportTaskDTO> pageTransportTaskList = basePageDTO.getList();
+        //制作出id列表
+        List<Long> startOrganIds = pageTransportTaskList.stream().map(TransportTaskDTO::getStartId).toList();
+        List<Long> endOrganIds = pageTransportTaskList.stream().map(TransportTaskDTO::getEndId).toList();
+        //两个列表去重（hutool有对应的api）
+
+        //批量查出相关机构列表，把调用的复杂度降下来
+        List<OrganDTO> organList = organFeign.getListByIds(CollUtil.unionDistinct(startOrganIds, endOrganIds).stream().toList());
+        //制作hash表，把id和数据对应，这边直接collect，不用foreach和map处理每一个元素，就是直接收缩成map
+        Map<Long, OrganDTO> idOrganDTOMap = organList.stream().collect(Collectors.toMap(OrganDTO::getId, Function.identity()));
+
+
+        List<TransportTaskVO> list = pageTransportTaskList.stream().map(one -> {
             TransportTaskVO transportTaskVO = BeanUtil.copyProperties(one, TransportTaskVO.class);
             //封裝startOrganVO
-            transportTaskVO.setStartOrganVO(BeanUtil.copyProperties(organFeign.getById(one.getStartId()), TransportTaskOrganVO.class));
+            transportTaskVO.setStartOrganVO(BeanUtil.copyProperties(idOrganDTOMap.get(one.getStartId()), TransportTaskOrganVO.class));
             //封裝endOrganVO
-            transportTaskVO.setEndOrganVO(BeanUtil.copyProperties(organFeign.getById(one.getEndId()), TransportTaskOrganVO.class));
+            transportTaskVO.setEndOrganVO(BeanUtil.copyProperties(idOrganDTOMap.get(one.getEndId()), TransportTaskOrganVO.class));
             //返回
             return transportTaskVO;
         }).toList();
         //封装返回值
         BasePageVO<TransportTaskVO> transportTaskDTOBasePageVO = new BasePageVO<>();
         transportTaskDTOBasePageVO.setList(list);
-        transportTaskDTOBasePageVO.setCount((long) list.size());
+        transportTaskDTOBasePageVO.setCount(basePageDTO.getCount());
         return transportTaskDTOBasePageVO;
     }
 

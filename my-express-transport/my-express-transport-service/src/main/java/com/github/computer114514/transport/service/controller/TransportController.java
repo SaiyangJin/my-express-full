@@ -112,8 +112,9 @@ public class TransportController {
         return transportService.getBatch(waybillIdList);
     }
 
-    @DeleteMapping("/transport/task-waybill/delete")
+    @DeleteMapping("/task-waybill/delete")
     void removeTaskWaybillByTaskId(@RequestParam("taskId") Long taskId){
         taskWayBillService.removeTaskWaybillByTaskId(taskId);
     }
+
 }

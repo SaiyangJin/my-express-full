@@ -31,4 +31,6 @@ public interface OrganService {
     void delete(Long bid);
 
     OrganDTO getByCoordinate(double x, double y);
+
+    List<OrganDTO> getListByIds(List<Long> ids);
 }

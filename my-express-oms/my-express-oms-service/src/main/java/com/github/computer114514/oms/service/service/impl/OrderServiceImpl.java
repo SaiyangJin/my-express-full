@@ -35,6 +35,7 @@ import com.github.computer114514.scope.domain.dto.OrganScopeDTO;
 import com.github.computer114514.transport.api.TransportFeign;
 import com.github.computer114514.transport.domain.dto.AmapGeoCodeResult;
 import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -46,26 +47,20 @@ import java.util.List;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> implements OrderService {
 
-    @Resource
-    private GenerateIdUtil generateIdUtil;
-    @Resource
-    private TransportFeign transportFeign;
-    @Resource
-    private ScopeFeign scopeFeign;
-    @Resource
-    private CourierFeign courierFeign;
-    @Resource
-    private CarriageFeign carriageFeign;
-    @Resource
-    private HolderUtil<BaseInfoDTO> holderUtil;
-    @Resource
-    private TestServiceImpl testService;
+    private final GenerateIdUtil generateIdUtil;
+    private final TransportFeign transportFeign;
+    private final ScopeFeign scopeFeign;
+    private final CourierFeign courierFeign;
+    private final CarriageFeign carriageFeign;
+    private final HolderUtil<BaseInfoDTO> holderUtil;
+    private final TestServiceImpl testService;
+    private final OrderMessageOutboxService orderMessageOutboxService;
+
     @Override
-//    @GlobalTransactional(name = "oms-save")
-    @Transactional
-    public void save(MailingSaveDTO mailingSaveDTO) {
+    public void orderSave(MailingSaveDTO mailingSaveDTO) {
         //下单逻辑
         //1，检查参数格式
         String itemInfo = mailingSaveDTO.getItemInfo();
@@ -131,9 +126,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
                 .estimateVolume(volume)
                 .userId(userId)
                 .itemInfo(itemInfo).build();
-        //3,存入数据库
-        save(orderEntity);
-        //4，存入成功，给运递员分发任务
+        //3，存入成功，给运递员分发任务
         DispatchTaskMsgDTO dispatchTaskMsgDTO = DispatchTaskMsgDTO.builder()
                 .address(senderAddress)
                 .latitude(senderLatitude)
@@ -146,9 +139,8 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
                 .estimateWeight(weight)
                 .estimateVolume(volume)
                 .build();
-        courierFeign.sendDispatchTaskMsg(dispatchTaskMsgDTO);
-        //不要判断成功与否，因为失败的话，就走全局异常处理器了。（简单场景下）
-//        courierTaskService.save(courierTaskEntity);
+        //保存订单并分发任务
+        orderMessageOutboxService.saveOrderEntityAndDispatchMission(orderEntity,dispatchTaskMsgDTO);
     }
 
     @Override
@@ -244,6 +236,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
 
     @Override
     public BasePageVO<OrderDTO> getPage(OrderQueryTypeEnum type,OrderQueryRequestDTO orderQueryRequestDTO) {
+        //获取到当前用户Id
         BaseInfoDTO baseInfoDTO = holderUtil.get();
         if(ObjectUtil.isEmpty(baseInfoDTO.getId())){
             throw new MyWebException(BaseException.TOKEN_VALID_FAILED);
@@ -255,8 +248,11 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
         if(ObjectUtil.equal(type,OrderQueryTypeEnum.UNSEND)){
             lambdaQueryWrapper.eq(OrderEntity::getStatus,OrderStatusEnum.CREATED);
         }else if(ObjectUtil.equal(type,OrderQueryTypeEnum.ALREADY_SEND)){
-            lambdaQueryWrapper.eq(OrderEntity::getStatus,OrderStatusEnum.PROCESSING)
-                    .or().eq(OrderEntity::getStatus,OrderStatusEnum.TRANSPORTING);
+            //因为or和and，and优先级更高，所以需要括号让or正确生效
+            lambdaQueryWrapper.and(wrapper->{
+                wrapper.eq(OrderEntity::getStatus,OrderStatusEnum.PROCESSING)
+                        .or().eq(OrderEntity::getStatus,OrderStatusEnum.TRANSPORTING);
+            });
         }else if(ObjectUtil.equal(type,OrderQueryTypeEnum.CANCELED)){
             lambdaQueryWrapper.eq(OrderEntity::getStatus,OrderStatusEnum.USER_CANCELED);
         }
@@ -269,7 +265,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
         List<OrderDTO> list = page.getRecords().stream().map(one -> BeanUtil.copyProperties(one, OrderDTO.class)).toList();
         BasePageVO<OrderDTO> orderDTOBasePageVO = new BasePageVO<>();
         orderDTOBasePageVO.setList(list);
-        orderDTOBasePageVO.setCount((long) list.size());
+        orderDTOBasePageVO.setCount(page.getTotal());
         return orderDTOBasePageVO;
     }
 
@@ -311,6 +307,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
     public List<OrderDTO> getBatch(List<String> orderIdList) {
         return lambdaQuery().in(OrderEntity::getId, orderIdList).list().stream().map(this::toDTO).toList();
     }
+
 
     @Override
     public void setOrderStatus(String orderId, OrderStatusEnum orderStatusEnum) {
