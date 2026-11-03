@@ -9,6 +9,7 @@ import com.github.computer114514.common.dto.BaseInfoDTO;
 import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.utils.HolderUtil;
 import com.github.computer114514.courier.api.feign.CourierFeign;
+import com.github.computer114514.courier.service.service.CourierService;
 import com.github.computer114514.courier.service.service.CourierTaskService;
 
 import com.github.computer114514.courier.domain.dto.courier.CourierBaseInfoDTO;
@@ -27,6 +28,7 @@ import com.github.computer114514.courier.service.mapper.CourierTaskMapper;
 import com.github.computer114514.scope.domain.dto.CourierScopeQueryDTO;
 import jakarta.annotation.Resource;
 import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
@@ -40,18 +42,16 @@ import static com.github.computer114514.common.constant.RabbitMqConstant.COURIER
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskEntity>
         implements CourierTaskService {
-    @Resource
-    private CourierFeign courierFeign;
-    @Resource
-    private ScopeFeign scopeFeign;
-    @Resource
-    private HolderUtil<BaseInfoDTO> holderUtil;
-    @Resource
-    private RabbitTemplate rabbitTemplate;
-    @Resource
-    private OrderFeign orderFeign;
+    private final ScopeFeign scopeFeign;
+    private final HolderUtil<BaseInfoDTO> holderUtil;
+    private final RabbitTemplate rabbitTemplate;
+    private final OrderFeign orderFeign;
+    private final CourierService courierService;
+    private final CourierTaskService courierTaskService;
+
     @Override
     public void dispatchCourierTask(CourierTaskDTO courierTaskDTO) {
         //1,先找出在岗的快递员id
@@ -59,8 +59,7 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
         queryWrapper.eq(CourierEntity::getCourierOnDutyEnum, CourierOnDutyEnum.ON_DUTY);
         queryWrapper.select(CourierEntity::getId);
 
-
-        Set<Long> list = courierFeign.getAvailableCourierList().stream().map(CourierDTO::getId).collect(Collectors.toSet());
+        Set<Long> list = courierService.getAvailableCourierList().stream().map(CourierDTO::getId).collect(Collectors.toSet());
         //2,然后mongo查询，在岗的，在范围的列表
         List<CourierScopeQueryDTO> courierByPoint = scopeFeign.
                 findCourierByPoint(courierTaskDTO.getLongitude(), courierTaskDTO.getLatitude());
@@ -78,7 +77,13 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
             //4,TODO 处理无目标快递员的情况，发消息人工分配。
             return;
         }
-        //5，封装并保存
+        //5,幂等，检查有没有对应任务了
+
+        boolean exists=courierTaskService.hasTask(courierTaskDTO.getOrderId(), courierTaskDTO.getTaskType());
+        if (exists) {
+            return; // 重复消息，直接 ack
+        }
+        //6，封装并保存
         CourierTaskEntity courierTaskEntity = CourierTaskEntity.builder().courierId(targetCourierId)
                 .status(CourierTaskStatusEnum.PROCESSING)
                 .address(courierTaskDTO.getAddress())
@@ -90,6 +95,8 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
                 .estimateWeight(courierTaskDTO.getEstimateWeight())
                 .orderId(courierTaskDTO.getOrderId()).build();
         save(courierTaskEntity);
+        //7,更新运递员状态，我去我没做
+
     }
 
     @Override
@@ -182,6 +189,14 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
         setCourierTaskStatus(taskId,CourierTaskStatusEnum.COMPLETED);
 
         return courierTaskDTO;
+    }
+
+    @Override
+    public boolean hasTask(String orderId, CourierTaskTypeEnum taskType) {
+        return this.lambdaQuery()
+                .eq(CourierTaskEntity::getOrderId, orderId)
+                .eq(CourierTaskEntity::getTaskType, taskType)
+                .exists();
     }
 
     private void setCourierTaskStatus(@NotNull Long taskId,@NotNull CourierTaskStatusEnum courierTaskStatusEnum) {

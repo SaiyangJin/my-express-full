@@ -18,6 +18,7 @@ public interface OutboxMapper extends BaseMapper<OutboxEntity> {
     /**
      * 查询待发送的消息。
      * 多实例部署时，消费端需要幂等；后续可改成 status=发送中 + SKIP LOCKED 抢占。
+     * 这边status为0是乐观锁，获取到立刻设置为3发送中，防止并发重复获取
      */
     @Select("""
             SELECT id,
@@ -36,23 +37,35 @@ public interface OutboxMapper extends BaseMapper<OutboxEntity> {
             LIMIT #{limit}
             """)
     List<OutboxEntity> selectPending(@Param("limit") int limit);
+    /**
+     * 专门把对应id更新成status3，claimedAt的方法，status=0，乐观锁
+     */
+    @Update("""
+            UPDATE message_outbox
+            SET status = 3,claimed_at=#{claimedAt}
+            WHERE id = #{id}
+              AND status = 0
+            """)
+    int claimMessage(@Param("id") Long id, @Param("claimedAt") LocalDateTime claimedAt);
 
     /**
      * 标记已发送。
-     * 带 status = 0 条件，避免并发重复标记。
+     * 带 status = 0 条件，乐观锁，避免并发重复标记。
      */
     @Update("""
             UPDATE message_outbox
             SET status = 1,
                 update_time = NOW()
             WHERE id = #{id}
-              AND status = 0
+              AND status = 3
             """)
+
     int markSent(@Param("id") Long id);
 
     /**
      * 发送失败：重试次数 + 1。
      * 达到最大次数后标记为失败，不再自动重试。
+     * 只有一个实例能修改对应数据
      */
     @Update("""
             UPDATE message_outbox
@@ -61,9 +74,20 @@ public interface OutboxMapper extends BaseMapper<OutboxEntity> {
                 next_retry_at = #{nextRetryAt},
                 update_time = NOW()
             WHERE id = #{id}
-              AND status = 0
+              AND status = 3
             """)
     int markRetry(@Param("id") Long id,
                   @Param("nextRetryAt") LocalDateTime nextRetryAt,
                   @Param("maxRetry") int maxRetry);
+
+    @Update(
+            """
+            UPDATE message_outbox
+            SET status=0,
+                update_time = NOW()
+            WHERE status = 3
+            AND claimed_at <= NOW()
+            """
+    )
+    void clearClaimedMessage();
 }

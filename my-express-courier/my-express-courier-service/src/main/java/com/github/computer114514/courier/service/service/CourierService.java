@@ -23,4 +23,7 @@ public interface CourierService {
     CourierDTO getByCourierId(Long courierId);
 
     void deleteCourier(Long id);
+    /**
+     * 更新快递员状态的方法
+     */
 }

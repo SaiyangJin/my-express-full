@@ -46,6 +46,6 @@ public class OrderMessageOutboxService extends ServiceImpl<OrderMapper, OrderEnt
 
         outboxMapper.insert(outboxEntity);
         //直接發送消息
-        rabbitTemplate.convertAndSend(COURIER_TASK_EXCHANGE,COURIER_TASK_CREATE_ROUTE_KEY,dispatchTaskMsgDTO);
+//        rabbitTemplate.convertAndSend(COURIER_TASK_EXCHANGE,COURIER_TASK_CREATE_ROUTE_KEY,dispatchTaskMsgDTO);
     }
 }

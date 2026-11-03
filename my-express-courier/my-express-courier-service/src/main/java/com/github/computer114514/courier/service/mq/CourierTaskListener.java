@@ -19,10 +19,6 @@ public class CourierTaskListener {
     @RabbitListener(queues = COURIER_TASK_CREATE_QUEUE)
     public void dispatchTaskListener(DispatchTaskMsgDTO dispatchTaskMsgDTO){
         CourierTaskDTO courierTaskDTO = BeanUtil.copyProperties(dispatchTaskMsgDTO, CourierTaskDTO.class);
-        try{
-            courierFeign.dispatchCourierTask(courierTaskDTO);
-        }catch(RuntimeException e){
-            throw new MyException("快递员任务分配出错！"+e.getMessage());
-        }
+        courierFeign.dispatchCourierTask(courierTaskDTO);
     }
 }

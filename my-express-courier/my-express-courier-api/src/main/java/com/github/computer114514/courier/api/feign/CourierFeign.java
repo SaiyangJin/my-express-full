@@ -43,6 +43,7 @@ public interface CourierFeign {
 
     @DeleteMapping("/courier/{id}")
     void deleteCourier(@PathVariable("id") Long id);
+    
 
     // ==================== 快递员任务相关 ====================
 
@@ -65,4 +66,7 @@ public interface CourierFeign {
 
     @PostMapping("/courier/task/dispatch")
     CourierTaskDTO dispatch(@RequestBody DispatchDTO dispatchDTO);
+
+
+
 }

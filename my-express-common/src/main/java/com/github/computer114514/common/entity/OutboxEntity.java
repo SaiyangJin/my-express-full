@@ -56,6 +56,8 @@ public class OutboxEntity {
      */
     private Integer retryCount;
 
+    private LocalDateTime claimedAt;
+
     /**
      * 下一次重试时间
      */

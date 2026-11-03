@@ -4,6 +4,7 @@ spring:
       - optional:nacos:mysql-common-prod.yaml?group=DEFAULT_GROUP&refreshEnabled=true
       - optional:nacos:neo4j-common-prod.yaml?group=DEFAULT_GROUP&refreshEnabled=true
       - optional:nacos:tinyid-common-prod.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:rabbit-common-prod.yaml?group=DEFAULT_GROUP&refreshEnabled=true
   cloud:
     nacos:
       server-addr: nacos:8848 # Nacos Server 地址
