@@ -12,6 +12,7 @@ import com.github.computer114514.base.domain.dto.TruckDTO;
 import com.github.computer114514.base.domain.enums.TruckExceptionEnum;
 import com.github.computer114514.base.domain.enums.TruckStatusEnum;
 import com.github.computer114514.base.service.service.TruckService;
+import com.github.computer114514.common.annoations.ReadOnly;
 import com.github.computer114514.common.constant.RabbitMqConstant;
 import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
@@ -91,6 +92,7 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
     }
 
     @Override
+    @ReadOnly
     public BasePageDTO<TruckDTO> getTruck(BasePageRequestDTO requestDTO) {
         // 1. 构建 MyBatis-Plus 分页对象 (默认按创建时间倒序)
         Page<TruckEntity> page = new Page<>(requestDTO.getPageNum(), requestDTO.getPageSize());
@@ -128,6 +130,7 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
 
     @Override
     @Cacheable(cacheNames = "truck",key="#truckId")
+    @ReadOnly
     public TruckDTO getByTruckId(Long truckId) {
         TruckEntity truckEntity = getById(truckId);
         if (ObjectUtil.isEmpty(truckEntity)) {

@@ -3,6 +3,7 @@ package com.github.computer114514.web.manager.vo.truck;
 import com.baomidou.mybatisplus.annotation.*;
 import com.github.computer114514.base.domain.enums.TruckStatusEnum;
 import com.github.computer114514.base.domain.enums.TruckTypeEnum;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -23,6 +24,7 @@ public class TruckCreateVO {
      */
     @NotBlank(message = "车牌号不能为空")
     @Size(min = 7, max = 20, message = "车牌号长度必须在 7 到 20 个字符之间")
+    @Schema(description = "车牌号",example = "苏F123456")
     private String number;
 
     /**
@@ -30,6 +32,7 @@ public class TruckCreateVO {
      * @NotNull: 不能为 null (注意：对于枚举和基本类型包装类，用 @NotNull 而不是 @NotBlank)
      */
     @NotNull(message = "车辆类型不能为空")
+    @Schema(description = "车辆类型",example = "轻卡")
     private TruckTypeEnum type;
 
     /**
@@ -38,22 +41,25 @@ public class TruckCreateVO {
      */
     @NotNull(message = "最大载重不能为空")
     @Positive(message = "最大载重必须大于 0")
+    @Schema(description = "最大载重",example = "1000000")
     private Integer weight;
 
     /**
      * 所属机构/网点 ID
      */
     @NotNull(message = "所属机构ID不能为空")
+    @Schema(description = "所属机构ID",example = "2068882907082412035")
     private Long organId;
 
     @NotNull(message = "状态不能为空")
-    
+    @Schema(description = "状态",example = "待调度")
     private TruckStatusEnum status;
     /**
      * 车厢体积(立方米)
      */
     @NotNull(message = "车厢体积不能为空")
     @Positive(message = "车厢体积必须大于 0")
+    @Schema(description = "车厢体积",example = "1000000")
     private Integer volume;
 
 

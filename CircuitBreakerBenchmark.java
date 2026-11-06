@@ -34,7 +34,7 @@ import java.util.concurrent.TimeUnit;
  *    熔断被错误关闭，实际上 Redis 还没恢复。
  */
 public class CircuitBreakerBenchmark {
-
+//
     private static final HttpClient CLIENT = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(3))
             .build();
