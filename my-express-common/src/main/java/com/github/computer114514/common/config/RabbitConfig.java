@@ -15,38 +15,14 @@ import org.springframework.retry.support.RetryTemplate;
 // 仅当类路径存在 RabbitMQ 时才装配，避免未引入 amqp 的服务因缺 ConnectionFactory 启动失败
 @ConditionalOnClass(ConnectionFactory.class)
 public class RabbitConfig {
+    //负责把消息 json 和 Bean(如DTO) 转换的转化器
     @Bean
     public MessageConverter Jackson2MessageConverter(){
         return new Jackson2JsonMessageConverter();
     }
-    @Bean
-    public SimpleRabbitListenerContainerFactory rabbitListenerContainerFactory(
-            ConnectionFactory connectionFactory, MessageConverter messageConverter) {
-        SimpleRabbitListenerContainerFactory factory = new SimpleRabbitListenerContainerFactory();
-        factory.setConnectionFactory(connectionFactory);
-        factory.setMessageConverter(messageConverter);
 
-        // 最多重试3次，初始1秒，每次翻倍，最大10秒
-        factory.setRetryTemplate(RetryTemplate.builder()
-                .maxAttempts(3)
-                .exponentialBackoff(1000, 2.0, 10000)
-                .build());
-        return factory;
-    }
-
-//    @Bean
-//    public FanoutExchange cacheRemoveFanout(){
-//        return new FanoutExchange(CAFFEINE_REMOVE_FANOUT);
-//    }
-//    @Bean
-//    public Queue cacheRemoveQueue(){
-//        //开始匿名队列，什么叫匿名队列？就是满足这种，服务启动注册这个节点的queue，链接广播交换机，
-//        return new AnonymousQueue();
-//    }
-//    @Bean
-//    public Binding bind(@Qualifier("cacheRemoveFanout") FanoutExchange  exchange,
-//                        @Qualifier("cacheRemoveQueue") Queue cacheRemoveQueue){
-//        return BindingBuilder.bind(cacheRemoveQueue).to(exchange);
-//    }
+    /**
+     *
+     */
 
 }

@@ -23,6 +23,12 @@ public class RabbitMqConstant {
     public static final String CACHE_REMOVE_FANOUT="caffeine.remove.fanout";
     public static final String CUSTOMIZED_CACHE_REMOVE_FANOUT="customize.cache.remove.fanout";
 
+    /*
+     * 死信队列和死信交换机
+     */
+    public static final String DLX_EXCHANGE="dlx.exchange";
+    public static final String DLQ_COURIER="dlq.courier";
+
 
 
 

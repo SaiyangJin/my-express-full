@@ -50,7 +50,13 @@ public interface TransportFeign {
     void saveTaskWaybillBatch(@RequestBody List<TaskWaybillDTO> list);
 
     @GetMapping("/transport/task-waybill/{taskId}")
-    List<TaskWaybillDTO> getFreightListByTaskId(@PathVariable("taskId") Long taskId);
+    List<TaskWaybillDTO> getFreightListByTaskId(@PathVariable Long taskId);
+
+    /**
+     * 多表联查方法，传入一个taskId，返回taskId对应的运单详情
+     */
+    @GetMapping("/transport/getWaybillList/{taskId}")
+    List<WayBillDTO> getWaybillListByTaskId(@PathVariable Long taskId);
 
     // ==================== 地图服务相关 ====================
 

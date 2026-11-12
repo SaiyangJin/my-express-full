@@ -31,7 +31,7 @@ public class MailingSaveDTO {
     private String senderPhone;
 
     @NotBlank(message = "寄件人地址不能为空")
-    @Schema(description = "寄件人详细地址", example = "江苏省南京市栖霞区仙林大道163号")
+    @Schema(description = "寄件人详细地址", example = "江苏省南京市鼓楼区鼓楼广场")
     private String senderAddress;
 
     @NotBlank(message = "收件人姓名不能为空")
@@ -44,7 +44,7 @@ public class MailingSaveDTO {
     private String receiverPhone;
 
     @NotBlank(message = "收件人地址不能为空")
-    @Schema(description = "收件人详细地址", example = "北京市海淀区中关村大街1号")
+    @Schema(description = "收件人详细地址", example = "北京市东城区解放路1号")
     private String receiverAddress;
 
     @Schema(description = "物品信息（可选）", example = "笔记本电脑一台，含原装充电器")

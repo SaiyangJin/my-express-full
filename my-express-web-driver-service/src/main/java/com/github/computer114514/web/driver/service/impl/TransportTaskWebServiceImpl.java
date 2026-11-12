@@ -116,30 +116,23 @@ public class TransportTaskWebServiceImpl implements TransportTaskService {
         //封裝endOrganVO
 
         //计算耗时
-        long startTime12 = System.currentTimeMillis();
         OrganDTO endOrgan = organFeign.getById(transportTaskDTO.getEndId());
         //計算耗时
-        long endTime12 = System.currentTimeMillis();
-        System.out.println("[organFeign]getById方法查询终点机构信息时间：" + (endTime12 - startTime12) + "ms");
         transportTaskDetailVO.setEndOrganVO(BeanUtil.copyProperties(endOrgan, TransportTaskOrganVO.class));
-        //3,查到货物信息。封装list
 
-        long startTime2 = System.currentTimeMillis();
-        List<TaskWaybillDTO> freightListByTaskId = transportFeign.getFreightListByTaskId(taskId);
-        long endTime2 = System.currentTimeMillis();
-        System.out.println("[transportFeign]getFreightListByTaskId方法查询货物信息时间：" + (endTime2 - startTime2) + "ms");
 
-        //4,根据货物信息，查出运单
+//        //3,查到货物信息。封装list
+//        List<TaskWaybillDTO> freightListByTaskId = transportFeign.getFreightListByTaskId(taskId);
+//
+//        //4,根据货物信息，查出运单
+//        List<Long> waybillIdList = freightListByTaskId.stream().map(TaskWaybillDTO::getWaybillId).toList();
+//        List<WayBillDTO> freightDTOList = transportFeign.getBatch(waybillIdList);
 
-        List<Long> waybillIdList = freightListByTaskId.stream().map(TaskWaybillDTO::getWaybillId).toList();
-        long startTime3 = System.currentTimeMillis();
 
-        List<WayBillDTO> freightDTOList = transportFeign.getBatch(waybillIdList);
-        long endTime3 = System.currentTimeMillis();
-        System.out.println("[transportFeign]transportFeign.getBatch方法查询运单信息时间：" + (endTime3 - startTime3) + "ms");
+        //34调用多表联查方法获取到List<WayBillDTO>
+        List<WayBillDTO> freightDTOList = transportFeign.getWaybillListByTaskId(taskId);
 
         //5,根据运单信息查出订单id，并封装freightVO列表(需要运单id，需要建立起连接，所以需要一个orderId-orderDTO，map助阵)
-
         List<String> orderIdList = freightDTOList.stream().map(WayBillDTO::getOrderId).toList();
 
         long startTime31 = System.currentTimeMillis();

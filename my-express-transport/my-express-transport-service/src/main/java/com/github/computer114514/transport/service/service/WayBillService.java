@@ -34,6 +34,16 @@ public interface WayBillService {
 
     List<WayBillDTO> getBatch(List<Long> waybillIdList);
 
+    /**
+     * 根据任务ID查询运单列表（task_waybill JOIN waybill）。
+     */
+    List<WayBillDTO> getWayBillListByTaskId(Long taskId);
+
     List<WayBillDTO> getWayBillListByIds(List<Long> wayBillIdList);
 
+
+    /**
+     * 运单对应任务id号
+     */
+    String getTaskIdByWaybillId(Long waybillId);
 }

@@ -316,10 +316,26 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
     }
 
     @Override
+    public List<WayBillDTO> getWayBillListByTaskId(Long taskId) {
+        if (ObjectUtil.isEmpty(taskId)) {
+            return ListUtil.empty();
+        }
+        return baseMapper.selectByTaskId(taskId).stream()
+                .map(one -> BeanUtil.copyProperties(one, WayBillDTO.class))
+                .toList();
+    }
+
+    @Override
     public List<WayBillDTO> getWayBillListByIds(List<Long> wayBillIdList) {
         return lambdaQuery().in(WaybillEntity::getId, wayBillIdList).list().stream()
                 .map(one->BeanUtil.copyProperties(one,WayBillDTO.class))
                 .toList();
+    }
+    //多表联查如何实现？（同服务）
+    @Override
+    public String getTaskIdByWaybillId(Long waybillId) {
+        //调用taskwaybillmapper的自定义
+        return "";
     }
 
 

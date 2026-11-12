@@ -27,7 +27,7 @@ import static com.github.computer114514.common.constant.RabbitMqConstant.COURIER
 public class consumeMessageTimer {
     private final OutboxMapper outboxMapper;
     private final RabbitTemplate rabbitTemplate;
-    @Scheduled(fixedDelay = 10000)
+//    @Scheduled(fixedDelay = 10000)
     public void consumeMessageBox() {
         //在众多消息中取出未发送的消息
         List<OutboxEntity> outboxEntities = outboxMapper.selectPending(100);
