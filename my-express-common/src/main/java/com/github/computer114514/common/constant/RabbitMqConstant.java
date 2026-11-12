@@ -24,9 +24,11 @@ public class RabbitMqConstant {
     public static final String CUSTOMIZED_CACHE_REMOVE_FANOUT="customize.cache.remove.fanout";
 
     /*
-     * 死信队列和死信交换机
+     * 死信队列和死信交换机和永久删除队列
      */
     public static final String DLX_EXCHANGE="dlx.exchange";
+
+    public static final String COURIER_DELETE_QUEUE="courier.delete.queue";
     public static final String DLQ_COURIER="dlq.courier";
 
 

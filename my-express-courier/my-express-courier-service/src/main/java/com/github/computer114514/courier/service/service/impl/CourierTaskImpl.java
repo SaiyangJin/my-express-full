@@ -54,7 +54,6 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
 
     @Override
     public void dispatchCourierTask(CourierTaskDTO courierTaskDTO) {
-        int i = 1 / 0;
         //1,先找出在岗的快递员id
         LambdaQueryWrapper<CourierEntity> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(CourierEntity::getCourierOnDutyEnum, CourierOnDutyEnum.ON_DUTY);

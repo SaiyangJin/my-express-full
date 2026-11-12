@@ -66,4 +66,13 @@ public class RabbitMqConfig {
     public Binding courierTaskCreateBinding(){
         return BindingBuilder.bind(courierTaskCreateQueue()).to(courierExchange()).with(COURIER_TASK_CREATE_ROUTE_KEY);
     }
+
+    /**
+     * 永久删除队列
+     */
+    @Bean
+    public Queue courierTaskDeleteQueue(){
+        return QueueBuilder.durable(COURIER_DELETE_QUEUE)
+                .build();
+    }
 }

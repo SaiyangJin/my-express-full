@@ -14,7 +14,6 @@ import org.springframework.context.annotation.ComponentScan;
 })
 @EnableDiscoveryClient
 @SpringBootApplication
-@ComponentScan({"com.github.computer114514.courier", "com.github.computer114514.common"})
 public class CourierApplication {
     public static void main(String[] args) {
         SpringApplication.run(CourierApplication.class,args);
