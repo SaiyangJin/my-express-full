@@ -16,19 +16,36 @@ import com.github.computer114514.organ.service.service.TTCService;
 
 
 public class OrganUtil {
+    /**
+     * 本工具方法用于通过code找到对应的类，是一个典型的静态工厂方法
+     */
     public static IService<? extends BaseNodeEntity> getOrganServiceBean(Integer code){
         OrganTypeEnum byCode = OrganTypeEnum.getByCode(code);
         if(byCode==null){
             return null;
         }
         String value = byCode.getValue();
-        switch (value){
-            case "AGENCY" : return SpringUtil.getBean(AgencyService.class);
-            case "TTC": return SpringUtil.getBean(TTCService.class);
-            case "OTC" : return SpringUtil.getBean(OTCService.class);
-            default: return null;
-        }
-    };
+        //switch 语句，如果jdk小于14就用这个
+//        switch (value){
+//            case "AGENCY" : return SpringUtil.getBean(AgencyService.class);
+//            case "TTC": return SpringUtil.getBean(TTCService.class);
+//            case "OTC" : return SpringUtil.getBean(OTCService.class);
+//            default: return null;
+//        }
+
+        //以下是java14+的switch表达式，与三元表达式类似，表达式都返回一个值
+        return switch (value){
+            case "AGENCY" -> SpringUtil.getBean(AgencyService.class);
+            case "TTC"-> SpringUtil.getBean(TTCService.class);
+            case "OTC"->  SpringUtil.getBean(OTCService.class);
+            default -> null;
+        };
+
+    }
+
+    /**
+     * 本工具方法用于通过 organDTO 中的 name 找到对应的节点实体类
+     */
     public static BaseNodeEntity getSpecificNodeByOrganDTO(OrganDTO organDTO){
         String name = organDTO.getName();
 
@@ -41,7 +58,6 @@ public class OrganUtil {
         }else{
             return null;
         }
-
     }
 
 }

@@ -119,7 +119,7 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
         Page<TransportTaskEntity> transportTaskEntityPage = new Page<>(pageNum, pageSize);
         //分页查询，构建条件
         LambdaQueryWrapper<TransportTaskEntity> transportTaskEntityLambdaQueryWrapper = new LambdaQueryWrapper<>();
-        Long id = holderUtil.get().getId();
+        Long id = holderUtil.getId();
         transportTaskEntityLambdaQueryWrapper.eq(TransportTaskEntity::getDriverId, id);
         switch (driverQueryTypeEnum) {
             case READY ->

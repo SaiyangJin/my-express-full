@@ -9,6 +9,7 @@ import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.organ.api.feign.OrganFeign;
 import com.github.computer114514.organ.domain.dto.OrganDTO;
 import com.github.computer114514.transport.domain.dto.RouteDTO;
+import com.github.computer114514.transport.service.convert.PointConvert;
 import com.github.computer114514.transport.service.entity.route.RouteEntity;
 import com.github.computer114514.transport.service.repository.RouteRepository;
 import com.github.computer114514.transport.service.service.MapService;
@@ -16,6 +17,7 @@ import com.github.computer114514.transport.service.service.RouteService;
 import com.github.computer114514.transport.service.service.WayBillService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.geo.Point;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.geo.GeoJsonLineString;
@@ -38,6 +40,9 @@ public class RouteServiceImpl implements RouteService {
     private MongoTemplate mongoTemplate;
     @Resource
     private MapService mapService;
+    @Autowired
+    private PointConvert pointConvert;
+
     @Override
     public RouteDTO create(RouteDTO routeDTO) {
         //你这可以在前端校验啊，机构问题，如果不是营业部就返回不在营业范围，这是前端干的事情哦，不应该在rabbitmq的接受者干，因为不好返回错误给前端。
@@ -81,12 +86,8 @@ public class RouteServiceImpl implements RouteService {
         log.info("{}到{}的路线规划完毕,订单号{}", startBid, endBid, orderId);
 //          返回规划出来的路线
         RouteDTO routeDTO1 = BeanUtil.copyProperties(routeEntity, RouteDTO.class);
-        routeDTO1.setPointList(routeEntity.getLine().getCoordinates().stream().map(one->{
-            CoordinateDTO pointDTO = new CoordinateDTO();
-            pointDTO.setLongitude(one.getX());
-            pointDTO.setLatitude(one.getY());
-            return pointDTO;
-        }).toList());
+
+        routeDTO1.setPointList(pointConvert.pointListToPoints(points));
         return routeDTO1;
     }
 

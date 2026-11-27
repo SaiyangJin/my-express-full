@@ -4,9 +4,11 @@ import cn.hutool.core.util.ObjectUtil;
 import com.github.computer114514.common.dto.CoordinateDTO;
 
 import com.github.computer114514.scope.domain.dto.OrganScopeDTO;
+import com.github.computer114514.scope.service.convert.ScopeConverter;
 import com.github.computer114514.scope.service.entity.OrganScopeEntity;
 import com.github.computer114514.scope.service.service.OrganScopeService;
 import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.geo.Point;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.geo.GeoJsonPoint;
@@ -19,23 +21,26 @@ import org.springframework.stereotype.Service;
 import java.util.Collections;
 import java.util.List;
 @Service
+@RequiredArgsConstructor
 public class OrganScopeServiceImpl implements OrganScopeService {
 
-    @Resource
-    private MongoTemplate mongoTemplate;
-
+    private final MongoTemplate mongoTemplate;
+    private final ScopeConverter scopeConverter;//迪米特原则催生的中间人，尽量减少直接调用朋友的朋友
 
     @Override
     public OrganScopeDTO getOrganScope(Long id) {
         Query query = new Query(Criteria.where("organId").is(id));
+        //找到机构范围对象
         OrganScopeEntity organScopeEntity = mongoTemplate.findOne(query, OrganScopeEntity.class);
+        //如果机构范围对象为空或者机构范围对象的geoJsonPolygon为空，返回空列表
         if(ObjectUtil.isEmpty(organScopeEntity)||ObjectUtil.isEmpty(organScopeEntity.getGeoJsonPolygon())) {
             return OrganScopeDTO.builder().id(id).coordinateList(Collections.emptyList()).build();
         }
-        List<CoordinateDTO> list = organScopeEntity.getGeoJsonPolygon().getCoordinates().get(0).getCoordinates().stream()
-                .map(one -> CoordinateDTO.builder().longitude(one.getX()).latitude(one.getY()).build()).toList();
 
-        return OrganScopeDTO.builder().id(id).coordinateList(list).build();
+        return OrganScopeDTO.builder()
+                .id(id)
+                .coordinateList(scopeConverter.toCoordinateList(organScopeEntity.getGeoJsonPolygon()))
+                .build();
     }
 
     @Override

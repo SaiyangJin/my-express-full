@@ -66,6 +66,7 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
         save(entity);
     }
 
+    // 同时只有一个线程能修改车辆信息
     @Override
     @CacheEvict(cacheNames = "truck" ,key = "#truckDTO.id")
     public void updateTruck(TruckDTO truckDTO) {

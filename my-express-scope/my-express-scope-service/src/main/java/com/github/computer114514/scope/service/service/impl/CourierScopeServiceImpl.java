@@ -11,10 +11,12 @@ import com.github.computer114514.courier.domain.dto.courier.CourierDTO;
 import com.github.computer114514.scope.domain.dto.CourierScopeDTO;
 import com.github.computer114514.scope.domain.dto.CourierScopeQueryDTO;
 import com.github.computer114514.scope.domain.dto.CourierScopeSaveDTO;
+import com.github.computer114514.scope.service.convert.ScopeConverter;
 import com.github.computer114514.scope.service.entity.CourierScopeEntity;
 import com.github.computer114514.scope.service.repository.CourierScopeRepository;
 import com.github.computer114514.scope.service.service.CourierScopeService;
 import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.geo.Point;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.geo.GeoJsonPolygon;
@@ -34,6 +36,8 @@ public class CourierScopeServiceImpl implements CourierScopeService {
     private MongoTemplate mongoTemplate;
     @Resource
     private CourierScopeRepository courierScopeRepository;
+    @Autowired
+    private ScopeConverter scopeConverter;
 
     @Override
     public void save(CourierScopeSaveDTO courierScopeSaveDTO) {
@@ -90,9 +94,9 @@ public class CourierScopeServiceImpl implements CourierScopeService {
         //2,处理数据到dto
         CourierScopeQueryDTO courierScopeQueryDTO = BeanUtil.copyProperties(courierScopeEntity, CourierScopeQueryDTO.class);
         //3,处理list
-        if(ObjectUtil.isNotEmpty(courierScopeEntity.getGeoJsonPolygon())){
-            List<CoordinateDTO> list = courierScopeEntity.getGeoJsonPolygon().getCoordinates().get(0).getCoordinates().stream()
-                    .map(one -> CoordinateDTO.builder().longitude(one.getX()).latitude(one.getY()).build()).toList();
+        GeoJsonPolygon geoJsonPolygon = courierScopeEntity.getGeoJsonPolygon();
+        if(ObjectUtil.isNotEmpty(geoJsonPolygon)){
+            List<CoordinateDTO> list = scopeConverter.toCoordinateList(geoJsonPolygon);
             courierScopeQueryDTO.setCoordinateList(list);
         }
         return courierScopeQueryDTO;

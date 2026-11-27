@@ -102,7 +102,7 @@ public class TransportTaskWebServiceImpl implements TransportTaskService {
             throw new MyWebException(TransportTaskExceptionEnum.TASK_NOT_FOUND);
         }
         //1.2非自己订单防御
-        if(!transportTaskDTO.getDriverId().equals(holderUtil.get().getId())){
+        if(!transportTaskDTO.getDriverId().equals(holderUtil.getId())){
             throw new MyWebException(TransportTaskExceptionEnum.UNAUTHORIZED);
         }
         TransportTaskDetailVO transportTaskDetailVO = BeanUtil.copyProperties(transportTaskDTO, TransportTaskDetailVO.class);

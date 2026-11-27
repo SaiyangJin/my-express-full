@@ -124,7 +124,7 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
         if(ObjectUtil.equal(courierTaskQueryTypeEnum,CourierTaskQueryTypeEnum.PICKED)){
             courierTaskEntityLambdaQueryWrapper.eq(CourierTaskEntity::getStatus,CourierTaskStatusEnum.COMPLETED);
         }
-        courierTaskEntityLambdaQueryWrapper.eq(CourierTaskEntity::getCourierId,holderUtil.get().getId());
+        courierTaskEntityLambdaQueryWrapper.eq(CourierTaskEntity::getCourierId,holderUtil.getId());
 
         return list(courierTaskEntityLambdaQueryWrapper).stream()
                 .map(one -> BeanUtil.copyProperties(one, CourierTaskDTO.class))
