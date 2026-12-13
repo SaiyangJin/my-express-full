@@ -1,0 +1,23 @@
+# Java / Maven
+**/target/
+**/*.class
+
+# Node / frontend
+**/node_modules/
+**/dist/
+**/unpackage/
+**/.hbuilderx/
+
+# IDE
+**/.idea/
+**/.vscode/
+
+# Logs / local data
+logs/
+backup/
+docker_container_data_export/
+**/*.log
+
+# Env / OS
+.env
+.DS_Store
