@@ -1,0 +1,44 @@
+<view class="container">
+  <!-- Logo / 标题区域 -->
+  <view class="header">
+    <view class="logo-circle">📦</view>
+    <text class="title">民驿快递</text>
+  </view>
+
+  <!-- 表单区域 -->
+  <view class="form">
+    <view class="input-group">
+      <text class="label">账号</text>
+      <view class="input-wrapper">
+        <input
+          class="input"
+          placeholder="请输入账号"
+          placeholder-style="color:#bbb"
+          value="{{account}}"
+          bindinput="onAccountInput"
+        />
+      </view>
+    </view>
+
+    <view class="input-group">
+      <text class="label">密码</text>
+      <view class="input-wrapper">
+        <input
+          class="input"
+          password
+          placeholder="请输入密码"
+          placeholder-style="color:#bbb"
+          value="{{password}}"
+          bindinput="onPasswordInput"
+        />
+      </view>
+    </view>
+
+    <button class="login-btn" bindtap="handleLogin">登 录</button>
+
+    <view class="register">
+      <text class="register-tip">没有账号？</text>
+      <text class="register-text" bindtap="goToRegister">立即注册</text>
+    </view>
+  </view>
+</view>

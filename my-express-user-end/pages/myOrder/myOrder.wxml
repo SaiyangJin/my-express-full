@@ -1,0 +1,121 @@
+<view class="container">
+  <!-- 顶部导航栏 -->
+  <view class="tab-bar">
+    <view 
+      class="tab-item {{currentTab === 0 ? 'active' : ''}}" 
+      bindtap="switchTab" 
+      data-tab="0"
+    >
+      未寄出
+    </view>
+    <view 
+      class="tab-item {{currentTab === 1 ? 'active' : ''}}" 
+      bindtap="switchTab" 
+      data-tab="1"
+    >
+      已寄出
+    </view>
+    <view 
+      class="tab-item {{currentTab === 2 ? 'active' : ''}}" 
+      bindtap="switchTab" 
+      data-tab="2"
+    >
+      已取消
+    </view>
+  </view>
+
+  <!-- 订单列表 -->
+  <scroll-view 
+    class="order-list" 
+    scroll-y 
+    bindscrolltolower="loadMore"
+    refresher-enabled
+    bindrefresherrefresh="onRefresh"
+    refresher-triggered="{{isRefreshing}}"
+  >
+    <view 
+      wx:for="{{orderList}}" 
+      wx:key="id" 
+      class="order-item"
+      bindtap="goToDetail"
+      data-id="{{item.id}}"
+    >
+      <!-- 订单基本信息 -->
+      <view class="order-header">
+        <text class="order-id">订单号：{{item.id}}</text>
+        <text class="order-status">{{item.statusText}}</text>
+      </view>
+
+      <!-- 寄件人信息 -->
+      <view class="address-section">
+        <view class="address-item">
+          <text class="label">寄件人：</text>
+          <text class="name">{{item.senderName}}</text>
+          <text class="phone">{{item.senderPhone}}</text>
+        </view>
+        <view class="address-detail">{{item.senderAddress}}</view>
+      </view>
+
+      <!-- 收件人信息 -->
+      <view class="address-section">
+        <view class="address-item">
+          <text class="label">收件人：</text>
+          <text class="name">{{item.receiverName}}</text>
+          <text class="phone">{{item.receiverPhone}}</text>
+        </view>
+        <view class="address-detail">{{item.receiverAddress}}</view>
+      </view>
+
+      <!-- 物品信息 -->
+      <view class="item-info">
+        <text class="label">物品：</text>
+        <text>{{item.itemInfo}}</text>
+      </view>
+
+      <!-- 操作按钮区域 -->
+      <view class="action-buttons" catchtap="stopPropagation">
+        <!-- 未寄出：取消订单 -->
+        <block wx:if="{{currentTab === 0}}">
+          <button 
+            class="btn btn-cancel" 
+            catchtap="cancelOrder"
+            data-id="{{item.id}}"
+          >
+            取消订单
+          </button>
+        </block>
+
+        <!-- 已寄出：取消订单 + 查看物流 -->
+        <block wx:if="{{currentTab === 1}}">
+          <button 
+            class="btn btn-cancel" 
+            catchtap="cancelOrder"
+            data-id="{{item.id}}"
+          >
+            取消订单
+          </button>
+          <button 
+            class="btn btn-logistics" 
+            catchtap="viewLogistics"
+            data-id="{{item.id}}"
+          >
+            查看物流
+          </button>
+        </block>
+
+        <!-- 已取消：无按钮 -->
+      </view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading-status" wx:if="{{isLoading}}">
+      <text>加载中...</text>
+    </view>
+    <view class="loading-status" wx:if="{{!hasMore && orderList.length > 0}}">
+      <text>没有更多了</text>
+    </view>
+    <view class="empty-status" wx:if="{{!isLoading && orderList.length === 0}}">
+      <text>暂无订单</text>
+    </view>
+  </scroll-view>
+</view>

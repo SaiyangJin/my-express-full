@@ -1,0 +1,23 @@
+<view class="container">
+
+<view class="header">
+  <text class="title">民驿快递</text>
+  <text class="user">你好，{{userName}}</text>
+</view>
+
+<view class="content">
+  <view class="card" bindtap="goToForm">
+    <view class="card-icon">📦</view>
+    <view><view class="card-title">我要寄快递</view>
+    <view class="card-desc">填写寄件信息，快速下单</view></view>
+  </view>
+  
+  <view class="card" bindtap="viewHistory">
+    <view class="card-icon">📜</view>
+   <view> <view class="card-title">寄件记录</view>
+    <view class="card-desc">查看历史订单</view></view>
+  </view>
+  
+  <button class="logout-btn" bindtap="handleLogout">退出登录</button>
+</view>
+</view>
