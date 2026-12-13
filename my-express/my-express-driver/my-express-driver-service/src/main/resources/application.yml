@@ -1,0 +1,19 @@
+server:
+  port: 8094
+spring:
+  cloud:
+    nacos:
+      username: nacos
+      password: nacos
+  config:
+    import:
+      - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:mybatis-plus-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:jwt-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+  profiles:
+    active: local
+  application:
+    name: driver-service
+  devtools:
+    restart:
+      enabled: false

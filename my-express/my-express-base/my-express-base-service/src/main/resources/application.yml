@@ -1,0 +1,19 @@
+server:
+  port: 8107
+spring:
+  cloud:
+    nacos:
+      username: nacos
+      password: nacos
+  config:
+    import:
+      - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:mybatis-plus-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+  profiles:
+    active: local
+  application:
+    name: base-service
+
+logging:
+  level:
+    com.github.computer114514: DEBUG

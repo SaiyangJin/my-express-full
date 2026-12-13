@@ -1,0 +1,15 @@
+server:
+  port: 8092
+spring:
+  config:
+    import:
+      - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:mybatis-plus-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+  profiles:
+    active: local
+  cloud:
+    nacos:
+      username: nacos
+      password: nacos
+  application:
+    name: carriage-service

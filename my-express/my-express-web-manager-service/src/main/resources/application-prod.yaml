@@ -1,0 +1,4 @@
+spring:
+  cloud:
+    nacos:
+      server-addr: nacos:8848 # Nacos Server 地址

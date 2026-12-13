@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.github.computer114514</groupId>
+    <artifactId>my-express</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <modules>
+        <module>my-express-web-manager-service</module>
+        <module>my-express-common</module>
+        <module>my-express-web-user-service</module>
+        <module>my-express-courier/my-express-courier-api</module>
+        <module>my-express-courier/my-express-courier-service</module>
+        <module>my-express-courier/my-express-courier-domain</module>
+        <module>my-express-organ/my-express-organ-api</module>
+        <module>my-express-organ/my-express-organ-domain</module>
+        <module>my-express-organ/my-express-organ-service</module>
+        <module>my-express-web-courier-service</module>
+        <module>my-express-user/my-express-user-api</module>
+        <module>my-express-user/my-express-user-domain</module>
+        <module>my-express-user/my-express-user-service</module>
+        <module>my-express-oms/my-express-oms-api</module>
+        <module>my-express-oms/my-express-oms-domain</module>
+        <module>my-express-oms/my-express-oms-service</module>
+        <module>my-express-scope/my-express-scope-api</module>
+        <module>my-express-scope/my-express-scope-service</module>
+        <module>my-express-scope/my-express-scope-domain</module>
+        <module>my-express-bootstrap</module>
+        <module>my-express-transport/my-express-transport-api</module>
+        <module>my-express-transport/my-express-transport-service</module>
+        <module>my-express-transport/my-express-transport-domain</module>
+        <module>my-express-web-driver-service</module>
+        <module>my-express-driver/my-express-driver-api</module>
+        <module>my-express-driver/my-express-driver-service</module>
+        <module>my-express-driver/my-express-driver-domain</module>
+        <module>my-express-base/my-express-base-api</module>
+        <module>my-express-base/my-express-base-domain</module>
+        <module>my-express-base/my-express-base-service</module>
+        <module>my-express-dispatch/my-express-dispatch-service</module>
+        <module>my-express-carriage/my-express-carriage-api</module>
+        <module>my-express-carriage/my-express-carriage-domain</module>
+        <module>my-express-carriage/my-express-carriage-service</module>
+        <module>my-express-gateway</module>
+        <module>my-express-dispatch/my-express-dispatch-domain</module>
+        <module>my-express-admin/my-express-admin-domain</module>
+        <module>my-express-admin/my-express-admin-service</module>
+        <module>my-express-admin/my-express-admin-api</module>
+<!--        tinyid模块-->
+        <module>tinyId/tinyid-client</module>
+        <module>tinyId/tinyid-base</module>
+        <module>tinyId/tinyid-server</module>
+
+    </modules>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath />
+    </parent>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <version-mysql>8.4.0</version-mysql>
+        <version-lombok>1.18.42</version-lombok>
+        <version-jjwt>0.12.6</version-jjwt>
+        <version-mybatis-plus>3.5.12</version-mybatis-plus>
+        <version-hutool>5.8.39</version-hutool>
+        <version-slf4j>2.0.17</version-slf4j>
+        <version-aliyun-oss>3.17.4</version-aliyun-oss>
+        <version-nacos-config>2023.0.1.0</version-nacos-config>
+        <version-spring-cloud>2023.0.1</version-spring-cloud>
+        <version-feign-okhttp>13.5</version-feign-okhttp>
+        <version-spring-cloud-loadbalancer>4.1.2</version-spring-cloud-loadbalancer>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <!-- runtime 作用域即可，不需要参与编译 -->
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-all</artifactId>
+            <version>${version-hutool}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${version-slf4j}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${version-lombok}</version>
+        </dependency>
+
+
+    </dependencies>
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.mysql</groupId>
+                <artifactId>mysql-connector-j</artifactId>
+                <version>${version-mysql}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${version-spring-cloud}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!--  seata,nacos等等版本不用指定了          -->
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>${version-nacos-config}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!--        jjwt三兄弟-->
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-api</artifactId>
+                <version>${version-jjwt}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-impl</artifactId>
+                <version>${version-jjwt}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-jackson</artifactId>
+                <version>${version-jjwt}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+                <version>${version-mybatis-plus}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.aliyun.oss</groupId>
+                <artifactId>aliyun-sdk-oss</artifactId>
+                <version>${version-aliyun-oss}</version> <!-- 请检查阿里云官网获取最新兼容版本 -->
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+                <version>${version-nacos-config}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.openfeign</groupId>
+                <artifactId>feign-okhttp</artifactId>
+                <version>${version-feign-okhttp}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+                <version>${version-spring-cloud-loadbalancer}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <!-- 显式声明 Lombok 注解处理器路径：
+                     maven-compiler-plugin 3.13.0 起不再自动从 classpath 发现注解处理器，
+                     否则命令行 mvn 编译/打包会因 Lombok 未织入而报大量“找不到符号”(getter/setter/log)。
+                     IDE(IntelliJ) 自带 Lombok 插件不受影响，但 CLI 构建必须显式配置。 -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <configuration>
+                        <annotationProcessorPaths>
+                            <path>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                                <version>${version-lombok}</version>
+                            </path>
+                        </annotationProcessorPaths>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+</project>

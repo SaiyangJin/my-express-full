@@ -1,0 +1,7 @@
+spring:
+  config:
+    import:
+      - optional:nacos:redis-common-prod.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+  cloud:
+    nacos:
+      server-addr: nacos:8848 # Nacos Server 地址

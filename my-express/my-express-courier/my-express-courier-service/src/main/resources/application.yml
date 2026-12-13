@@ -1,0 +1,17 @@
+server:
+  port: 8093
+spring:
+  config:
+    import:
+      - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:mybatis-plus-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:jwt-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+  profiles:
+    active: local
+  application:
+    name: courier-service
+  cloud:
+    nacos:
+      username: nacos
+      password: nacos
+

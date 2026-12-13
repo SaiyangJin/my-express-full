@@ -1,0 +1,21 @@
+server:
+  port: 8103
+spring:
+  cloud:
+    nacos:
+      username: nacos
+      password: nacos
+  rabbitmq:
+    username: computer114514
+    password: 123456
+  config:
+    import:
+      - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:mybatis-plus-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:jwt-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:oss-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:knife4j-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+  application:
+    name: user-web-service
+  profiles:
+    active: local

@@ -1,0 +1,19 @@
+server:
+  port: 8102
+spring:
+  cloud:
+    nacos:
+      username: nacos
+      password: nacos
+  rabbitmq:
+    username: computer114514
+    password: 123456
+  config:
+    import:
+      - optional:nacos:jwt-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:mybatis-plus-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+  application:
+    name: manager-web-service
+  profiles:
+    active: local

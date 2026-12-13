@@ -1,0 +1,15 @@
+server:
+  port: 8101
+spring:
+  cloud:
+    nacos:
+      username: nacos
+      password: nacos
+  config:
+    import:
+      - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:jwt-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+  application:
+    name: driver-web-service
+  profiles:
+    active: local

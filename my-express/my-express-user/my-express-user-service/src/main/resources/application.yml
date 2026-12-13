@@ -1,0 +1,20 @@
+server:
+  port: 8099
+spring:
+  cloud:
+    nacos:
+      username: nacos
+      password: nacos
+  config:
+    import:
+      - optional:nacos:feign-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:mybatis-plus-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - optional:nacos:jwt-common.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+  application:
+    name: user-service
+  profiles:
+    active: local
+  rabbitmq:
+    host: localhost
+    username: computer114514
+    password: 123456
