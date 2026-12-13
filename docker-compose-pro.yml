@@ -1,0 +1,845 @@
+x-common-env: &common-env
+  SPRING_PROFILES_ACTIVE: prod
+  SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+  SPRING_DATASOURCE_URL: jdbc:mysql://mysql-router:6446/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8
+  APP_DATASOURCE_WRITE_URL: jdbc:mysql://mysql-router:6446/my-express-user?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false
+  APP_DATASOURCE_READ_URL: jdbc:mysql://mysql-router:6447/my-express-user?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false
+  JAVA_OPTS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+
+
+services:
+  #=========================================前端设施======================================
+  my-express-manager-end:
+    build:
+      context: .
+      dockerfile: my-express-manager-end/Dockerfile
+    container_name: my-express-manager-end
+    ports:
+      - "80:80"
+    networks:
+      - my-express
+    restart: unless-stopped
+
+  # ============ API 网关 ============
+  my-express-gateway:
+    build:
+      context: .
+      dockerfile: my-express/Dockerfile          # ✅ 统一指定 Dockerfile
+      args:
+        MODULE: my-express/my-express-gateway
+    ports:
+      - "8080:8080"
+      # - "28080:5005"                           # ⚠️ 本地测试时取消注释
+    environment:
+      <<: *common-env
+      # JAVA_OPTS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"  # ⚠️ 本地测试时取消注释
+      LOGGING_LEVEL_REACTOR_NETTY_HTTP_SERVER_ACCESSLOG: INFO
+      SPRING_CLOUD_GATEWAY_HTTPSERVER_WIRETAP: true
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 512m
+
+  # ============ 运费计价 ============
+  my-express-carriage:
+    build:
+      context: .
+      dockerfile: my-express/Dockerfile          
+      args:
+        MODULE: my-express-carriage/my-express-carriage-service
+    ports:
+      - "8092:8092"
+    environment:
+      <<: *common-env
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+      mysql-router:
+        condition: service_started
+    restart: unless-stopped
+    mem_limit: 512m
+
+  # ============ 快递员服务 ============
+  my-express-courier:
+    build:
+      context: .
+      dockerfile: my-express/Dockerfile          
+      args:
+        MODULE: my-express-courier/my-express-courier-service
+    ports:
+      - "8093:8093"
+    environment:
+      <<: *common-env
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+      mysql-router:
+        condition: service_started
+    restart: unless-stopped
+    mem_limit: 512m
+
+  # ============ 司机服务（含Seata、TinyID） ============
+  my-express-driver:
+    build:
+      context: .
+      dockerfile: my-express/Dockerfile          
+      args:
+        MODULE: my-express-driver/my-express-driver-service
+    ports:
+      - "8094:8094"
+    environment:
+      <<: *common-env
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+      mysql-router:
+        condition: service_started
+    restart: unless-stopped
+    mem_limit: 512m
+
+  # ============ 订单服务（含TinyID） ============
+  my-express-oms:
+    build:
+      context: .
+      dockerfile: my-express/Dockerfile          
+      args:
+        MODULE: my-express-oms/my-express-oms-service
+    ports:
+      - "8095:8095"
+    environment:
+      <<: *common-env
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+      mysql-router:
+        condition: service_started
+    restart: unless-stopped
+    mem_limit: 512m
+
+  # ============ 网点机构 ============
+  my-express-organ:
+    build:
+      context: .
+      dockerfile: my-express/Dockerfile          
+      args:
+        MODULE: my-express/my-express-organ/my-express-organ-service
+    ports:
+      - "8096:8096"
+      - "28096:5005"                             # ⚠️ 当前已暴露调试端口，生产请删除此行
+    environment:
+      <<: *common-env
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+      mysql-router:
+        condition: service_started
+      tinyid:
+        condition: service_started
+    restart: unless-stopped
+    mem_limit: 512m
+
+  # ============ 区域服务范围 ============
+  my-express-scope:
+    build:
+      context: .
+      dockerfile: my-express/Dockerfile          
+      args:
+        MODULE: my-express-scope/my-express-scope-service
+    ports:
+      - "8097:8097"
+    environment:
+      <<: *common-env
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 384m
+
+  # ============ 运输服务 ============
+  my-express-transport:
+    build:
+      context: .
+      dockerfile: my-express/Dockerfile          
+      args:
+        MODULE: my-express-transport/my-express-transport-service
+    ports:
+      - "8098:8098"
+    environment:
+      <<: *common-env
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+      mysql-router:
+        condition: service_started
+      tinyid:
+        condition: service_started
+    restart: unless-stopped
+    mem_limit: 512m
+
+  # ============ 用户服务 ============
+  my-express-user:
+    build:
+      context: .
+      dockerfile: my-express/Dockerfile          
+      args:
+        MODULE: my-express-user/my-express-user-service
+    ports:
+      - "8099:8099"
+    environment:
+      <<: *common-env
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+      mysql-router:
+        condition: service_started
+    restart: unless-stopped
+    mem_limit: 512m
+
+  # ============ BFF：快递员端 ============
+  my-express-web-courier-service:
+    build:
+      context: .
+      dockerfile: my-express/Dockerfile          
+      args:
+        MODULE: my-express-web-courier-service
+    ports:
+      - "8100:8100"
+    environment:
+      <<: *common-env
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 384m
+
+  # ============ BFF：司机端 ============
+  my-express-web-driver-service:
+    build:
+      context: .
+      dockerfile: my-express/Dockerfile          
+      args:
+        MODULE: my-express-web-driver-service
+    ports:
+      - "8101:8101"
+    environment:
+      <<: *common-env
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 384m
+
+  # ============ BFF：管理端 ============
+  my-express-web-manager-service:
+    build:
+      context: .
+      dockerfile: my-express/Dockerfile          
+      args:
+        MODULE: my-express-web-manager-service
+    ports:
+      - "8102:8102"
+      - "28102:5005"                             # ⚠️ 当前已暴露调试端口，生产请删除此行
+    environment:
+      <<: *common-env
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 384m
+
+  # ============ BFF：用户端 ============
+  my-express-web-user-service:
+    build:
+      context: .
+      dockerfile: my-express/Dockerfile          
+      args:
+        MODULE: my-express-web-user-service
+    ports:
+      - "8103:8103"
+    environment:
+      <<: *common-env
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 384m
+
+  # ============ 调度服务（XXL-JOB执行器） ============
+  my-express-dispatch:
+    build:
+      context: .
+      dockerfile: my-express/Dockerfile          
+      args:
+        MODULE: my-express-dispatch/my-express-dispatch-service
+    ports:
+      - "8104:8104"
+      - "9998:9998"                              # XXL-JOB 执行器通讯端口
+    environment:
+      <<: *common-env
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 512m
+
+  # ============ 后台管理 ============
+  my-express-admin:
+    build:
+      context: .
+      dockerfile: my-express/Dockerfile          
+      args:
+        MODULE: my-express-admin/my-express-admin-service
+    ports:
+      - "8105:8105"
+    environment:
+      <<: *common-env
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 512m
+
+  # ============ 基础服务（含Seata） ============
+  my-express-base:
+    build:
+      context: .
+      dockerfile: my-express/Dockerfile          
+      args:
+        MODULE: my-express/my-express-base/my-express-base-service
+    ports:
+      - "8107:8107"
+    environment:
+      <<: *common-env
+    networks:
+      - my-express
+    depends_on:
+      nacos:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 512m
+
+  # =============================== 基础设施 ===============================
+
+  # 集群节点 MySQL 1
+  mysql-gr-1:
+    image: mysql:8.4.7
+    container_name: mysql-gr-1
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_HOST: "%"
+    ports:
+      - "3310:3306"
+    volumes:
+      - gr1-data:/var/lib/mysql
+    networks:
+      - my-express
+    mem_limit: 768m
+    command:
+      - --server-id=101
+      - --gtid-mode=ON
+      - --enforce-gtid-consistency=ON
+      - --binlog-format=ROW
+      - --binlog-checksum=NONE
+      - --log-bin=binlog
+      - --log-replica-updates=ON
+      - --plugin-load-add=group_replication.so
+      - --loose-group-replication-group-name=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
+      - --loose-group-replication-single-primary-mode=ON
+      - --loose-group-replication-local-address=mysql-gr-1:33061
+#      - --loose-group-replication-group-seeds=mysql-gr-1:33061,mysql-gr-2:33061,mysql-gr-3:33061
+      - --loose-group-replication-group-seeds=mysql-gr-1:33061,mysql-gr-2:33061,mysql-gr-3:33061
+      - --loose-group-replication-start-on-boot=ON
+      - --loose-group-replication-bootstrap-group=OFF
+      - --loose-group-replication-recovery-get-public-key=ON
+      - --loose-group-replication-recovery-user=repl
+      - --loose-group-replication-recovery-password=repl
+      - --innodb-buffer-pool-size=64M
+      - --default-time-zone=+08:00
+
+  # 集群节点 MySQL 2
+  mysql-gr-2:
+    image: mysql:8.4.7
+    container_name: mysql-gr-2
+    restart: unless-stopped
+    depends_on:
+      mysql-gr-bootstrap:
+        condition: service_completed_successfully
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_HOST: "%"
+    ports:
+      - "3311:3306"
+    volumes:
+      - gr2-data:/var/lib/mysql
+    networks:
+      - my-express
+    mem_limit: 768m
+    command:
+      - --server-id=102
+      - --gtid-mode=ON
+      - --enforce-gtid-consistency=ON
+      - --binlog-format=ROW
+      - --binlog-checksum=NONE
+      - --log-bin=binlog
+      - --log-replica-updates=ON
+      - --plugin-load-add=group_replication.so
+      - --loose-group-replication-group-name=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
+      - --loose-group-replication-single-primary-mode=ON
+      - --loose-group-replication-local-address=mysql-gr-2:33061
+#      - --loose-group-replication-group-seeds=mysql-gr-1:33061,mysql-gr-2:33061,mysql-gr-3:33061
+      - --loose-group-replication-group-seeds=mysql-gr-1:33061,mysql-gr-2:33061,mysql-gr-3:33061
+      - --loose-group-replication-start-on-boot=ON
+      - --loose-group-replication-bootstrap-group=OFF
+      - --loose-group-replication-recovery-get-public-key=ON
+      - --loose-group-replication-recovery-user=repl
+      - --loose-group-replication-recovery-password=repl
+      - --innodb-buffer-pool-size=64M
+      - --default-time-zone=+08:00
+
+  # 集群节点 MySQL 3
+  mysql-gr-3:
+    image: mysql:8.4.7
+    container_name: mysql-gr-3
+    restart: unless-stopped
+    depends_on:
+      mysql-gr-bootstrap:
+        condition: service_completed_successfully
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_HOST: "%"
+    ports:
+      - "3312:3306"
+    volumes:
+      - gr3-data:/var/lib/mysql
+    networks:
+      - my-express
+    mem_limit: 768m
+    command:
+      - --server-id=103
+      - --gtid-mode=ON
+      - --enforce-gtid-consistency=ON
+      - --binlog-format=ROW
+      - --binlog-checksum=NONE
+      - --log-bin=binlog
+      - --log-replica-updates=ON
+      - --plugin-load-add=group_replication.so
+      - --loose-group-replication-group-name=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
+      - --loose-group-replication-single-primary-mode=ON
+      - --loose-group-replication-local-address=mysql-gr-3:33061
+      - --loose-group-replication-group-seeds=mysql-gr-1:33061,mysql-gr-2:33061,mysql-gr-3:33061
+      - --loose-group-replication-start-on-boot=ON
+      - --loose-group-replication-bootstrap-group=OFF
+      - --loose-group-replication-recovery-get-public-key=ON
+      - --loose-group-replication-recovery-user=repl
+      - --loose-group-replication-recovery-password=repl
+      - --innodb-buffer-pool-size=64M
+      - --default-time-zone=+08:00
+
+  # GR 首次初始化：只对 gr1 做 bootstrap + 导入 dump
+  mysql-gr-bootstrap:
+    image: mysql:8.4.7
+    container_name: mysql-gr-bootstrap
+    restart: "no"
+    depends_on:
+      mysql-gr-1:
+        condition: service_started
+    volumes:
+      - ./docker/mysql/init:/init:ro
+      - ./docker/mysql/gr-bootstrap.sh:/gr-bootstrap.sh:ro
+    entrypoint: ["/bin/bash", "/gr-bootstrap.sh"]
+    networks:
+      - my-express
+    mem_limit: 128m
+
+  # MySQL 路由器，决策路由到哪个 gr 节点上
+
+  mysql-router:
+    image: container-registry.oracle.com/mysql/community-router:8.4.7
+    container_name: mysql-router
+    restart: unless-stopped
+    depends_on:
+      mysql-gr-bootstrap:
+        condition: service_completed_successfully
+    environment:
+      MYSQL_HOST: mysql-gr-1
+      MYSQL_PORT: "3306"
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root
+    ports:
+      - "6446:6446"
+      - "6447:6447"
+    networks:
+      - my-express
+    mem_limit: 768m
+
+  # MySQL 监控Exporter 1
+  mysqld-exporter-1:
+    image: docker.xuanyuan.run/prom/mysqld-exporter:v0.15.1
+    container_name: mysqld-exporter-1
+    restart: unless-stopped
+    volumes:
+      - ./docker/mysql-exporter/mysqld-exporter-1.my.cnf:/etc/mysqld_exporter/my.cnf:ro
+    networks:
+      - my-express
+    command:
+      - --config.my-cnf=/etc/mysqld_exporter/my.cnf
+      - --collect.global_status
+      - --collect.global_variables
+      - --collect.info_schema.processlist
+      - --collect.perf_schema.replication_group_members
+      - --collect.perf_schema.replication_group_member_stats
+      - --collect.slave_status
+
+
+  # MySQL 监控Exporter 2
+  mysqld-exporter-2:
+    image: docker.xuanyuan.run/prom/mysqld-exporter:v0.15.1
+    container_name: mysqld-exporter-2
+    restart: unless-stopped
+    volumes:
+      - ./docker/mysql-exporter/mysqld-exporter-2.my.cnf:/etc/mysqld_exporter/my.cnf:ro
+    networks:
+      - my-express
+    command:
+      - --config.my-cnf=/etc/mysqld_exporter/my.cnf
+      - --collect.global_status
+      - --collect.global_variables
+      - --collect.info_schema.processlist
+      - --collect.perf_schema.replication_group_members
+      - --collect.perf_schema.replication_group_member_stats
+      - --collect.slave_status
+
+  # MySQL 监控Exporter 3
+  mysqld-exporter-3:
+    image: docker.xuanyuan.run/prom/mysqld-exporter:v0.15.1
+    container_name: mysqld-exporter-3
+    restart: unless-stopped
+    volumes:
+      - ./docker/mysql-exporter/mysqld-exporter-3.my.cnf:/etc/mysqld_exporter/my.cnf:ro
+    networks:
+      - my-express
+    command:
+      - --config.my-cnf=/etc/mysqld_exporter/my.cnf
+      - --collect.global_status
+      - --collect.global_variables
+      - --collect.info_schema.processlist
+      - --collect.perf_schema.replication_group_members
+      - --collect.perf_schema.replication_group_member_stats
+      - --collect.slave_status
+
+  #数据处理的大脑
+  prometheus:
+    image: docker.xuanyuan.run/prom/prometheus:v2.54.1
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks:
+      - my-express
+
+  #监控可视化程序
+  grafana:
+    image: docker.xuanyuan.run/grafana/grafana:11.3.0
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+    networks:
+      - my-express
+
+  mongodb:
+    image: docker.xuanyuan.run/mongodb/mongodb-community-server:8.3.4-ubi9-20260722T064523Z
+    container_name: my-express-mongodb
+    volumes:
+      - mongodb-data:/data/db
+      - ./docker/mongo/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - my-express
+    ports:
+      - "27017:27017"
+    restart: unless-stopped
+    mem_limit: 768m
+
+  redis-1:
+    image: docker.xuanyuan.run/library/redis:7.4
+    container_name: my-express-redis-1
+    volumes:
+      - redis-replica-data-1:/data
+    command: redis-server --requirepass 123456 --appendonly yes --masterauth 123456 --enable-debug-command yes
+    networks:
+      - my-express
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+    mem_limit: 256m
+
+
+  redis-2:
+    image: docker.xuanyuan.run/library/redis:7.4
+    container_name: my-express-redis-2
+    volumes:
+      - redis-replica-data-2:/data
+    command: >
+      redis-server
+      --requirepass 123456
+      --masterauth 123456
+      --appendonly yes
+      --enable-debug-command yes
+#      --replicaof redis-1 6379
+#      关键，指定这是redis的复制品
+    networks:
+      - my-express
+    ports:
+      - "6380:6379"
+    restart: unless-stopped
+    mem_limit: 256m
+
+  #RedisSentinel哨兵,用于决策使用哪个redis节点，如redis-1, redis-2
+  redis-sentinel-1:
+    image: docker.xuanyuan.run/library/redis:7.4
+    container_name: my-express-redis-sentinel-1
+    volumes:
+      - ./docker/redis/sentinel/sentinel1:/etc/redis:ro
+      - sentinel-data-1:/data
+    networks:
+      - my-express
+    command: redis-sentinel /etc/redis/sentinel.conf
+    restart: unless-stopped
+    mem_limit: 256m
+    ports:
+      - "26379:26379"
+
+
+  redis-sentinel-2:
+    image: docker.xuanyuan.run/library/redis:7.4
+    container_name: my-express-redis-sentinel-2
+    volumes:
+      - ./docker/redis/sentinel/sentinel2:/etc/redis:ro
+      - sentinel-data-2:/data
+    networks:
+      - my-express
+    command: redis-sentinel /etc/redis/sentinel.conf
+    restart: unless-stopped
+    mem_limit: 256m
+    ports:
+      - "26380:26380"
+
+
+  redis-sentinel-3:
+    image: docker.xuanyuan.run/library/redis:7.4
+    container_name: my-express-redis-sentinel-3
+    volumes:
+      - ./docker/redis/sentinel/sentinel3:/etc/redis:ro
+      - sentinel-data-3:/data
+    networks:
+      - my-express
+    command: redis-sentinel /etc/redis/sentinel.conf
+    restart: unless-stopped
+    mem_limit: 256m
+    ports:
+      - "26381:26381"
+
+
+  rabbitmq:
+    image: docker.xuanyuan.run/library/rabbitmq:4.3.2-management
+    container_name: my-express-rabbitmq
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: computer114514
+      RABBITMQ_DEFAULT_PASS: 123456
+    networks:
+      - my-express
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    restart: unless-stopped
+    mem_limit: 512m
+
+  xxl-job-admin:
+    image: docker.xuanyuan.run/xuxueli/xxl-job-admin:2.2.0
+    container_name: my-express-xxljob
+    depends_on:
+      mysql-router:
+        condition: service_started
+    environment:
+      PARAMS: "--spring.datasource.url=jdbc:mysql://mysql-router:6446/xxl_job?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai --spring.datasource.username=root --spring.datasource.password=root --spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver"
+      XXL_JOB_ACCESSTOKEN: "this-is-my-xxl-job-access-token"
+      _JAVA_OPTIONS: "-Xmx256m"
+    networks:
+      - my-express
+    ports:
+      - "8081:8080"
+    restart: unless-stopped
+    mem_limit: 512m
+
+  neo4j-init:
+    image: docker.xuanyuan.run/library/neo4j:2026.05.0-community
+    container_name: my-express-neo4j-init
+    restart: "no"
+    volumes:
+      - neo4j-data:/data
+      - ./docker/neo4j/init:/init:ro
+    entrypoint: ["/bin/bash", "/init/load.sh"]
+    networks:
+      - my-express
+    mem_limit: 256m
+
+  neo4j:
+    image: docker.xuanyuan.run/library/neo4j:2026.05.0-community
+    container_name: my-express-neo4j
+    depends_on:
+      neo4j-init:
+        condition: service_completed_successfully
+    environment:
+      NEO4J_AUTH: neo4j/neo4j114514
+      NEO4J_dbms_memory_heap_max__size: 512m
+      NEO4J_dbms_memory_pagecache_size: 256m
+    networks:
+      - my-express
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4j-data:/data
+      - neo4j-logs:/logs
+    restart: unless-stopped
+    mem_limit: 1280m
+
+  tinyid:
+    build:
+      context: .
+      dockerfile: my-express/Dockerfile.jdk8               # ✅ TinyID 使用独立的 JDK8 Dockerfile
+    depends_on:
+      mysql-router:
+        condition: service_started
+    ports:
+      - "9999:9999"
+    environment:
+      DATASOURCE_TINYID_PRIMARY_URL: jdbc:mysql://mysql-router:6446/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8
+      _JAVA_OPTIONS: "-Xmx128m"
+    networks:
+      - my-express
+    restart: unless-stopped
+    mem_limit: 512m
+
+  nacos-init:
+    image: docker.xuanyuan.run/library/busybox:latest
+    container_name: my-express-nacos-init
+    restart: "no"
+    volumes:
+      - nacos-data:/data
+      - ./docker/nacos:/init:ro
+    entrypoint: ["sh", "-c", "if [ ! -f /data/.nacos_initialized ]; then tar xzf /init/nacos-data.tar.gz -C /data; touch /data/.nacos_initialized; fi"]
+    networks:
+      - my-express
+    mem_limit: 128m
+
+  nacos:
+    image: docker.xuanyuan.run/nacos/nacos-server:v2.5.3
+    container_name: my-express-nacos
+    depends_on:
+      nacos-init:
+        condition: service_completed_successfully
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+      - "9849:9849"
+    volumes:
+      - nacos-logs:/home/nacos/logs
+      - nacos-data:/home/nacos/data
+      - ./docker/nacos/application.properties:/home/nacos/conf/application.properties:ro
+    environment:
+      MODE: "standalone"
+      JVM_XMS: 256m
+      JVM_XMX: 256m
+      JVM_XMN: 128m
+    networks:
+      - my-express
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8848/nacos/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 240s
+    restart: unless-stopped
+    mem_limit: 768m
+
+  seata:
+    image: docker.xuanyuan.run/seataio/seata-server:2.0.0
+    container_name: my-express-seata
+    ports:
+      - "18091:8091"
+      - "7091:7091"
+    volumes:
+      - ./docker/seata/application.yml:/seata-server/resources/application.yml:ro
+      - seata-store:/root/logs/seata/store
+    environment:
+      _JAVA_OPTIONS: "-Xmx256m"
+    networks:
+      - my-express
+    restart: unless-stopped
+    mem_limit: 512m
+
+
+networks:
+  my-express:
+    name: my-express
+
+volumes:
+  redis-replica-data-1:
+  redis-replica-data-2:
+  mongodb-data:
+  neo4j-data:
+  neo4j-logs:
+  rabbitmq-data:
+  nacos-data:
+  nacos-logs:
+  seata-store:
+  sentinel-data-1:
+  sentinel-data-2:
+  sentinel-data-3:
+  gr1-data:
+  gr2-data:
+  gr3-data:
+  prometheus-data:
+  grafana-data:

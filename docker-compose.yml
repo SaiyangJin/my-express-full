@@ -1,6 +1,9 @@
 x-common-env: &common-env
   SPRING_PROFILES_ACTIVE: prod
   SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+  SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8
+  APP_DATASOURCE_WRITE_URL: jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false
+  APP_DATASOURCE_READ_URL: jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false
   JAVA_OPTS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
 
 
@@ -348,13 +351,15 @@ services:
 
   # =============================== 基础设施 ===============================
 
+  # 单节点 MySQL
   mysql:
     image: docker.xuanyuan.run/library/mysql:8.4.7
     container_name: my-express-mysql
     environment:
       MYSQL_ROOT_PASSWORD: root
     volumes:
-      - C:\Users\30580\Desktop\重要资料\db_backup\my-express-docker\mysql:/var/lib/mysql
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
     networks:
       - my-express
     ports:
@@ -362,6 +367,7 @@ services:
     restart: unless-stopped
     mem_limit: 1g
 
+  # 副本节点 MySQL, 用于主从节点，注意，你必须手动指定主节点，不能在 compose 指定
   mysql-replica:
     image: mysql:8.4
     container_name: my-express-mysql-replica
@@ -391,205 +397,12 @@ services:
       - --max-connections=50
       - --default-time-zone=+08:00
 
-  mysql-gr-1:
-    image: mysql:8.4.7
-    container_name: mysql-gr-1
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-    ports:
-      - "3310:3306"
-    volumes:
-      - gr1-data:/var/lib/mysql
-    networks:
-      - my-express
-    mem_limit: 768m
-    command:
-      - --server-id=101
-      - --gtid-mode=ON
-      - --enforce-gtid-consistency=ON
-      - --binlog-format=ROW
-      - --binlog-checksum=NONE
-      - --log-bin=binlog
-      - --log-replica-updates=ON
-      - --plugin-load-add=group_replication.so
-      - --loose-group-replication-group-name=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
-      - --loose-group-replication-single-primary-mode=ON
-      - --loose-group-replication-local-address=mysql-gr-1:33061
-#      - --loose-group-replication-group-seeds=mysql-gr-1:33061,mysql-gr-2:33061,mysql-gr-3:33061
-      - --loose-group-replication-group-seeds=mysql-gr-1:33061,mysql-gr-2:33061
-      - --loose-group-replication-start-on-boot=ON
-      - --loose-group-replication-bootstrap-group=OFF
-      - --loose-group-replication-recovery-get-public-key=ON
-      - --innodb-buffer-pool-size=64M
-      - --default-time-zone=+08:00
-
-
-  mysql-gr-2:
-    image: mysql:8.4.7
-    container_name: mysql-gr-2
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-    ports:
-      - "3311:3306"
-    volumes:
-      - gr2-data:/var/lib/mysql
-    networks:
-      - my-express
-    mem_limit: 768m
-    command:
-      - --server-id=102
-      - --gtid-mode=ON
-      - --enforce-gtid-consistency=ON
-      - --binlog-format=ROW
-      - --binlog-checksum=NONE
-      - --log-bin=binlog
-      - --log-replica-updates=ON
-      - --plugin-load-add=group_replication.so
-      - --loose-group-replication-group-name=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
-      - --loose-group-replication-single-primary-mode=ON
-      - --loose-group-replication-local-address=mysql-gr-2:33061
-#      - --loose-group-replication-group-seeds=mysql-gr-1:33061,mysql-gr-2:33061,mysql-gr-3:33061
-      - --loose-group-replication-group-seeds=mysql-gr-1:33061,mysql-gr-2:33061
-      - --loose-group-replication-start-on-boot=ON
-      - --loose-group-replication-bootstrap-group=OFF
-      - --loose-group-replication-recovery-get-public-key=ON
-      - --innodb-buffer-pool-size=64M
-      - --default-time-zone=+08:00
-
-  mysql-gr-3:
-    image: mysql:8.4.7
-    container_name: mysql-gr-3
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-    ports:
-      - "3312:3306"
-    volumes:
-      - gr3-data:/var/lib/mysql
-    networks:
-      - my-express
-    mem_limit: 768m
-    command:
-      - --server-id=103
-      - --gtid-mode=ON
-      - --enforce-gtid-consistency=ON
-      - --binlog-format=ROW
-      - --binlog-checksum=NONE
-      - --log-bin=binlog
-      - --log-replica-updates=ON
-      - --plugin-load-add=group_replication.so
-      - --loose-group-replication-group-name=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
-      - --loose-group-replication-single-primary-mode=ON
-      - --loose-group-replication-local-address=mysql-gr-3:33061
-      - --loose-group-replication-group-seeds=mysql-gr-1:33061,mysql-gr-2:33061,mysql-gr-3:33061
-      - --loose-group-replication-start-on-boot=ON
-      - --loose-group-replication-bootstrap-group=OFF
-      - --loose-group-replication-recovery-get-public-key=ON
-      - --innodb-buffer-pool-size=64M
-      - --default-time-zone=+08:00
-
-
-  mysql-router:
-    image: container-registry.oracle.com/mysql/community-router:8.4.7
-    container_name: mysql-router
-    restart: unless-stopped
-    environment:
-      MYSQL_HOST: mysql-gr-1
-      MYSQL_PORT: "3306"
-      MYSQL_USER: root
-      MYSQL_PASSWORD: root
-    ports:
-      - "6446:6446"
-      - "6447:6447"
-    networks:
-      - my-express
-    mem_limit: 768m
-
-  mysqld-exporter-1:
-    image: docker.xuanyuan.run/prom/mysqld-exporter:v0.15.1
-    container_name: mysqld-exporter-1
-    restart: unless-stopped
-    volumes:
-      - C:\Users\30580\Desktop\重要资料\db_backup\mysql-exporter\mysqld-exporter-1.my.cnf:/etc/mysqld_exporter/my.cnf:ro
-    networks:
-      - my-express
-    command:
-      - --config.my-cnf=/etc/mysqld_exporter/my.cnf
-      - --collect.global_status
-      - --collect.global_variables
-      - --collect.info_schema.processlist
-      - --collect.perf_schema.replication_group_members
-      - --collect.perf_schema.replication_group_member_stats
-      - --collect.slave_status
-
-  mysqld-exporter-2:
-    image: docker.xuanyuan.run/prom/mysqld-exporter:v0.15.1
-    container_name: mysqld-exporter-2
-    restart: unless-stopped
-    volumes:
-      - C:\Users\30580\Desktop\重要资料\db_backup\mysql-exporter\mysqld-exporter-2.my.cnf:/etc/mysqld_exporter/my.cnf:ro
-    networks:
-      - my-express
-    command:
-      - --config.my-cnf=/etc/mysqld_exporter/my.cnf
-      - --collect.global_status
-      - --collect.global_variables
-      - --collect.info_schema.processlist
-      - --collect.perf_schema.replication_group_members
-      - --collect.perf_schema.replication_group_member_stats
-      - --collect.slave_status
-
-  mysqld-exporter-3:
-    image: docker.xuanyuan.run/prom/mysqld-exporter:v0.15.1
-    container_name: mysqld-exporter-3
-    restart: unless-stopped
-    volumes:
-      - C:\Users\30580\Desktop\重要资料\db_backup\mysql-exporter\mysqld-exporter-3.my.cnf:/etc/mysqld_exporter/my.cnf:ro
-    networks:
-      - my-express
-    command:
-      - --config.my-cnf=/etc/mysqld_exporter/my.cnf
-      - --collect.global_status
-      - --collect.global_variables
-      - --collect.info_schema.processlist
-      - --collect.perf_schema.replication_group_members
-      - --collect.perf_schema.replication_group_member_stats
-      - --collect.slave_status
-
-  #数据处理的大脑
-  prometheus:
-    image: docker.xuanyuan.run/prom/prometheus:v2.54.1
-    container_name: prometheus
-    restart: unless-stopped
-    ports:
-      - "9090:9090"
-    volumes:
-      - C:\Users\30580\Desktop\重要资料\db_backup\mysql-exporter\prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - prometheus-data:/prometheus
-    networks:
-      - my-express
-
-  #监控可视化程序
-  grafana:
-    image: docker.xuanyuan.run/grafana/grafana:11.3.0
-    container_name: grafana
-    restart: unless-stopped
-    ports:
-      - "3000:3000"
-    environment:
-      GF_SECURITY_ADMIN_PASSWORD: admin
-    volumes:
-      - grafana-data:/var/lib/grafana
-    networks:
-      - my-express
-
   mongodb:
     image: docker.xuanyuan.run/mongodb/mongodb-community-server:8.3.4-ubi9-20260722T064523Z
     container_name: my-express-mongodb
     volumes:
       - mongodb-data:/data/db
+      - ./docker/mongo/init:/docker-entrypoint-initdb.d:ro
     networks:
       - my-express
     ports:
@@ -631,12 +444,13 @@ services:
     restart: unless-stopped
     mem_limit: 256m
 
-  #RedisSentinel哨兵
+  #RedisSentinel哨兵,用于决策使用哪个redis节点，如redis-1, redis-2
   redis-sentinel-1:
     image: docker.xuanyuan.run/library/redis:7.4
     container_name: my-express-redis-sentinel-1
     volumes:
-      - C:\Users\30580\Desktop\重要资料\db_backup\my-express-docker\sentinel\sentinel1:/etc/redis
+      - ./docker/redis/sentinel/sentinel1:/etc/redis:ro
+      - sentinel-data-1:/data
     networks:
       - my-express
     command: redis-sentinel /etc/redis/sentinel.conf
@@ -650,7 +464,8 @@ services:
     image: docker.xuanyuan.run/library/redis:7.4
     container_name: my-express-redis-sentinel-2
     volumes:
-      - C:\Users\30580\Desktop\重要资料\db_backup\my-express-docker\sentinel\sentinel2:/etc/redis
+      - ./docker/redis/sentinel/sentinel2:/etc/redis:ro
+      - sentinel-data-2:/data
     networks:
       - my-express
     command: redis-sentinel /etc/redis/sentinel.conf
@@ -658,11 +473,14 @@ services:
     mem_limit: 256m
     ports:
       - "26380:26380"
+
+
   redis-sentinel-3:
     image: docker.xuanyuan.run/library/redis:7.4
     container_name: my-express-redis-sentinel-3
     volumes:
-      - C:\Users\30580\Desktop\重要资料\db_backup\my-express-docker\sentinel\sentinel3:/etc/redis
+      - ./docker/redis/sentinel/sentinel3:/etc/redis:ro
+      - sentinel-data-3:/data
     networks:
       - my-express
     command: redis-sentinel /etc/redis/sentinel.conf
@@ -671,11 +489,12 @@ services:
     ports:
       - "26381:26381"
 
+
   rabbitmq:
     image: docker.xuanyuan.run/library/rabbitmq:4.3.2-management
     container_name: my-express-rabbitmq
     volumes:
-      - C:\Users\30580\Desktop\重要资料\db_backup\my-express-docker\rabbitmq_data:/var/lib/rabbitmq
+      - rabbitmq-data:/var/lib/rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: computer114514
       RABBITMQ_DEFAULT_PASS: 123456
@@ -701,9 +520,24 @@ services:
     restart: unless-stopped
     mem_limit: 512m
 
+  neo4j-init:
+    image: docker.xuanyuan.run/library/neo4j:2026.05.0-community
+    container_name: my-express-neo4j-init
+    restart: "no"
+    volumes:
+      - neo4j-data:/data
+      - ./docker/neo4j/init:/init:ro
+    entrypoint: ["/bin/bash", "/init/load.sh"]
+    networks:
+      - my-express
+    mem_limit: 256m
+
   neo4j:
     image: docker.xuanyuan.run/library/neo4j:2026.05.0-community
     container_name: my-express-neo4j
+    depends_on:
+      neo4j-init:
+        condition: service_completed_successfully
     environment:
       NEO4J_AUTH: neo4j/neo4j114514
       NEO4J_dbms_memory_heap_max__size: 512m
@@ -714,8 +548,8 @@ services:
       - "7474:7474"
       - "7687:7687"
     volumes:
-      - C:\Users\30580\Desktop\重要资料\db_backup\my-express-docker\neo4j:/data
-      - C:\Users\30580\Desktop\重要资料\db_backup\my-express-docker\neo4j_logs:/logs
+      - neo4j-data:/data
+      - neo4j-logs:/logs
     restart: unless-stopped
     mem_limit: 1280m
 
@@ -726,24 +560,39 @@ services:
     ports:
       - "9999:9999"
     environment:
-      DATASOURCE_TINYID_PRIMARY_URL: jdbc:mysql://mysql-router:6446/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8
+      DATASOURCE_TINYID_PRIMARY_URL: jdbc:mysql://mysql:3306/my-express-user?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&characterEncoding=utf8
       _JAVA_OPTIONS: "-Xmx128m"
     networks:
       - my-express
     restart: unless-stopped
     mem_limit: 512m
 
+  nacos-init:
+    image: docker.xuanyuan.run/library/busybox:latest
+    container_name: my-express-nacos-init
+    restart: "no"
+    volumes:
+      - nacos-data:/data
+      - ./docker/nacos:/init:ro
+    entrypoint: ["sh", "-c", "if [ ! -f /data/.nacos_initialized ]; then tar xzf /init/nacos-data.tar.gz -C /data; touch /data/.nacos_initialized; fi"]
+    networks:
+      - my-express
+    mem_limit: 128m
+
   nacos:
     image: docker.xuanyuan.run/nacos/nacos-server:v2.5.3
     container_name: my-express-nacos
+    depends_on:
+      nacos-init:
+        condition: service_completed_successfully
     ports:
       - "8848:8848"
       - "9848:9848"
       - "9849:9849"
     volumes:
-      - C:\Users\30580\Desktop\重要资料\db_backup\my-express-docker\nacos\logs:/home/nacos/logs
-      - C:\Users\30580\Desktop\重要资料\db_backup\my-express-docker\nacos\data:/home/nacos/data
-      - D:\develop\nacos-server-2.5.3\nacos\conf\application.properties:/home/nacos/conf/application.properties
+      - nacos-logs:/home/nacos/logs
+      - nacos-data:/home/nacos/data
+      - ./docker/nacos/application.properties:/home/nacos/conf/application.properties:ro
     environment:
       MODE: "standalone"
       JVM_XMS: 256m
@@ -767,8 +616,8 @@ services:
       - "18091:8091"
       - "7091:7091"
     volumes:
-      - C:\Users\30580\Desktop\重要资料\db_backup\my-express-docker\seata-application.yml:/seata-server/resources/application.yml
-      - C:\Users\30580\Desktop\重要资料\db_backup\my-express-docker\seata:/root/logs/seata/store
+      - ./docker/seata/application.yml:/seata-server/resources/application.yml:ro
+      - seata-store:/root/logs/seata/store
     environment:
       _JAVA_OPTIONS: "-Xmx256m"
     networks:
@@ -779,16 +628,20 @@ services:
 
 networks:
   my-express:
-    external: true
+    name: my-express
 
 volumes:
+  mysql-data:
+  mysql-replica-data:
   redis-replica-data-1:
   redis-replica-data-2:
   mongodb-data:
-  gr1-data:
-  gr2-data:
-  gr3-data:
-  prometheus-data:
-  grafana-data:
-  mysql-replica-data:
-    external: true
+  neo4j-data:
+  neo4j-logs:
+  rabbitmq-data:
+  nacos-data:
+  nacos-logs:
+  seata-store:
+  sentinel-data-1:
+  sentinel-data-2:
+  sentinel-data-3:

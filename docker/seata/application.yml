@@ -1,0 +1,40 @@
+server:
+  port: 7091
+
+spring:
+  application:
+    name: seata-server
+
+logging:
+  config: classpath:logback-spring.xml
+  file:
+    path: ${log.home:${user.home}/logs/seata}
+
+console:
+  user:
+    username: seata
+    password: seata
+seata:
+  server:
+    port: 8091         
+  config:
+    type: file              
+  registry:
+    type: nacos
+    nacos:
+      application: seata-server
+      # server-addr: host.docker.internal:8848  # 【修改】原来是 127.0.0.1
+      server-addr: nacos:8848  # 【修改】原来是 127.0.0.1
+      namespace: public       # 【修改】明确指定 public
+      group: DEFAULT_GROUP
+      #集群名称
+      cluster: default
+      username: nacos
+      password: nacos
+  store:
+    mode: file
+  security:
+    secretKey: SeataSecretKey0c382ef121d778043159209298fd40bf3850a017
+    tokenValidityInMilliseconds: 1800000
+    ignore:
+      urls: /,/**/*.css,/**/*.js,/**/*.html,/**/*.map,/**/*.svg,/**/*.png,/**/*.jpeg,/**/*.ico,/api/v1/auth/login,/metadata/v1/**
