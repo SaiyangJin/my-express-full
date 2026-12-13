@@ -1,0 +1,51 @@
+{
+  "id": "5197097",
+  "name": "my-express-courier",
+  "font_family": "iconfont",
+  "css_prefix_text": "icon-",
+  "description": "",
+  "glyphs": [
+    {
+      "icon_id": "2674480",
+      "name": "对勾",
+      "font_class": "duigou",
+      "unicode": "e627",
+      "unicode_decimal": 58919
+    },
+    {
+      "icon_id": "47992473",
+      "name": "对勾-copy",
+      "font_class": "duigou-green",
+      "unicode": "e889",
+      "unicode_decimal": 59529
+    },
+    {
+      "icon_id": "658017",
+      "name": "个人",
+      "font_class": "person",
+      "unicode": "e657",
+      "unicode_decimal": 58967
+    },
+    {
+      "icon_id": "47875184",
+      "name": "个人-copy-copy",
+      "font_class": "person-green",
+      "unicode": "e888",
+      "unicode_decimal": 59528
+    },
+    {
+      "icon_id": "47875122",
+      "name": "03拆包裹、取件-copy",
+      "font_class": "box-green",
+      "unicode": "e886",
+      "unicode_decimal": 59526
+    },
+    {
+      "icon_id": "1727261",
+      "name": "03拆包裹、取件",
+      "font_class": "box",
+      "unicode": "e885",
+      "unicode_decimal": 59525
+    }
+  ]
+}
