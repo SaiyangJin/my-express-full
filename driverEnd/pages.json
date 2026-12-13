@@ -1,0 +1,61 @@
+{
+	"pages": [ //pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
+		{
+			"path": "pages/login/login",
+			"style": {
+				"navigationBarTitleText":"登录"
+			}
+		},	
+		{
+			"path": "pages/driverInfo/driverInfo",
+			"style": {
+				"navigationBarTitleText": "个人中心"
+			}
+		},
+		{
+			"path": "pages/transportTask/transportTask",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/TaskDetail/TaskDetail",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/Success/Success",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		}
+	],
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "uni-app",
+		"navigationBarBackgroundColor": "#F8F8F8",
+		"backgroundColor": "#F8F8F8"
+	},
+	"uniIdRouter": {},
+	"tabBar":{
+		"selectedColor": "#58af5f",
+		"fontSize": "20px",
+		"height":"65px",
+		"list":[
+			{
+				"iconPath": "/static/tabbar/icon_a8nszw3zu4a/yunshu.png",
+				"selectedIconPath": "/static/tabbar/icon_a8nszw3zu4a/yunshu-copy.png",
+				"pagePath": "pages/transportTask/transportTask",
+				"text":"运输"
+			},
+			{
+				"iconPath": "/static/tabbar/icon_a8nszw3zu4a/geren.png",
+				"selectedIconPath": "/static/tabbar/icon_a8nszw3zu4a/geren-copy.png",
+				"pagePath": "pages/driverInfo/driverInfo",
+				"text":"我的"
+			}
+
+		]
+	}
+}
