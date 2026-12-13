@@ -1,0 +1,1 @@
+已执行的 SQL 语句：create database `xxl_job`错误号：3678错误信息：Schema directory './xxl_job' already exists. This must be resolved manually (e.g. by moving the schema directory to another location).
