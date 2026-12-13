@@ -7,6 +7,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+
+/**
+ * 这是前端表示形态的 VO
+ */
 @Data
 @Builder
 @NoArgsConstructor

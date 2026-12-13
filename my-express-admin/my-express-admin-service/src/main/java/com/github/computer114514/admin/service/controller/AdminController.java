@@ -11,8 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@RestController
-
+@RestController //不是普通的controller注解，因为不想要返回页面，要返回json数据
 @RequestMapping("/admin")
 public class AdminController {
     @Resource

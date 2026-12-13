@@ -23,6 +23,7 @@ public class FeignInterceptor implements HandlerInterceptor {
     @Resource
     private HolderUtil<BaseInfoDTO> holderUtil;
     @Override
+    //handler 参数可以获取到你当前执行的controller的方法，也就是被调用的处理器对象
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 
         String baseInfoBase64 = request.getHeader("base-info");

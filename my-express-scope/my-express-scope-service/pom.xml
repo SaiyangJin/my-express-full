@@ -59,7 +59,7 @@
         </dependency>
 
     </dependencies>
-
+    <!--  打包成fat jar 的插件，这样jar可以直接使用了  -->
     <build>
         <plugins>
             <plugin>

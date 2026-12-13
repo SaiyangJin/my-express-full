@@ -19,7 +19,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 /**
- * 干活的redis熔断器AOP
+ * Redis 熔断的 AOP
  */
 @Slf4j
 @Aspect
@@ -28,8 +28,7 @@ import java.lang.reflect.Method;
 public class redisFusingAop {
     public final RedisFusingCounter redisFusingCounter;
     /**
-     * 你要实现一个aop的around方法，必须要方法签名都写成一样的
-     * 传入切入点和注解查询
+     * 在执行@RedisFusing方法之前，需要判断refuse熔断计数器，如果到达极限就熔断，走兜底
      */
     @Around("@annotation(redisFusing)")//对加有RedisFusing注解的方法加上这个环绕对象，执行的时候会优先执行这个包装方法
     public Object around(ProceedingJoinPoint joinPoint, RedisFusing redisFusing) throws Throwable {
@@ -42,7 +41,6 @@ public class redisFusingAop {
             try {
                 Object proceed = joinPoint.proceed();
                 redisFusingCounter.recordSuccess();
-
                 return proceed;
             } catch (Throwable e) {
                 //如果是业务异常，抛原异常
@@ -61,7 +59,7 @@ public class redisFusingAop {
                 }
             }
         }else{
-            log.info("edisFusingCounter.tryAcquire()拒绝请求redis，当前redis已经熔断，当前status: {}，当前count: {},当前timeUntil: {}", redisFusingCounter.getRedisFusingCounterStatus(), redisFusingCounter.getCount(), redisFusingCounter.getTimeUntil());
+            log.info("{}的{} 方法执行时出错：当前redis已经熔断，熔断器信息：status: {}，count: {}，timeUntil: {}",joinPoint.getSignature().getDeclaringTypeName(), joinPoint.getSignature().getName(), redisFusingCounter.getRedisFusingCounterStatus(), redisFusingCounter.getCount(), redisFusingCounter.getTimeUntil());
             if(StrUtil.isBlank(fallback)){
                 //如果为空，无兜底，抛出异常
                 throw new MyException("【系统消息】Redis服务正处于熔断中");
@@ -73,7 +71,15 @@ public class redisFusingAop {
     }
 
 
-
+    /**
+     * redis走不了之后，执行的兜底方法
+     * @param joinPoint
+     * @param fallback
+     * @return
+     * @throws NoSuchMethodException
+     * @throws IllegalAccessException
+     * @throws InvocationTargetException
+     */
     private static Object fallbackMethod(ProceedingJoinPoint joinPoint, String fallback) throws NoSuchMethodException, IllegalAccessException, InvocationTargetException {
         //redis不能访问，熔断了，那就走兜底
         //获取到原方法参数

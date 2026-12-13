@@ -10,6 +10,9 @@ import org.junit.jupiter.api.Order;
 import org.springframework.core.Ordered;
 import org.springframework.stereotype.Component;
 
+/**
+ * 读写分离确定数据源
+ */
 @Aspect
 @Component
 public class MysqlReadWriteRouterAop {

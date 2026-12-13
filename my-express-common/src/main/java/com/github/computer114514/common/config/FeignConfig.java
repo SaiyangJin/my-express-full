@@ -63,6 +63,8 @@ public class FeignConfig {
     @Bean
     public Decoder feignDecoder(ObjectProvider<HttpMessageConverters> messageConverters) {
         // 1. 拿到 Spring Boot 3 默认的“翻译官” (Spring 会自动帮你处理泛型和日期)
+
+        //SpringDecoder 负责基础解码，ResponseEntityDecoder 负责额外处理 ResponseEntity
         Decoder defaultDecoder = new ResponseEntityDecoder(new SpringDecoder(messageConverters::getIfAvailable));
 
         // 2. 返回我们的“拦截器”
