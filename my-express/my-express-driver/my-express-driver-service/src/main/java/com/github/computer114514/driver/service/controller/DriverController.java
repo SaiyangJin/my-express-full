@@ -84,4 +84,9 @@ public class DriverController {
         return driverService.getRelaxestDriver(startOrganId);
     };
 
+    @GetMapping("/{driverId}")
+    DriverDTO getDriverById(@PathVariable Long driverId){
+        return driverService.getDriverById(driverId);
+    }
+
 }

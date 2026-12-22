@@ -83,4 +83,7 @@ public interface DriverFeign {
 
     @DeleteMapping("/driver/task/remove")
     void removeTask(@RequestParam("taskId") Long taskId);
+
+    @GetMapping("/driver/{driverId}")
+    DriverDTO getDriverById(@PathVariable Long driverId);
 }

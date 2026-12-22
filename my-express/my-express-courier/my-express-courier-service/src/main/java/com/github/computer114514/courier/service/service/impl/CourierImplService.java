@@ -129,12 +129,6 @@ public class CourierImplService extends ServiceImpl<CourierMapper, CourierEntity
 
     @Override
     public void create(CourierCreateDTO courierCreateDTO) {
-        Long organBid = courierCreateDTO.getOrganBid();
-        OrganDTO organDTO = organFeign.getById(organBid);
-        if(ObjectUtil.isEmpty(organDTO)){
-            //机构如果为空，说明传入的不对啊
-            throw new MyWebException(OrganManagerExceptionEnum.ORGAN_NOT_FOUND);
-        }
         //创建逻辑
         CourierEntity courierEntity = BeanUtil.copyProperties(courierCreateDTO, CourierEntity.class);
         //生成账号

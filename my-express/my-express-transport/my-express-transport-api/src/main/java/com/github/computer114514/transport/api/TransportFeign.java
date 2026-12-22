@@ -17,8 +17,8 @@ public interface TransportFeign {
     /**
      * 规划路线并生成运单
      */
-    @PostMapping("/transport/route")
-    void create(@RequestBody RouteDTO routeDTO);
+    @PostMapping("/transport/generate")
+    void generate(@RequestBody RouteDTO routeDTO);
 
     // ==================== 运单管理相关 ====================
 

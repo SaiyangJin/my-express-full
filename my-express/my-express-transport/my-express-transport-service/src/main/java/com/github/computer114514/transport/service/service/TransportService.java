@@ -7,5 +7,9 @@ import com.github.computer114514.transport.domain.dto.RouteDTO;
  */
 public interface TransportService {
 
-    void create(RouteDTO routeDTO);
+    /**
+     *
+     * @param routeDTO
+     */
+    void generateRouteAndWaybill(RouteDTO routeDTO);
 }

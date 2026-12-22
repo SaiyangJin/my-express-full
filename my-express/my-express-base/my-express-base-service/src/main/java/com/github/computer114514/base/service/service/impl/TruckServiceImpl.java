@@ -13,15 +13,14 @@ import com.github.computer114514.base.domain.enums.TruckExceptionEnum;
 import com.github.computer114514.base.domain.enums.TruckStatusEnum;
 import com.github.computer114514.base.service.service.TruckService;
 import com.github.computer114514.common.annoations.ReadOnly;
-import com.github.computer114514.common.constant.RabbitMqConstant;
 import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
 import com.github.computer114514.base.service.entity.TruckEntity;
 import com.github.computer114514.base.service.mapper.TruckMapper;
 import com.github.computer114514.common.exception.MyWebException;
 import com.github.computer114514.common.rabbit.CacheRemoveMsgDTO;
-import com.github.computer114514.courier.api.feign.CourierFeign;
-import com.github.computer114514.courier.domain.dto.courier.CourierDTO;
+import com.github.computer114514.driver.api.feign.DriverFeign;
+import com.github.computer114514.driver.domain.dto.DriverDTO;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,7 +36,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import static com.github.computer114514.common.constant.RabbitMqConstant.CACHE_REMOVE_FANOUT;
-import static com.github.computer114514.common.constant.RabbitMqConstant.CUSTOMIZED_CACHE_REMOVE_FANOUT;
 
 @RequiredArgsConstructor // 使用 Lombok 自动注入 final 字段
 @Service
@@ -50,7 +48,7 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
     private RabbitTemplate rabbitTemplate;
 
     @Resource
-    private CourierFeign courierFeign;
+    private DriverFeign driverFeign;
 
     @Override
     public void createTruck(TruckDTO truckDTO) {
@@ -88,8 +86,8 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
         cacheRemoveMsgDTO.setKey(truckDTO.getId().toString());
         cacheRemoveMsgDTO.setCacheNames("truck");
 
-        rabbitTemplate.convertAndSend(CACHE_REMOVE_FANOUT,"", cacheRemoveMsgDTO);
         truckMapper.updateById(entity);
+        rabbitTemplate.convertAndSend(CACHE_REMOVE_FANOUT,"", cacheRemoveMsgDTO);
     }
 
     @Override
@@ -121,12 +119,15 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
     }
 
     @Override
+    @CacheEvict(cacheNames = "truck" ,key = "#id")
     public void deleteTruck(Long id) {
         // 因为 Entity 里加了 @TableLogic，这里会自动执行 UPDATE 逻辑删除，而不是 DELETE
         int rows = truckMapper.deleteById(id);
         if (rows == 0) {
             throw new MyWebException(TruckExceptionEnum.CAR_NOT_FOUND);
         }
+        // 发广播清除缓存
+        rabbitTemplate.convertAndSend(CACHE_REMOVE_FANOUT,"", new CacheRemoveMsgDTO("truck", id.toString()));
     }
 
     @Override
@@ -168,23 +169,6 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
         return BeanUtil.copyProperties(truckEntity,TruckDTO.class);
     }
 
-    @Override
-    public void bindCourier2Truck(Long truckId, Long courierId) {
-        //1,逻辑第一步，教研两个参数合理性。
-        TruckDTO truckDTO = getByTruckId(truckId);
-        if(ObjectUtil.isEmpty(truckDTO)){
-            throw new MyWebException(TruckExceptionEnum.CAR_NOT_FOUND);
-        }
-        CourierDTO courierDTO = courierFeign.getByCourierId(courierId);
-        if(ObjectUtil.isEmpty(courierDTO)){
-            throw new MyWebException(TruckExceptionEnum.COURIER_NOT_FOUND);
-        }
-        //2,合理那就再次校验机构是否一致
-        if(!truckDTO.getOrganId().equals(courierDTO.getOrganBid())) {
-            throw new MyWebException(TruckExceptionEnum.ORGAN_ID_NOT_MATCH);
-        }
-
-    }
 
 
     @Override

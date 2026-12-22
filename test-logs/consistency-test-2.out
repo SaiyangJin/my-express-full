@@ -1,0 +1,58 @@
+=== 0. 检查基础设施 ===
+  [OK] 基础设施可访问
+=== 1. 导入测试数据 ===
+  [OK] 测试数据已导入
+=== 2. Outbox: sendDispatchTaskMsg ===
+  response: 
+  [PASS] sendDispatchTaskMsg HTTP 200 (actual=200)
+  [PASS] outbox 写入 courierTask.create 记录 (actual=1)
+  [PASS] outbox relay 已投递 courierTask.create (actual=1)
+  [INFO] 等待 relay 期间若消息未被业务消费完，不影响本断言；消费者侧错误见服务日志
+=== 3. Outbox: TransportTaskService.arrive ===
+  response: 
+  [PASS] arrive HTTP 200 (actual=200)
+  [PASS] arrive 后运输任务状态=ARRIVED(3) (actual=3)
+  [PASS] arrive 写入 arrival outbox 记录 (actual=1)
+  [PASS] outbox relay 已投递 dispatch.arriveFreightPlan (actual=1)
+=== 4. Outbox: CourierTaskService.pickUpAndCreateTransportInfo ===
+  response: 
+  [PASS] pickUpAndCreateTransportInfo HTTP 200 (actual=200)
+  [PASS] pickUp 后快递员任务状态=COMPLETED(2) (actual=2)
+  [PASS] pickUp 写入 order.statusUpdate outbox 记录 (actual=1)
+  [PASS] pickUp 写入 transport.infoCreate outbox 记录 (actual=1)
+  [PASS] outbox relay 已投递 order.statusUpdate (actual=1)
+  [PASS] outbox relay 已投递 transport.infoCreate (actual=1)
+  [PASS] oms 消费 order.statusUpdate 后订单状态=PROCESSING(2) (actual=2)
+  [PASS] oms 消费后订单重量/体积更新 (actual=1200,3000)
+=== 5. Seata: CourierTaskFlowService.dispatch ===
+  response: {"id":"9900000000000002","taskType":2,"courierId":"9900000000000010","name":"测试收件人","orderId":"TST_ORDER_DISPATCH_1","phone":"13800138002","address":"测试地址B","itemInfo":"派件测试物品","longitude":null,"latitude":null,"credImages":null,"status":"PROCESSING","estimateWeight":1000,"estimateVolume":2000}
+  [PASS] dispatch HTTP 200 (actual=200)
+  [PASS] dispatch 后快递员任务=COMPLETED(2) (actual=2)
+  [PASS] dispatch 后订单=COMPLETED(4) (actual=4)
+=== 6. Seata: TransportTaskFlowService.startTransport ===
+  response: 
+  [PASS] startTransport HTTP 200 (actual=200)
+  [PASS] startTransport 后运输任务=PROCESSING(2) (actual=2)
+  [PASS] startTransport 后司机=TRANSPORTING(3) (actual=3)
+  [PASS] startTransport 后运单=IN_TRANSIT(3) (actual=3)
+  [PASS] startTransport 后订单=TRANSPORTING(3) (actual=3)
+=== 7. Seata: WayBillFlowService.setWaybillStatusList ===
+  response: 
+  [PASS] setWaybillStatusList HTTP 200 (actual=200)
+  [PASS] setWaybillStatusList 后运单=IN_TRANSIT(3) (actual=3)
+  [PASS] setWaybillStatusList 后订单=TRANSPORTING(3) (actual=3)
+=== 8. Seata: comeBackRegistry 正常提交 ===
+  response: 
+  [PASS] comeBackRegistry HTTP 200 (actual=200)
+  [PASS] comeBackRegistry 后运输任务=COMPLETED(4) (actual=4)
+  [PASS] comeBackRegistry 后司机=RELAX(1) (actual=1)
+  [PASS] comeBackRegistry 后卡车=RELAX(1) (actual=1)
+=== 9. Seata: comeBackRegistry 远程失败回滚 ===
+  response: {"code":500,"msg":"系统错误~","data":null}
+  [PASS] 回滚测试：运输任务仍为 ARRIVED(3) (actual=3)
+  [PASS] 回滚测试：司机仍为 TRANSPORTING(3) (actual=3)
+  [INFO] 该请求因 truckId 为空导致 baseFeign 失败，若 Seata 生效，driver 本地任务/司机状态应已回滚
+
+============================================================
+测试完成：PASS=32, FAIL=0
+全部通过

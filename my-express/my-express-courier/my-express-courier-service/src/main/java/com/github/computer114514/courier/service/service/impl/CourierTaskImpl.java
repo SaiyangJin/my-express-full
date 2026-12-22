@@ -6,13 +6,14 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.computer114514.common.dto.BaseInfoDTO;
+import com.github.computer114514.common.entity.OutboxEntity;
 import com.github.computer114514.common.exception.MyWebException;
+import com.github.computer114514.common.mapper.OutboxMapper;
+import com.github.computer114514.common.service.OutboxService;
 import com.github.computer114514.common.utils.HolderUtil;
-import com.github.computer114514.courier.api.feign.CourierFeign;
 import com.github.computer114514.courier.service.service.CourierService;
 import com.github.computer114514.courier.service.service.CourierTaskService;
 
-import com.github.computer114514.courier.domain.dto.courier.CourierBaseInfoDTO;
 import com.github.computer114514.courier.domain.dto.courier.CourierDTO;
 import com.github.computer114514.courier.domain.dto.task.CourierTaskDTO;
 import com.github.computer114514.courier.domain.dto.task.DispatchDTO;
@@ -20,19 +21,20 @@ import com.github.computer114514.courier.domain.dto.task.DispatchTaskMsgDTO;
 import com.github.computer114514.courier.domain.dto.task.PickUpDTO;
 import com.github.computer114514.courier.domain.enums.*;
 import com.github.computer114514.oms.api.feign.OrderFeign;
+import com.github.computer114514.oms.domain.dto.OrderDTO;
+import com.github.computer114514.oms.domain.dto.OrderPickedUpUpdateMsg;
 import com.github.computer114514.scope.api.feign.ScopeFeign;
-import com.github.computer114514.scope.domain.dto.CourierScopeDTO;
 import com.github.computer114514.courier.service.entity.CourierEntity;
 import com.github.computer114514.courier.service.entity.CourierTaskEntity;
 import com.github.computer114514.courier.service.mapper.CourierTaskMapper;
 import com.github.computer114514.scope.domain.dto.CourierScopeQueryDTO;
-import jakarta.annotation.Resource;
+import com.github.computer114514.transport.domain.dto.RouteMsgDTO;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Set;
@@ -48,9 +50,9 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
         implements CourierTaskService {
     private final ScopeFeign scopeFeign;
     private final HolderUtil<BaseInfoDTO> holderUtil;
-    private final RabbitTemplate rabbitTemplate;
     private final OrderFeign orderFeign;
     private final CourierService courierService;
+    private final OutboxService outboxService;
 
     @Override
     public void dispatchCourierTask(CourierTaskDTO courierTaskDTO) {
@@ -148,15 +150,15 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
     }
 
     @Override
-    public void pickUp(PickUpDTO pickUpDTO) {
+    @Transactional
+    public void pickUpAndCreateTransportInfo(PickUpDTO pickUpDTO) {
         //0,处理DTO数据
-
         List<String> credList = pickUpDTO.getCredList();
         Long taskId = pickUpDTO.getTaskId();
-        Integer volume = pickUpDTO.getVolume();
-        Integer weight = pickUpDTO.getWeight();
+
         //1,先校验这个任务存不存在吧
         CourierTaskEntity courierTaskEntity = this.getById(taskId);
+
         //2,校验任务是否已经完成，已完成就抛异常说已经完成
         if(ObjectUtil.notEqual(courierTaskEntity.getCourierId(),holderUtil.get().getId())){
             throw new MyWebException(CourierTaskExceptionEnum.TASK_BELONG_ERROR);
@@ -165,35 +167,51 @@ public class CourierTaskImpl extends ServiceImpl<CourierTaskMapper, CourierTaskE
         if(ObjectUtil.equal(status,CourierTaskStatusEnum.COMPLETED)){
             throw new MyWebException(CourierTaskExceptionEnum.TASK_COMPLETED);
         }
+
         //3,把任务设置为完成状态，并设置凭证json
         courierTaskEntity.setStatus(CourierTaskStatusEnum.COMPLETED);
         courierTaskEntity.setCredImages(JSONUtil.toJsonStr(credList));
-        //4,把订单设置为已签收状态。
-        String orderId = courierTaskEntity.getOrderId();
-        orderFeign.onPickUp(orderId,weight,volume);
-        //5.3更新任务状态
+
+        //4，更新任务状态
         updateById(courierTaskEntity);
         log.info("快递员完成取件,取件任务号是{},重量{},体积{}",  pickUpDTO.getTaskId(), pickUpDTO.getWeight(), pickUpDTO.getVolume());
 
+        //5,获取对应的任务信息，获取订单号
+        CourierTaskDTO courierTaskDTO = getTaskById(pickUpDTO.getTaskId());
+        String orderId = courierTaskDTO.getOrderId();
+        OrderDTO orderDTO = orderFeign.getByOrderId(orderId);
+
+        //6,更新订单状态，发送OutBox
+        OrderPickedUpUpdateMsg orderPickedUpUpdateMsg = new OrderPickedUpUpdateMsg(orderId, pickUpDTO.getWeight(), pickUpDTO.getVolume());
+        outboxService.save(orderId,ORDER_DIRECT,ORDER_PICK_UP_UPDATE_ROUTE_KEY,orderPickedUpUpdateMsg);
+
+        //7,接着，发消息来创建转运相关信息（路线规划+运单生成），也是OutBox
+        RouteMsgDTO routeMsgDTO = new RouteMsgDTO();
+        routeMsgDTO.setStartId(orderDTO.getSenderOrganId());
+        routeMsgDTO.setEndId(orderDTO.getReceiverOrganId());
+        routeMsgDTO.setOrderId(orderId);
+        outboxService.save(orderId,TRANSPORT_DIRECT,TRANSPORT_INFO_CREATE_ROUTE_KEY,routeMsgDTO);
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void sendDispatchTaskMsg(DispatchTaskMsgDTO dispatchTaskMsgDTO) {
-        rabbitTemplate.convertAndSend(COURIER_TASK_EXCHANGE,COURIER_TASK_CREATE_ROUTE_KEY,dispatchTaskMsgDTO);
+        //不再直接发 MQ：写入 outbox 表，由 base-service 的 OutboxRelay 可靠投递，
+        //即使暂时发送失败也会自动重试，避免消息丢失
+        String bizId = dispatchTaskMsgDTO.getOrderId() + ":" + dispatchTaskMsgDTO.getTaskType();
+        outboxService.save(bizId, COURIER_TASK_DIRECT, COURIER_TASK_CREATE_ROUTE_KEY, dispatchTaskMsgDTO);
     }
 
 
     @Override
-    public CourierTaskDTO dispatch(DispatchDTO dispatchDTO) {
-        //1,校验任务
+    public CourierTaskDTO dispatchLocal(DispatchDTO dispatchDTO) {
+        //只更新本地 courier_task 状态；订单状态更新由 CourierTaskFlowService 编排
         Long taskId = dispatchDTO.getTaskId();
         CourierTaskDTO courierTaskDTO= getTaskById(taskId);
         if(ObjectUtil.isEmpty(courierTaskDTO)){
             throw new MyWebException(CourierTaskExceptionEnum.TASK_NOT_FOUND);
         }
-        //2,完成任务
         setCourierTaskStatus(taskId,CourierTaskStatusEnum.COMPLETED);
-
         return courierTaskDTO;
     }
 

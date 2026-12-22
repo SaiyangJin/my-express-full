@@ -12,6 +12,7 @@ import com.github.computer114514.courier.domain.dto.task.DispatchDTO;
 import com.github.computer114514.courier.domain.dto.task.DispatchTaskMsgDTO;
 import com.github.computer114514.courier.domain.dto.task.PickUpDTO;
 import com.github.computer114514.courier.service.service.CourierService;
+import com.github.computer114514.courier.service.service.CourierTaskFlowService;
 import com.github.computer114514.courier.service.service.CourierTaskService;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
@@ -28,6 +29,9 @@ public class CourierController {
 
     @Resource
     private CourierTaskService courierTaskService;
+
+    @Resource
+    private CourierTaskFlowService courierTaskFlowService;
 
     @Resource
     private CourierService courierService;
@@ -79,7 +83,7 @@ public class CourierController {
     }
 
     @GetMapping("/task/list")
-    public List<CourierTaskDTO> getTaskListByQueryType(
+    public  List<CourierTaskDTO> getTaskListByQueryType(
             @RequestParam("type") @NotNull(message = "查询类型不能为空") Integer type,
             @RequestParam("taskType") @NotNull(message = "任务类型不能为空") Integer taskType) {
         return courierTaskService.getTaskListByQueryType(type, taskType);
@@ -91,8 +95,8 @@ public class CourierController {
     }
 
     @PostMapping("/task/pickup")
-    public void pickUp(@RequestBody @Valid PickUpDTO pickUpDTO) {
-        courierTaskService.pickUp(pickUpDTO);
+    public void pickUpAndCreateTransportInfo(@RequestBody @Valid PickUpDTO pickUpDTO) {
+        courierTaskService.pickUpAndCreateTransportInfo(pickUpDTO);
     }
 
     @PostMapping("/task/send-msg")
@@ -102,6 +106,6 @@ public class CourierController {
 
     @PostMapping("/task/dispatch")
     public CourierTaskDTO dispatch(@RequestBody @Valid DispatchDTO dispatchDTO) {
-        return courierTaskService.dispatch(dispatchDTO);
+        return courierTaskFlowService.dispatch(dispatchDTO);
     }
 }

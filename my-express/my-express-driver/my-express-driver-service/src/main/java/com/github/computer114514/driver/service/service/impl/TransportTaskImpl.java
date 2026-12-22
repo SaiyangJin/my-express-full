@@ -13,10 +13,10 @@ import com.github.computer114514.common.dto.BaseInfoDTO;
 import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.common.exception.MyWebException;
+import com.github.computer114514.common.service.OutboxService;
 import com.github.computer114514.common.utils.GenerateIdUtil;
 import com.github.computer114514.common.utils.HolderUtil;
-import com.github.computer114514.dispatch.domain.dto.ArriveFreightPlanMsgDTO;
-import com.github.computer114514.driver.api.feign.DriverFeign;
+import com.github.computer114514.transport.domain.dto.ArriveFreightPlanMsgDTO;
 import com.github.computer114514.driver.domain.dto.*;
 import com.github.computer114514.driver.domain.enums.DriverQueryTypeEnum;
 import com.github.computer114514.driver.domain.enums.DriverStatusEnum;
@@ -30,11 +30,10 @@ import com.github.computer114514.transport.api.TransportFeign;
 import com.github.computer114514.transport.domain.dto.FreightDTO;
 import com.github.computer114514.transport.domain.dto.TaskWaybillDTO;
 import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
-import io.seata.spring.annotation.GlobalTransactional;
 import jakarta.annotation.Resource;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -50,9 +49,7 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
     @Resource
     private BaseFeign baseFeign;
     @Resource
-    private DriverFeign driverFeign;
-    @Resource
-    private RabbitTemplate rabbitTemplate;
+    private OutboxService outboxService;
     @Resource
     private HolderUtil<BaseInfoDTO> holderUtil;
     @Resource
@@ -152,29 +149,22 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
     }
 
     @Override
-    public void startTransport(TransportTaskStartTransportDTO transportTaskStartTransportDTO) {
-        //1,获取校验参数
+    public void startTransportLocal(TransportTaskStartTransportDTO transportTaskStartTransportDTO) {
+        //只负责本地 transport_task 状态更新；跨服务编排交给 TransportTaskFlowService
         Long taskId = transportTaskStartTransportDTO.getTaskId();
         String credList = transportTaskStartTransportDTO.getStartCredList();
         if (!hasTask(taskId)) {
             throw new MyWebException(TransportTaskExceptionEnum.TASK_NOT_FOUND);
         }
-        //2,存入数据库。
         lambdaUpdate().eq(TransportTaskEntity::getId, taskId)
                 .set(TransportTaskEntity::getStartCredList, credList)
                 .set(TransportTaskEntity::getLeavingTime, LocalDateTime.now())
                 .set(TransportTaskEntity::getStatus,TransportTaskStatusEnum.PROCESSING)
                 .update();
-        //3,设置人员动态
-        BaseInfoDTO driverBaseInfoDTO = holderUtil.get();
-        driverFeign.setDriverStatus(driverBaseInfoDTO.getId(),DriverStatusEnum.TRANSPORTING);
-        //4更新運單狀態。
-        List<Long> list = transportFeign.getFreightListByTaskId(taskId).stream().map(TaskWaybillDTO::getWaybillId).toList();
-
-        transportFeign.setWaybillStatusList(list,WaybillStatusEnum.IN_TRANSIT);
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void arrive(TransportTaskArriveDTO transportTaskArriveDTO) {
         //1,获取校验参数
         Long taskId = transportTaskArriveDTO.getTaskId();
@@ -189,40 +179,38 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
                 .set(TransportTaskEntity::getArrivingTime, LocalDateTime.now())
                 .set(TransportTaskEntity::getStatus,TransportTaskStatusEnum.ARRIVED)
                 .update();
-        //到站咯，那就要处理一下货物的下一个归属啦
-        //3,对应运单的任务，更改现在的id和下一个id，我觉得非常有必要再次引入msg，因为这是前端返回，不能太慢。
 
-        //4,发送信息给对应arriveFreightPlan队列。
+        //3,构建到站流转消息
         ArriveFreightPlanMsgDTO arriveFreightPlanMsgDTO = new ArriveFreightPlanMsgDTO();
         arriveFreightPlanMsgDTO.setOrganId(transportTaskEntity.getEndId());
         List<Long> list = transportFeign.getFreightListByTaskId(taskId).stream().map(TaskWaybillDTO::getWaybillId).toList();
         arriveFreightPlanMsgDTO.setWayBillIdList(list);
-        rabbitTemplate.convertAndSend(RabbitMqConstant.DISPATCH_DIRECT,RabbitMqConstant.DISPATCH_ARRIVE_FREIGHT_PLAN_ROUTE_KEY,arriveFreightPlanMsgDTO);
 
+        //4,和任务状态更新放在同一个本地事务里写 outbox，事务提交后由 base-service 的 OutboxRelay 可靠投递，
+        //避免“数据库已改但 MQ 没发出去”的双写不一致
+        outboxService.save(String.valueOf(taskId),
+                RabbitMqConstant.DISPATCH_DIRECT,
+                RabbitMqConstant.DISPATCH_ARRIVE_FREIGHT_PLAN_ROUTE_KEY,
+                arriveFreightPlanMsgDTO);
     }
 
     @Override
-    @GlobalTransactional(name = "driver-come-back")
-    public void comeBackRegistry(Long taskId) {
-        //1,检查任务
-        TransportTaskEntity transportTaskEntity = getById(taskId);
+    public TransportTaskDTO comeBackRegistryLocal(Long taskId) {
+        TransportTaskEntity transportTaskEntity = transportTaskMapper.selectById(taskId);
         if (ObjectUtil.isEmpty(transportTaskEntity)) {
             throw new MyWebException(TransportTaskExceptionEnum.TASK_NOT_FOUND);
         }
-        //2,设置回车时间,更新
         lambdaUpdate().eq(TransportTaskEntity::getId, taskId)
                 .set(TransportTaskEntity::getBackTime, LocalDateTime.now())
                 .set(TransportTaskEntity::getStatus,TransportTaskStatusEnum.COMPLETED)
                 .update();
-        //3,设置人员状态和车辆状态。
-        BaseInfoDTO driverBaseInfoDTO = holderUtil.get();
-        driverFeign.setDriverStatus(driverBaseInfoDTO.getId(),DriverStatusEnum.RELAX);
-        baseFeign.setTruckStatus(transportTaskEntity.getTruckId(), TruckStatusEnum.RELAX);
+        return BeanUtil.copyProperties(transportTaskEntity, TransportTaskDTO.class);
     }
 
     @Override
     public void removeTask(Long taskId) {
         removeById(taskId);
     }
+
 
 }

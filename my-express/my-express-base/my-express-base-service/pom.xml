@@ -41,6 +41,10 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-amqp</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-seata</artifactId>
+        </dependency>
         <!-- 使用 @Cacheable(truck) 多级缓存，需要 Redis -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -78,6 +82,18 @@
             <groupId>com.github.computer114514</groupId>
             <artifactId>my-express-organ-api</artifactId>
             <version>1.0-SNAPSHOT</version>
+        </dependency>
+        <!-- OutboxRelay 处理 Redis 目标 freight.push 时需要 FreightDTO/FreightPushMsgDTO -->
+        <dependency>
+            <groupId>com.github.computer114514</groupId>
+            <artifactId>my-express-transport-domain</artifactId>
+            <version>1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.github.computer114514</groupId>
+            <artifactId>my-express-driver-api</artifactId>
+            <version>1.0-SNAPSHOT</version>
+            <scope>compile</scope>
         </dependency>
     </dependencies>
 

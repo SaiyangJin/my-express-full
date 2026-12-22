@@ -56,7 +56,7 @@ public class TaskWaybillImpl extends ServiceImpl<TaskWaybillMapper, TaskWaybillE
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional(transactionManager = "dataSourceTransactionManager", rollbackFor = Exception.class)
     public void saveBatch(List<TaskWaybillDTO> list) {
         List<TaskWaybillEntity> taskWaybillEntityList = list.stream().map(one -> BeanUtil.copyProperties(one, TaskWaybillEntity.class)).toList();
         taskWaybillMapper.saveBatchOld(taskWaybillEntityList);

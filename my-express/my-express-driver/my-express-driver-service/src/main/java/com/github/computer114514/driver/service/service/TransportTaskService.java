@@ -23,11 +23,18 @@ public interface TransportTaskService {
 
     TransportTaskDTO getTransportTaskDetail(Long taskId);
 
-    void startTransport(TransportTaskStartTransportDTO transportTaskStartTransportDTO);
+    /**
+     * 仅更新本地运输任务状态（开始运输）
+     */
+    void startTransportLocal(TransportTaskStartTransportDTO transportTaskStartTransportDTO);
 
     void arrive(TransportTaskArriveDTO transportTaskArriveDTO);
 
-    void comeBackRegistry(Long taskId);
+    /**
+     * 更新本地运输任务状态（回车完成）
+     */
+    TransportTaskDTO comeBackRegistryLocal(Long taskId);
 
     void removeTask(Long taskId);
+
 }

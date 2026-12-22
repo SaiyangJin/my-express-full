@@ -7,6 +7,9 @@ import com.github.computer114514.common.vo.BasePageVO;
 public interface AddressBookService {
     BasePageVO<AddressBookDTO> getPage(BasePageRequestDTO basePageRequestDTO);
 
+    /**
+     * 创建地址簿
+     */
     void create(AddressBookDTO addressBookDTO);
 
     void update(AddressBookDTO addressBookDTO);

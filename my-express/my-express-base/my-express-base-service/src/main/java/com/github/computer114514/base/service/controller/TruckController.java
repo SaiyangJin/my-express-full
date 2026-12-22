@@ -50,11 +50,6 @@ public class TruckController {
         return truckService.getUnDispatchedTruck(organId);
     }
 
-    @PostMapping("/{truckId}/bind/{courierId}")
-    void bindCourier2Truck(@PathVariable("truckId") @NotNull(message = "truckId不能为空") Long truckId,
-                           @PathVariable("courierId") @NotNull(message = "courierId不能为空") Long courierId) {
-        truckService.bindCourier2Truck(truckId, courierId);
-    }
 
     @PostMapping("/{truckId}/status")
     void setTruckStatus(@PathVariable("truckId") @NotNull(message = "truckId不能为空") Long truckId,

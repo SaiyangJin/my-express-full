@@ -4,7 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.github.computer114514.common.exception.MyWebException;
-import com.github.computer114514.common.rabbit.CacheRemoveMsgSimpleDTO;
+import com.github.computer114514.common.rabbit.CacheRemoveMsgDTO;
 import com.github.computer114514.organ.api.feign.OrganFeign;
 import com.github.computer114514.organ.domain.dto.BaseNodeDTO;
 import com.github.computer114514.organ.domain.dto.OrganDTO;
@@ -28,7 +28,7 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.github.computer114514.common.constant.RabbitMqConstant.CUSTOMIZED_CACHE_REMOVE_FANOUT;
+import static com.github.computer114514.common.constant.RabbitMqConstant.CACHE_REMOVE_FANOUT;
 
 @Service
 public class OrganServiceImpl implements OrganService {
@@ -42,8 +42,6 @@ public class OrganServiceImpl implements OrganService {
     private OrganRepository organRepository;
     @Resource
     private RabbitTemplate rabbitTemplate;
-
-    private final String cacheKeyPrefix ="organStats:";
 
     @Override
     @Cacheable(cacheNames = "organ_all_organ" ,key = "'all_organ'")
@@ -95,7 +93,7 @@ public class OrganServiceImpl implements OrganService {
             throw new MyWebException(OrganExceptionEnum.ORGAN_TYPE_ERROR);
         }
         BaseNodeEntity specificNodeByOrganDTO = OrganUtil.getSpecificNodeByOrganDTO(organDTO);
-        if(ObjectUtil.isEmpty(specificNodeByOrganDTO)){
+        if(ObjectUtil.isNull(specificNodeByOrganDTO)){
 //            return ResponseEntity.error("机构名称格式错误");
             throw new MyWebException(OrganExceptionEnum.ORGAN_NAME_ERROR);
         }
@@ -103,6 +101,7 @@ public class OrganServiceImpl implements OrganService {
         specificNodeByOrganDTO.setBid(IdWorker.getId());
         //直接创建，如果创建失败，怎么办？
         organServiceBean.create(specificNodeByOrganDTO);
+        sendCacheRemoveMsg("organ_all_organ", "all_organ");
     }
 
     @Override
@@ -132,24 +131,31 @@ public class OrganServiceImpl implements OrganService {
         //直接创建，如果创建失败，怎么办？
         organServiceBean.update(specificNodeByOrganDTO);
 
-
-        //删除机构相关的缓存
-        CacheRemoveMsgSimpleDTO cacheRemoveMsgSimpleDTO = new CacheRemoveMsgSimpleDTO(cacheKeyPrefix + id);
-        rabbitTemplate.convertAndSend(CUSTOMIZED_CACHE_REMOVE_FANOUT,"", cacheRemoveMsgSimpleDTO);
+        //广播清除其他实例上的 Spring Cache L1（organ_get_organ、organ_all_organ），
+        //CacheListener 收到后会调用 MyCache.evict，同时删除本机 Caffeine 和 Redis 缓存
+        sendCacheRemoveMsg("organ_get_organ", id.toString());
+        sendCacheRemoveMsg("organ_all_organ", "all_organ");
     }
 
     @Override
     @Caching(evict = {
             @CacheEvict(cacheNames = "organ_get_organ" ,key = "#bid"),
             @CacheEvict(cacheNames = "organ_all_organ" ,key = "'all_organ'")
-
     })
     public void delete(Long bid) {
         organRepository.delete(bid);
-        //删除机构相关的缓存
-        CacheRemoveMsgSimpleDTO cacheRemoveMsgSimpleDTO = new CacheRemoveMsgSimpleDTO(cacheKeyPrefix + bid);
 
-        rabbitTemplate.convertAndSend(CUSTOMIZED_CACHE_REMOVE_FANOUT,"", cacheRemoveMsgSimpleDTO);
+        //广播清除其他实例上的 Spring Cache L1（organ_get_organ、organ_all_organ）
+        sendCacheRemoveMsg("organ_get_organ", bid.toString());
+        sendCacheRemoveMsg("organ_all_organ", "all_organ");
+    }
+
+    /**
+     * 向所有实例广播 Spring Cache 失效消息
+     */
+    private void sendCacheRemoveMsg(String cacheName, String key) {
+        CacheRemoveMsgDTO msg = new CacheRemoveMsgDTO(cacheName, key);
+        rabbitTemplate.convertAndSend(CACHE_REMOVE_FANOUT, "", msg);
     }
 
     @Override

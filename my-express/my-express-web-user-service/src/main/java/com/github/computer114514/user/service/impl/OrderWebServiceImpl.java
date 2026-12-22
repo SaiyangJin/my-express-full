@@ -53,7 +53,7 @@ public class OrderWebServiceImpl implements OrderService {
         BasePageVO<OrderSimpleVO> orderSimpleVOBasePageVO = new BasePageVO<>();
         List<OrderDTO> list = page.getList();
         orderSimpleVOBasePageVO.setCount(page.getCount());
-        orderSimpleVOBasePageVO.setList( list.stream().map(one -> BeanUtil.copyProperties(one, OrderSimpleVO.class)).toList());
+        orderSimpleVOBasePageVO.setList(list.stream().map(one -> BeanUtil.copyProperties(one, OrderSimpleVO.class)).toList());
         return orderSimpleVOBasePageVO;
     }
 
@@ -85,6 +85,7 @@ public class OrderWebServiceImpl implements OrderService {
         if(ObjectUtil.notEqual(userId,orderDTO.getUserId())){
             throw new MyWebException(OrderExceptionEnum.ORDER_CHECK_UNAUTHORIZED);
         }
+
         //2,再查看軌跡
         RouteDTO routeDTO =transportFeign.getRouteByOrderId(orderId);
         if(ObjectUtil.isEmpty(routeDTO)){

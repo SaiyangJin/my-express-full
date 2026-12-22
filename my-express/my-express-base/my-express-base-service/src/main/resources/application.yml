@@ -1,6 +1,10 @@
 server:
   port: 8107
 spring:
+  task:
+    scheduling:
+      pool:
+        size: 4
   cloud:
     nacos:
       username: nacos

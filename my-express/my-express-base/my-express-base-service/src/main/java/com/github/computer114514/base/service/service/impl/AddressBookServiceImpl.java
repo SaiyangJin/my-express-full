@@ -56,17 +56,16 @@ public class AddressBookServiceImpl extends ServiceImpl<AddressBookMapper, Addre
 
     @Override
     public void create(AddressBookDTO addressBookDTO) {
-        //得检查检查你的逻辑
-        Long userId = addressBookDTO.getUserId();
+        //1,获取当前用户id
+        Long userId = holderUtil.getId();
 
+        //2,检查默认信息
         Integer isDefault = addressBookDTO.getIsDefault();
         if(isDefault!=0&&isDefault!=1){
             throw new MyWebException(AddressBookExceptionEnum.IS_DEFAULT_ERROR);
         }
-        UserBaseInfoDTO userDTO=userFeign.getByUserId(userId);
-        if(ObjectUtil.isEmpty(userDTO)){
-            throw new MyWebException(AddressBookExceptionEnum.USER_NOT_FOUND);
-        }
+
+        //3,新增地址
         AddressBookEntity addressBookEntity = BeanUtil.copyProperties(addressBookDTO, AddressBookEntity.class);
         addressBookEntity.setCreateTime(LocalDateTime.now());
         addressBookEntity.setUpdateTime(LocalDateTime.now());
@@ -79,18 +78,23 @@ public class AddressBookServiceImpl extends ServiceImpl<AddressBookMapper, Addre
 
     @Override
     public void update(AddressBookDTO addressBookDTO) {
+        //1,获取信息
         Long id = addressBookDTO.getId();
         Integer isDefault = addressBookDTO.getIsDefault();
-        Long userId = addressBookDTO.getUserId();
+        Long userId = holderUtil.getId();
+
+        //2,检查地址是否存在
         boolean exists = exists(new LambdaUpdateWrapper<AddressBookEntity>().eq(AddressBookEntity::getId, id));
         if(!exists){
             throw new MyWebException(AddressBookExceptionEnum.ADDRESS_BOOK_NOT_FOUND);
         }
+
+        //3,更新地址
         AddressBookEntity addressBookEntity = BeanUtil.copyProperties(addressBookDTO, AddressBookEntity.class);
         addressBookEntity.setCreateTime(LocalDateTime.now());
         addressBookEntity.setUpdateTime(LocalDateTime.now());
+
         //清楚以前的默认地址
-        clearDefaultAddress(addressBookDTO.getUserId());
         if(isDefault==1){
             clearDefaultAddress(userId);
         }

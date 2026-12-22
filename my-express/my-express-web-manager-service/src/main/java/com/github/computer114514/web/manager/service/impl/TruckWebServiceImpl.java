@@ -66,9 +66,4 @@ public class TruckWebServiceImpl implements TruckWebService {
     public void delete(Long id) {
         baseFeign.deleteTruck(id);
     }
-
-    @Override
-    public void bindCourier2Truck(Long truckId, Long courierId) {
-        baseFeign.bindCourier2Truck(truckId,courierId);
-    }
 }

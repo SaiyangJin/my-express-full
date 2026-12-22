@@ -59,7 +59,7 @@ public interface CourierFeign {
     CourierTaskDTO getTaskById(@PathVariable("id") Long id);
 
     @PostMapping("/courier/task/pickup")
-    void pickUp(@RequestBody PickUpDTO pickUpDTO);
+    void pickUpAndCreateTransportInfo(@RequestBody PickUpDTO pickUpDTO);
 
     @PostMapping("/courier/task/send-msg")
     void sendDispatchTaskMsg(@RequestBody DispatchTaskMsgDTO dispatchTaskMsgDTO);

@@ -20,7 +20,7 @@ public interface TransportTaskService {
      * @param driverQueryTypeEnum
      * @return
      */
-    BasePageVO<TransportTaskVO> getPage(@NotNull(message="頁面數不能爲空") Integer pageNum, @NotNull(message="页码不能为空")
+    BasePageVO<TransportTaskVO> getTransportTaskPage(@NotNull(message="頁面數不能爲空") Integer pageNum, @NotNull(message="页码不能为空")
     Integer pageSize, @NotNull(message="请选择查询类型") DriverQueryTypeEnum driverQueryTypeEnum);
 
     TransportTaskDetailVO getTransportTaskDetail(@NotNull(message="id不能为空") Long taskId);

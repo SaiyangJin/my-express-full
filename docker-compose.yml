@@ -619,7 +619,7 @@ services:
       - ./docker/seata/application.yml:/seata-server/resources/application.yml:ro
       - seata-store:/root/logs/seata/store
     environment:
-      _JAVA_OPTIONS: "-Xmx256m"
+      _JAVA_OPTIONS: "-Xms256m -Xmx256m"
     networks:
       - my-express
     restart: unless-stopped

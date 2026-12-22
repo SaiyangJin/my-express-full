@@ -32,14 +32,19 @@ public class OutboxEntity {
     private Long id;
 
     /**
-     * 业务类型，例如 COURIER_TASK
-     */
-    private String bizType;
-
-    /**
-     * 业务主键，例如 orderId
+     * 业务主键，例如 orderId，和 exchange、routingKey 一起作为幂等键
      */
     private String bizId;
+
+    /**
+     * 目标交换机
+     */
+    private String exchange;
+
+    /**
+     * 路由键
+     */
+    private String routingKey;
 
     /**
      * 消息内容，JSON

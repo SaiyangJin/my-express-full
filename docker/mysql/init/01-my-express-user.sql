@@ -270,8 +270,9 @@ DROP TABLE IF EXISTS `message_outbox`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `message_outbox` (
   `id` bigint NOT NULL AUTO_INCREMENT,
-  `biz_type` varchar(64) NOT NULL COMMENT '业务类型，指定是什么业务的消息',
-  `biz_id` varchar(64) NOT NULL COMMENT '业务id，和biz_type组合成唯一的幂等id，防止重复发送',
+  `biz_id` varchar(64) NOT NULL COMMENT '业务id，和exchange、routing_key组合成唯一的幂等键，防止重复发送',
+  `exchange` varchar(128) NOT NULL COMMENT '目标交换机',
+  `routing_key` varchar(128) NOT NULL COMMENT '路由键',
   `payload` text NOT NULL COMMENT '消息内容，只序列化文本，需要发送的时候再反序列化',
   `status` tinyint NOT NULL DEFAULT '0' COMMENT '0-待发送 1-已发送 2-失败',
   `retry_count` int NOT NULL DEFAULT '0' COMMENT '重试次数',
@@ -280,7 +281,7 @@ CREATE TABLE `message_outbox` (
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_biz` (`biz_type`,`biz_id`) COMMENT '业务类型和业务id的组合,唯一,幂等,防止重复发送',
+  UNIQUE KEY `uk_biz` (`biz_id`,`exchange`,`routing_key`) COMMENT '业务id+交换机+路由键,唯一,幂等,防止重复发送',
   KEY `idx_status_next` (`status`,`next_retry_at`),
   KEY `idx_status` (`status`) COMMENT '状态索引'
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='outbox本地事务表，存储rabbitmq的消息们';
@@ -292,9 +293,59 @@ CREATE TABLE `message_outbox` (
 
 LOCK TABLES `message_outbox` WRITE;
 /*!40000 ALTER TABLE `message_outbox` DISABLE KEYS */;
-INSERT INTO `message_outbox` VALUES (1,'courierTask.create','MY12000006','{\"name\":\"张三\",\"orderId\":\"MY12000006\",\"phone\":\"13800138000\",\"address\":\"北京市东城区解放路1号\",\"itemInfo\":\"笔记本电脑一台，含原装充电器\",\"longitude\":116.416334,\"latitude\":39.928359,\"taskType\":\"PICK_UP\",\"estimateWeight\":1500,\"estimateVolume\":5000}',1,1,'2026-11-03 10:55:18','2026-11-03 18:56:17','2026-11-02 11:51:26','2026-11-03 18:53:17'),(2,'courierTask.create','MY12000007','{\"name\":\"张三\",\"orderId\":\"MY12000007\",\"phone\":\"13800138000\",\"address\":\"北京市东城区解放路1号\",\"itemInfo\":\"烧饼10个装(新鲜日期)\",\"longitude\":116.416334,\"latitude\":39.928359,\"taskType\":\"PICK_UP\",\"estimateWeight\":1500,\"estimateVolume\":5000}',1,1,'2026-11-03 10:55:21','2026-11-03 18:56:18','2026-11-02 11:53:13','2026-11-03 18:53:17');
+INSERT INTO `message_outbox` VALUES (1,'MY12000006','courierTask.direct','courierTask.create','{\"name\":\"张三\",\"orderId\":\"MY12000006\",\"phone\":\"13800138000\",\"address\":\"北京市东城区解放路1号\",\"itemInfo\":\"笔记本电脑一台，含原装充电器\",\"longitude\":116.416334,\"latitude\":39.928359,\"taskType\":\"PICK_UP\",\"estimateWeight\":1500,\"estimateVolume\":5000}',1,1,'2026-11-03 10:55:18','2026-11-03 18:56:17','2026-11-02 11:51:26','2026-11-03 18:53:17'),(2,'MY12000007','courierTask.direct','courierTask.create','{\"name\":\"张三\",\"orderId\":\"MY12000007\",\"phone\":\"13800138000\",\"address\":\"北京市东城区解放路1号\",\"itemInfo\":\"烧饼10个装(新鲜日期)\",\"longitude\":116.416334,\"latitude\":39.928359,\"taskType\":\"PICK_UP\",\"estimateWeight\":1500,\"estimateVolume\":5000}',1,1,'2026-11-03 10:55:21','2026-11-03 18:56:18','2026-11-02 11:53:13','2026-11-03 18:53:17');
 /*!40000 ALTER TABLE `message_outbox` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `redis_message_outbox`
+--
+
+DROP TABLE IF EXISTS `redis_message_outbox`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `redis_message_outbox` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `biz_id` varchar(64) NOT NULL COMMENT '业务id，和action组合成唯一幂等键',
+  `action` varchar(128) NOT NULL COMMENT 'Redis动作名，如freight.push',
+  `payload` text NOT NULL COMMENT '动作参数，JSON',
+  `status` tinyint NOT NULL DEFAULT '0' COMMENT '0-待发送 1-已发送 2-失败',
+  `retry_count` int NOT NULL DEFAULT '0' COMMENT '重试次数',
+  `next_retry_at` datetime DEFAULT NULL COMMENT '下次重试时间',
+  `claimed_at` datetime DEFAULT NULL COMMENT '持有过期时间',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_biz_action` (`biz_id`,`action`) COMMENT '业务id+动作名,唯一,幂等,防止重复执行',
+  KEY `idx_status_next` (`status`,`next_retry_at`),
+  KEY `idx_status` (`status`) COMMENT '状态索引'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Redis outbox本地事务表';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `mongo_message_outbox`
+--
+
+DROP TABLE IF EXISTS `mongo_message_outbox`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `mongo_message_outbox` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `biz_id` varchar(64) NOT NULL COMMENT '业务id，和action组合成唯一幂等键',
+  `action` varchar(128) NOT NULL COMMENT 'Mongo动作名，如route.save',
+  `payload` text NOT NULL COMMENT '动作参数，JSON',
+  `status` tinyint NOT NULL DEFAULT '0' COMMENT '0-待发送 1-已发送 2-失败',
+  `retry_count` int NOT NULL DEFAULT '0' COMMENT '重试次数',
+  `next_retry_at` datetime DEFAULT NULL COMMENT '下次重试时间',
+  `claimed_at` datetime DEFAULT NULL COMMENT '持有过期时间',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_biz_action` (`biz_id`,`action`) COMMENT '业务id+动作名,唯一,幂等,防止重复执行',
+  KEY `idx_status_next` (`status`,`next_retry_at`),
+  KEY `idx_status` (`status`) COMMENT '状态索引'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Mongo outbox本地事务表';
+/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Table structure for table `task_waybill`

@@ -42,9 +42,6 @@ public interface BaseFeign {
     @GetMapping("/base/truck/undispatched/{organId}")
     TruckDTO getUnDispatchedTruck(@PathVariable("organId") Long organId);
 
-    @PostMapping("/base/truck/{truckId}/bind/{courierId}")
-    void bindCourier2Truck(@PathVariable("truckId") Long truckId,
-                           @PathVariable("courierId") Long courierId);
 
     @PostMapping("/base/truck/{truckId}/status")
     void setTruckStatus(@PathVariable("truckId") Long truckId,

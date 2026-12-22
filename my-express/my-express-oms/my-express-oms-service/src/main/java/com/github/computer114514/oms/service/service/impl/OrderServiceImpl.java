@@ -53,7 +53,6 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
     private final GenerateIdUtil generateIdUtil;
     private final TransportFeign transportFeign;
     private final ScopeFeign scopeFeign;
-    private final CourierFeign courierFeign;
     private final CarriageFeign carriageFeign;
     private final HolderUtil<BaseInfoDTO> holderUtil;
     private final TestServiceImpl testService;
@@ -145,15 +144,22 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
 
     @Override
     public void onPickUp(String orderId, Integer weight, Integer volume) {
-        update(new LambdaUpdateWrapper<OrderEntity>()
-                .eq(OrderEntity::getId,orderId)
+        boolean updated = update(new LambdaUpdateWrapper<OrderEntity>()
+                .eq(OrderEntity::getId, orderId)
+                .eq(OrderEntity::getStatus, OrderStatusEnum.CREATED)
                 .set(OrderEntity::getStatus, OrderStatusEnum.PROCESSING.getCode())
-                .set(OrderEntity::getWeight,weight)
+                .set(OrderEntity::getWeight, weight)
                 .set(OrderEntity::getVolume, volume));
-        log.info(" 更新订单状态成功!信息：订单号={}", orderId);
+        if (updated) {
+            log.info(" 更新订单状态成功!信息：订单号={}", orderId);
+        } else {
+            // MQ 至少一次投递，重复消息或订单不存在时直接忽略，保证消费幂等
+            log.info(" 订单无需更新(不存在或已处理),订单号={}", orderId);
+        }
     }
 
     @Override
+    @Transactional
     public void setOrderStatusList(List<String> longs, OrderStatusEnum orderStatusEnum) {
         lambdaUpdate()
                 .set(OrderEntity::getStatus,orderStatusEnum)
@@ -310,6 +316,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
 
 
     @Override
+    @Transactional
     public void setOrderStatus(String orderId, OrderStatusEnum orderStatusEnum) {
         lambdaUpdate()
                 .set(OrderEntity::getStatus,orderStatusEnum)

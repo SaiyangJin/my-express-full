@@ -220,4 +220,9 @@ public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> i
         }
         return null;
     }
+
+    @Override
+    public DriverDTO getDriverById(Long driverId) {
+        return BeanUtil.copyProperties(getById(driverId), DriverDTO.class);
+    }
 }

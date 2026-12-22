@@ -10,6 +10,7 @@ import com.github.computer114514.transport.service.service.MapService;
 import com.github.computer114514.transport.service.service.RouteService;
 import com.github.computer114514.transport.service.service.TaskWayBillService;
 import com.github.computer114514.transport.service.service.TransportService;
+import com.github.computer114514.transport.service.service.WayBillFlowService;
 import com.github.computer114514.transport.service.service.WayBillService;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
@@ -47,13 +48,15 @@ public class TransportController {
     private WayBillService wayBillService;
 
     @Resource
+    private WayBillFlowService wayBillFlowService;
+
+    @Resource
     private TaskWayBillService taskWayBillService;
 
-    // ==================== 路线规划相关 ====================
 
-    @PostMapping("/route")
-    public void create(@RequestBody @Valid RouteDTO routeDTO) {
-        transportService.create(routeDTO);
+    @PostMapping("/generate")
+    public void generateRouteAndWaybill(@RequestBody @Valid RouteDTO routeDTO) {
+        transportService.generateRouteAndWaybill(routeDTO);
     }
 
     // ==================== 运单管理相关 ====================
@@ -73,6 +76,7 @@ public class TransportController {
     public void waybillOnArriveList(
             @RequestBody @NotEmpty(message = "运单ID列表不能为空") List<Long> waybillIdList,
             @RequestParam("organId") @NotNull(message = "机构ID不能为空") Long organId) {
+
         wayBillService.onArriveList(waybillIdList, organId);
     }
 
@@ -80,7 +84,7 @@ public class TransportController {
     public void setWaybillStatusList(
             @RequestBody @NotEmpty(message = "运单ID列表不能为空") List<Long> list,
             @RequestParam("status") @NotNull(message = "运单状态不能为空") WaybillStatusEnum waybillStatusEnum) {
-        wayBillService.setWaybillStatusList(list, waybillStatusEnum);
+        wayBillFlowService.setWaybillStatusList(list, waybillStatusEnum);
     }
 
     // ==================== 任务运单关联相关 ====================

@@ -22,8 +22,9 @@ public interface OutboxMapper extends BaseMapper<OutboxEntity> {
      */
     @Select("""
             SELECT id,
-                   biz_type      AS bizType,
                    biz_id        AS bizId,
+                   exchange,
+                   routing_key   AS routingKey,
                    payload,
                    status,
                    retry_count   AS retryCount,
@@ -32,11 +33,11 @@ public interface OutboxMapper extends BaseMapper<OutboxEntity> {
                    update_time   AS updateTime
             FROM message_outbox
             WHERE status = 0
-              AND (next_retry_at IS NULL OR next_retry_at <= NOW())
+              AND (next_retry_at IS NULL OR next_retry_at <= #{now})
             ORDER BY id
             LIMIT #{limit}
             """)
-    List<OutboxEntity> selectPending(@Param("limit") int limit);
+    List<OutboxEntity> selectPending(@Param("limit") int limit, @Param("now") LocalDateTime now);
     /**
      * 专门把对应id更新成status3，claimedAt的方法，status=0，乐观锁
      */
@@ -69,8 +70,8 @@ public interface OutboxMapper extends BaseMapper<OutboxEntity> {
      */
     @Update("""
             UPDATE message_outbox
-            SET retry_count = retry_count + 1,
-                status = CASE WHEN retry_count + 1 >= #{maxRetry} THEN 2 ELSE 0 END,
+            SET status = CASE WHEN retry_count + 1 >= #{maxRetry} THEN 2 ELSE 0 END,
+                retry_count = retry_count + 1,
                 next_retry_at = #{nextRetryAt},
                 update_time = NOW()
             WHERE id = #{id}
@@ -86,8 +87,8 @@ public interface OutboxMapper extends BaseMapper<OutboxEntity> {
             SET status=0,
                 update_time = NOW()
             WHERE status = 3
-            AND claimed_at <= NOW()
+            AND claimed_at <= #{now}
             """
     )
-    void clearClaimedMessage();
+    void clearClaimedMessage(@Param("now") LocalDateTime now);
 }

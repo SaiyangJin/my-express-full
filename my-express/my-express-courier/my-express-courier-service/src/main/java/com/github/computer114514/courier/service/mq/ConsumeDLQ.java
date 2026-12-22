@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONUtil;
+import com.github.computer114514.common.exception.MyException;
 import com.github.computer114514.courier.domain.dto.task.CourierTaskDTO;
 import com.github.computer114514.courier.domain.dto.task.DispatchTaskMsgDTO;
 import com.github.computer114514.courier.service.service.CourierTaskService;
@@ -42,7 +43,7 @@ public class ConsumeDLQ {
      */
     public void consumeCourierDLQ()  {
         // 获取本地要消费的消息数量。
-        Long total = rabbitTemplate.execute(channel -> channel.messageCount(DLQ_COURIER));
+        Long total = rabbitTemplate.execute(channel -> channel.messageCount(DLQ_COURIER_TASK));
 
         // 取出请求头获取到重试次数
         if(ObjectUtil.isNull(total)){
@@ -54,7 +55,7 @@ public class ConsumeDLQ {
             rabbitTemplate.execute(channel -> {
 
                     //这样获取可以手动 ack
-                    GetResponse getResponse = channel.basicGet(DLQ_COURIER, false);
+                    GetResponse getResponse = channel.basicGet(DLQ_COURIER_TASK, false);
 
                     //判空
                     if (ObjectUtil.isNull(getResponse)) {
@@ -96,16 +97,16 @@ public class ConsumeDLQ {
                             //如果再次处理失败,看 retryCount，如果重试次数大于了3，直接放到永久删除队列
                             if (retryCount+1 >= 3) {
                                 //直接放到永久删除队列
-                                 sendMessageBack(COURIER_DELETE_QUEUE, getResponse, headers);
+                                 sendMessageBack(COURIER_TASK_DELETE_QUEUE, getResponse, headers);
                                 channel.basicAck(tag,false);
                                 return null;
                             }
                             //重新放进 DLQ
-                            sendMessageBack(DLQ_COURIER, getResponse,headers);
+                            sendMessageBack(DLQ_COURIER_TASK, getResponse,headers);
                             //ack，删除消息
                             channel.basicAck(tag,false);
                         } catch (Exception ex) {
-                            log.error("到队列{}信息发送失败,错误json:{},异常信息：", DLQ_COURIER, string, ex);
+                            log.error("到队列{}信息发送失败,错误json:{},异常信息：", DLQ_COURIER_TASK, string, ex);
                             channel.basicNack(tag, false, true);
                         }
                     }
@@ -127,8 +128,16 @@ public class ConsumeDLQ {
 
         //publisher 确认
         CorrelationData.Confirm confirm = correlation.getFuture().get(3, TimeUnit.SECONDS);
+
+        // 检查 broker 能否接收到消息
         if (!confirm.isAck()) {
             throw new AmqpException("回写 DLQ 未被 broker 确认");
+        }
+
+        // 检查 broker能否路由本消息
+        if (correlation.getReturned() != null) {
+            throw new MyException("消息无法路由，exchange=" + correlation.getReturned().getExchange()
+                    + ", routingKey=" + correlation.getReturned().getRoutingKey());
         }
     }
 

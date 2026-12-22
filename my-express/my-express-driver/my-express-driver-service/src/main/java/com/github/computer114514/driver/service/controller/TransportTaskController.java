@@ -6,6 +6,7 @@ import com.github.computer114514.driver.domain.dto.TransportTaskArriveDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskDTO;
 import com.github.computer114514.driver.domain.dto.TransportTaskStartTransportDTO;
 import com.github.computer114514.driver.domain.enums.DriverQueryTypeEnum;
+import com.github.computer114514.driver.service.service.TransportTaskFlowService;
 import com.github.computer114514.driver.service.service.TransportTaskService;
 import com.github.computer114514.transport.domain.dto.FreightDTO;
 import jakarta.annotation.Resource;
@@ -22,6 +23,8 @@ import java.util.List;
 public class TransportTaskController {
     @Resource
     private TransportTaskService transportTaskService;
+    @Resource
+    private TransportTaskFlowService transportTaskFlowService;
     // ==================== 运输任务相关 ====================
 
     @PostMapping("/task/dispatch")
@@ -55,7 +58,7 @@ public class TransportTaskController {
 
     @PostMapping("/task/start")
     public void startTransport(@RequestBody @Valid TransportTaskStartTransportDTO transportTaskStartTransportDTO) {
-        transportTaskService.startTransport(transportTaskStartTransportDTO);
+        transportTaskFlowService.startTransport(transportTaskStartTransportDTO);
     }
 
     @PostMapping("/task/arrive")
@@ -65,7 +68,7 @@ public class TransportTaskController {
 
     @PostMapping("/task/comeback")
     public void comeBackRegistry(@RequestParam("taskId") @NotNull(message = "任务ID不能为空") Long taskId) {
-        transportTaskService.comeBackRegistry(taskId);
+        transportTaskFlowService.comeBackRegistry(taskId);
     }
     @DeleteMapping("/task/remove")
     void removeTask(@RequestParam("taskId") Long taskId){

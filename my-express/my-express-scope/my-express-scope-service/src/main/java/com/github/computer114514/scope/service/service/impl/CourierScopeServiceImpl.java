@@ -44,43 +44,33 @@ public class CourierScopeServiceImpl implements CourierScopeService {
         //1，处理前端的coordinateList
         Long courierId = courierScopeSaveDTO.getId();
         List<CoordinateDTO> coordinateList = courierScopeSaveDTO.getCoordinateList();
+
         //2,转化为list<Point>
         List<Point> list = coordinateList.stream().map(one -> new Point(one.getLongitude(), one.getLatitude()))
                 .toList();
+
         //3,构建geoJsonPolygon
         GeoJsonPolygon geoJsonPolygon = new GeoJsonPolygon(list);
-        //4，构建courierScopeDTO？
+
+        //4，构建courierScopeDTO
         CourierScopeDTO courierScopeDTO = CourierScopeDTO.builder()
                 .courierId(courierId)
                 .geoJsonPolygon(geoJsonPolygon).build();
 
         CourierScopeEntity courierScopeEntity = BeanUtil.copyProperties(courierScopeDTO, CourierScopeEntity.class);
-        //判断是更新or新增
-        CourierDTO courierDTO = courierFeign.getByCourierId(courierId);
 
-        String name = courierDTO.getName();
-        courierDTO.setName(name);
-
-//        CourierScopeVO courierScopeVO = BeanUtil.copyProperties(courierScopeDTO, CourierScopeVO.class);
-//        //ok，终于复原成功
-//        List<CoordinateDTO> list = courierScopeDTO.getGeoJsonPolygon().getCoordinates().get(0).getCoordinates().stream()
-//                .map(one -> CoordinateDTO.builder().longitude(one.getX()).latitude(one.getY()).build()).toList();
-//        courierScopeVO.setCoordinateList(list);
-//
-//        courierScopeVO.setCourierId(courierId);
-//        return courierScopeVO;
-
-            if(CollUtil.isEmpty(getByCourierId(courierId).getCoordinateList())){
-                //新增
-                courierScopeRepository.insert(courierScopeEntity);
-            }else{
-                //更新
-                Query query = new Query(Criteria.where("courierId").is(courierId));
-                //目前更新这一个字段
-                Update update = new Update().set("geoJsonPolygon", geoJsonPolygon);
-                mongoTemplate.updateFirst(query,update,CourierScopeEntity.class);
-            }
-            //不需要try-catch，因为如果失败，直接抛全局了。
+        //5，操作数据
+        if(CollUtil.isEmpty(getByCourierId(courierId).getCoordinateList())){
+            //新增
+            courierScopeRepository.insert(courierScopeEntity);
+        }else{
+            //更新
+            Query query = new Query(Criteria.where("courierId").is(courierId));
+            //目前更新这一个字段
+            Update update = new Update().set("geoJsonPolygon", geoJsonPolygon);
+            mongoTemplate.updateFirst(query,update,CourierScopeEntity.class);
+        }
+        //不需要try-catch，因为如果失败，直接抛全局了。
     }
 
     @Override

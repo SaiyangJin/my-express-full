@@ -18,7 +18,6 @@ public interface TruckService {
 
     TruckDTO getUnDispatchedTruck(Long organId);
 
-    void bindCourier2Truck(Long truckId, Long courierId);
 
 
     void setTruckStatus(Long truckId, TruckStatusEnum truckStatusEnum);

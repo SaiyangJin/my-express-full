@@ -6,7 +6,7 @@ public enum TruckExceptionEnum implements BaseExceptionEnum {
     //顺延就是3吧，运递员错误码
     NUMBER_EXIST(11001,"操作失败：车牌号已存在"),
     CAR_NOT_FOUND(11002,"车辆不存在或已被删除"),
-    COURIER_NOT_FOUND(11003,"快递员找不到"),
+    DRIVER_NOT_FOUND(11003,"司机不存在"),
     ORGAN_ID_NOT_MATCH(11004, "组织Id不匹配");
 
     private final int code;

@@ -24,8 +24,8 @@ public class CourierTaskController {
 
     @GetMapping("/getUnPicked/{type}/{taskType}")
     public ResponseEntity<BasePageVO<CourierTaskSimpleVO>> getUnPicked(
-            @NotNull(message="类型不能为空") @PathVariable("type") Integer type,
-            @NotNull(message="类型不能为空") @PathVariable("taskType") Integer taskType){
+            @PathVariable @NotNull(message="类型不能为空") Integer type,
+            @PathVariable @NotNull(message="类型不能为空") Integer taskType){
         BasePageVO<CourierTaskSimpleVO> basePageVO=courierTaskService.getUnPicked(type,taskType);
         return ResponseEntity.success(basePageVO);
     }
@@ -37,13 +37,11 @@ public class CourierTaskController {
     @PostMapping("/pickUp")
     public ResponseEntity<Void> pickUp(@Valid @RequestBody PickUpVO pickUpVO){
         courierTaskService.pickUp(pickUpVO);
-//        return ResponseEntity.success(courierTaskVO);
         return ResponseEntity.success();
     }
     @PostMapping("/dispatch")
     public ResponseEntity<Void> dispatch(@Valid @RequestBody DispatchVO dispatchVO){
         courierTaskService.dispatch(dispatchVO);
-//        return ResponseEntity.success(courierTaskVO);
         return ResponseEntity.success();
     }
 

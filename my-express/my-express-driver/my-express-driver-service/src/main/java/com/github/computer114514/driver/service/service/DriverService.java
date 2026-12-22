@@ -1,14 +1,17 @@
 package com.github.computer114514.driver.service.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.github.computer114514.common.dto.BasePageDTO;
 import com.github.computer114514.common.dto.BasePageRequestDTO;
 import com.github.computer114514.common.vo.BaseLoginVO;
 import com.github.computer114514.driver.domain.dto.*;
 import com.github.computer114514.driver.domain.enums.DriverStatusEnum;
+import com.github.computer114514.driver.service.entity.DriverEntity;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-public interface DriverService {
+public interface DriverService extends IService<DriverEntity> {
 
     void create(DriverCreateDTO driverCreateDTO);
 
@@ -38,4 +41,6 @@ public interface DriverService {
      * @return
      */
     Long getRelaxestDriver(Long startOrganId);
+
+    DriverDTO getDriverById(Long driverId);
 }

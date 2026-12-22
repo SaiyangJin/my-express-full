@@ -19,12 +19,6 @@ spring:
       log-condition-evaluation-delta: false
       enabled: false
 
-seata:
-  enabled: true
-  tx-service-group: base_group
-
-
-
 logging:
   level:
     # 保留 DevTools 文件监听器的重启提示

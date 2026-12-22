@@ -20,8 +20,10 @@ public class TransportServiceImpl implements TransportService {
     private WayBillService wayBillService;
 
     @Override
-    public void create(RouteDTO routeDTO) {
+    public void generateRouteAndWaybill(RouteDTO routeDTO) {
+        // 调用路线规划服务生成路线（其实是查操作了现在）
         RouteDTO newRouteDTO = routeService.create(routeDTO);
+        // 调用运单生成服务生成运单
         wayBillService.generateWaybillByRoute(newRouteDTO);
     }
 }
