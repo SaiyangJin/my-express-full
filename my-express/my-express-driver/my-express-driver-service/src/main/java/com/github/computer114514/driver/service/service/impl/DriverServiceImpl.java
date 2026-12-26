@@ -22,6 +22,7 @@ import com.github.computer114514.common.utils.HolderUtil;
 import com.github.computer114514.common.utils.JwtUtils.JwtUtil;
 import com.github.computer114514.common.vo.BaseLoginVO;
 import com.github.computer114514.driver.domain.dto.*;
+import com.github.computer114514.driver.domain.enums.DriverExceptionEnum;
 import com.github.computer114514.driver.domain.enums.DriverManagerExceptionEnum;
 import com.github.computer114514.driver.domain.enums.DriverStatusEnum;
 import com.github.computer114514.driver.service.entity.DriverEntity;
@@ -31,6 +32,7 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -40,6 +42,14 @@ import java.util.concurrent.TimeUnit;
 public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> implements DriverService {
     private final String ACCOUNT_PREFIX="MYD_";
     private final String CAPTCHA_PREFIX="driver:captcha:";
+    /**
+     * 验证码防抖 key 前缀，完整 key = driver:captcha:debounce:{sign}
+     */
+    private final String CAPTCHA_DEBOUNCE_PREFIX="driver:captcha:debounce:";
+    /**
+     * 同一 sign 获取验证码的最小间隔（秒）
+     */
+    private final long CAPTCHA_DEBOUNCE_SECONDS=1;
     @Resource
     private StringRedisTemplate stringRedisTemplate;
     @Resource
@@ -114,15 +124,41 @@ public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> i
     }
     @Override
     public String getCaptcha(String sign) {
-        //1,生成验证码
-        CircleCaptcha circleCaptcha = CaptchaUtil.createCircleCaptcha(200, 100);
-        //2,保存到redis
-        String redisCaptchaKey = CAPTCHA_PREFIX + sign;
-        log.info("将验证码:{}存入Redis数据库",circleCaptcha.getCode());
-        stringRedisTemplate.opsForValue().set(redisCaptchaKey,circleCaptcha.getCode(),1, TimeUnit.MINUTES);
+        //防抖：同一 sign 5 秒内只允许获取一次验证码
+        String debounceKey = CAPTCHA_DEBOUNCE_PREFIX + sign;
+        Boolean acquired = null;
+        try {
+            //SET NX PX：抢到 key 才继续生成
+            acquired = stringRedisTemplate.opsForValue()
+                    .setIfAbsent(debounceKey, "1", Duration.ofSeconds(CAPTCHA_DEBOUNCE_SECONDS));
+        } catch (Exception e) {
+            //防抖只是保护措施，Redis 异常时不阻断获取验证码
+            log.warn("验证码防抖 Redis 异常，跳过防抖, sign={}", sign, e);
+        }
+        if (Boolean.FALSE.equals(acquired)) {
+            throw new MyException("验证码获取过于频繁，请稍后再试");
+        }
+        try {
+            //1,生成验证码
+            CircleCaptcha circleCaptcha = CaptchaUtil.createCircleCaptcha(200, 100);
+            //2,保存到redis
+            String redisCaptchaKey = CAPTCHA_PREFIX + sign;
+            log.info("将验证码:{}存入Redis数据库",circleCaptcha.getCode());
+            stringRedisTemplate.opsForValue().set(redisCaptchaKey,circleCaptcha.getCode(),1, TimeUnit.MINUTES);
 
-        //3,返回前端
-        return circleCaptcha.getImageBase64();
+            //3,返回前端
+            return circleCaptcha.getImageBase64();
+        } catch (RuntimeException e) {
+            //生成/写入失败时释放防抖 key，允许立即重试
+            if (Boolean.TRUE.equals(acquired)) {
+                try {
+                    stringRedisTemplate.delete(debounceKey);
+                } catch (Exception ex) {
+                    log.warn("验证码失败后释放防抖键失败, sign={}", sign, ex);
+                }
+            }
+            throw e;
+        }
     }
 
     @Override
@@ -169,9 +205,19 @@ public class DriverServiceImpl extends ServiceImpl<DriverMapper, DriverEntity> i
 
     @Override
     public void setDriverStatus(Long driverId,DriverStatusEnum driverStatusEnum) {
-        lambdaUpdate().eq(DriverEntity::getId,driverId)
-                .set(DriverEntity::getStatus,driverStatusEnum)
+        DriverStatusEnum necessaryStatus= switch (driverStatusEnum){
+            case PREPARING -> DriverStatusEnum.RELAX;
+            case TRANSPORTING -> DriverStatusEnum.PREPARING;
+            default -> driverStatusEnum;
+        };
+
+        boolean update = lambdaUpdate().eq(DriverEntity::getId, driverId)
+                .set(DriverEntity::getStatus, driverStatusEnum)
+                .eq(DriverEntity::getStatus,necessaryStatus)
                 .update();
+        if (!update) {
+            throw new MyWebException(DriverExceptionEnum.DRIVER_STATUS_ERROR);
+        }
     }
     @Override
     public List<Long> getRelaxDriverList(Long organId) {

@@ -15,6 +15,7 @@ import com.github.computer114514.transport.domain.dto.TaskWaybillDTO;
 import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
 import io.seata.spring.annotation.GlobalTransactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +38,7 @@ public class TransportTaskFlowServiceImpl implements TransportTaskFlowService {
     @GlobalTransactional(name = "driver-start-transport", rollbackFor = Exception.class)
     @Transactional(rollbackFor = Exception.class)
     public void startTransport(TransportTaskStartTransportDTO transportTaskStartTransportDTO) {
+
         //1,更新本地运输任务状态（同服务同库，直接本地调用，不再 Feign 调自己）
         transportTaskService.startTransportLocal(transportTaskStartTransportDTO);
 

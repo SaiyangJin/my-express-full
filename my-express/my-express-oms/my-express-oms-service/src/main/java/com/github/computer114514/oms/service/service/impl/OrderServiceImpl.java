@@ -1,6 +1,7 @@
 package com.github.computer114514.oms.service.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.PhoneUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -34,13 +35,17 @@ import com.github.computer114514.scope.api.feign.ScopeFeign;
 import com.github.computer114514.scope.domain.dto.OrganScopeDTO;
 import com.github.computer114514.transport.api.TransportFeign;
 import com.github.computer114514.transport.domain.dto.AmapGeoCodeResult;
+import com.github.computer114514.transport.domain.enums.WaybillExceptionEnum;
+import com.github.computer114514.transport.domain.enums.WaybillStatusEnum;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -57,9 +62,53 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
     private final HolderUtil<BaseInfoDTO> holderUtil;
     private final TestServiceImpl testService;
     private final OrderMessageOutboxService orderMessageOutboxService;
+    private final StringRedisTemplate stringRedisTemplate;
+
+    /**
+     * 下单防抖 key 前缀，完整 key = order:submit:debounce:{userId}
+     */
+    private static final String ORDER_SUBMIT_DEBOUNCE_KEY = "order:submit:debounce:";
+
+    /**
+     * 同一用户两次下单的最小间隔（秒）
+     */
+    private static final long ORDER_SUBMIT_DEBOUNCE_SECONDS = 5;
 
     @Override
     public void orderSave(MailingSaveDTO mailingSaveDTO) {
+        Long userId = mailingSaveDTO.getUserId();
+        String debounceKey = ORDER_SUBMIT_DEBOUNCE_KEY + userId;
+        Boolean acquired = null;
+        try {
+            //SET NX PX：同一用户 5 秒内只允许成功写入一次
+            acquired = stringRedisTemplate.opsForValue()
+                    .setIfAbsent(debounceKey, "1", Duration.ofSeconds(ORDER_SUBMIT_DEBOUNCE_SECONDS));
+        } catch (Exception e) {
+            //防抖只是保护措施，Redis 不可用时放行下单，避免影响主流程
+            log.warn("下单防抖 Redis 异常，跳过防抖, userId={}", userId, e);
+        }
+        if (Boolean.FALSE.equals(acquired)) {
+            throw new MyException("下单过于频繁，请5秒后再试");
+        }
+        try {
+            doOrderSave(mailingSaveDTO);
+        } catch (RuntimeException e) {
+            //下单失败释放防抖键，允许用户修改后立即重试；成功则保留到 5 秒后自动过期
+            if (Boolean.TRUE.equals(acquired)) {
+                try {
+                    stringRedisTemplate.delete(debounceKey);
+                } catch (Exception ex) {
+                    log.warn("下单失败后释放防抖键失败, userId={}", userId, ex);
+                }
+            }
+            throw e;
+        }
+    }
+
+    /**
+     * 下单主逻辑
+     */
+    private void doOrderSave(MailingSaveDTO mailingSaveDTO) {
         //下单逻辑
         //1，检查参数格式
         String itemInfo = mailingSaveDTO.getItemInfo();
@@ -161,10 +210,27 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, OrderEntity> impl
     @Override
     @Transactional
     public void setOrderStatusList(List<String> longs, OrderStatusEnum orderStatusEnum) {
-        lambdaUpdate()
-                .set(OrderEntity::getStatus,orderStatusEnum)
-                .in(OrderEntity::getId,longs)
+
+        if(CollUtil.isEmpty(longs)){
+            return ;
+        }
+        //制作 necessaryStatus
+        OrderStatusEnum necessaryStatus = switch (orderStatusEnum) {
+            case PROCESSING, USER_CANCELED -> OrderStatusEnum.CREATED;
+            case TRANSPORTING -> OrderStatusEnum.PROCESSING;
+            case COMPLETED -> OrderStatusEnum.TRANSPORTING;
+            default -> throw new MyException("不能将运单状态设置为创建！");
+        };
+
+        boolean update = lambdaUpdate()
+                .set(OrderEntity::getStatus, orderStatusEnum)
+                .in(OrderEntity::getId, longs)
+                .eq(OrderEntity::getStatus, necessaryStatus)
                 .update();
+
+        if (!update) {
+            throw new MyException(OrderExceptionEnum.ORDER_STATUS_ERROR);
+        }
     }
 
     @Override

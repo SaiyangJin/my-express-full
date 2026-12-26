@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.computer114514.base.api.feign.BaseFeign;
 import com.github.computer114514.base.domain.enums.TruckStatusEnum;
+import com.github.computer114514.common.constant.OutboxConstant;
 import com.github.computer114514.common.constant.RabbitMqConstant;
 import com.github.computer114514.common.dto.BaseInfoDTO;
 import com.github.computer114514.common.dto.BasePageDTO;
@@ -156,11 +157,14 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
         if (!hasTask(taskId)) {
             throw new MyWebException(TransportTaskExceptionEnum.TASK_NOT_FOUND);
         }
-        lambdaUpdate().eq(TransportTaskEntity::getId, taskId)
+        boolean update = lambdaUpdate().eq(TransportTaskEntity::getId, taskId)
                 .set(TransportTaskEntity::getStartCredList, credList)
                 .set(TransportTaskEntity::getLeavingTime, LocalDateTime.now())
-                .set(TransportTaskEntity::getStatus,TransportTaskStatusEnum.PROCESSING)
+                .set(TransportTaskEntity::getStatus, TransportTaskStatusEnum.PROCESSING)
+                .eq(TransportTaskEntity::getStatus, TransportTaskStatusEnum.CREATED)
                 .update();
+        if (!update)
+            throw new MyWebException(TransportTaskExceptionEnum.HAS_STARTED);
     }
 
     @Override
@@ -173,22 +177,25 @@ public class TransportTaskImpl extends ServiceImpl<TransportTaskMapper, Transpor
         if (ObjectUtil.isEmpty(transportTaskEntity)) {
             throw new MyWebException(TransportTaskExceptionEnum.TASK_NOT_FOUND);
         }
-        //2,存入数据库。
-        lambdaUpdate().eq(TransportTaskEntity::getId, taskId)
+
+        //2,更新任务状态（CAS幂等更新）
+        boolean update = lambdaUpdate().eq(TransportTaskEntity::getId, taskId)
                 .set(TransportTaskEntity::getEndCredList, credList)
                 .set(TransportTaskEntity::getArrivingTime, LocalDateTime.now())
-                .set(TransportTaskEntity::getStatus,TransportTaskStatusEnum.ARRIVED)
+                .set(TransportTaskEntity::getStatus, TransportTaskStatusEnum.ARRIVED)
+                .eq(TransportTaskEntity::getStatus, TransportTaskStatusEnum.PROCESSING)
                 .update();
+        if (!update) {
+            //2.1更新失败，状态不对
+            throw new MyWebException(TransportTaskExceptionEnum.HAS_ARRIVED);
+        }
 
-        //3,构建到站流转消息
+        //3,到站流转
         ArriveFreightPlanMsgDTO arriveFreightPlanMsgDTO = new ArriveFreightPlanMsgDTO();
         arriveFreightPlanMsgDTO.setOrganId(transportTaskEntity.getEndId());
         List<Long> list = transportFeign.getFreightListByTaskId(taskId).stream().map(TaskWaybillDTO::getWaybillId).toList();
         arriveFreightPlanMsgDTO.setWayBillIdList(list);
-
-        //4,和任务状态更新放在同一个本地事务里写 outbox，事务提交后由 base-service 的 OutboxRelay 可靠投递，
-        //避免“数据库已改但 MQ 没发出去”的双写不一致
-        outboxService.save(String.valueOf(taskId),
+        outboxService.save(OutboxConstant.BIZ_ARRIVE_TRIGGER_FREIGHT_PLAN + ":" + taskId,
                 RabbitMqConstant.DISPATCH_DIRECT,
                 RabbitMqConstant.DISPATCH_ARRIVE_FREIGHT_PLAN_ROUTE_KEY,
                 arriveFreightPlanMsgDTO);

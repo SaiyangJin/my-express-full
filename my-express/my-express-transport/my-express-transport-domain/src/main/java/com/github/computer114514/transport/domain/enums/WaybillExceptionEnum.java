@@ -6,7 +6,7 @@ public enum WaybillExceptionEnum implements BaseExceptionEnum {
     //顺延就是4吧，机构错误码
     ORGAN_NOT_FOUND(15001, "机构不存在!"),
     PARAMS_ERROR(15002, "参数不能为空!"),
-    WAYBILL_NOT_FOUND(15003, "运单不存在!");
+    WAYBILL_NOT_FOUND(15003, "运单不存在!"), WAYBILL_STATUS_ERROR(15004, "运单状态错误!");
     private final int code;
     private final String msg;
     private final int status;

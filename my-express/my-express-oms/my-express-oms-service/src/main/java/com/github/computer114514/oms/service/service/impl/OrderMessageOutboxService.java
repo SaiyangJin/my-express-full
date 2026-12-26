@@ -1,6 +1,7 @@
 package com.github.computer114514.oms.service.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.github.computer114514.common.constant.OutboxConstant;
 import com.github.computer114514.common.service.OutboxService;
 import com.github.computer114514.courier.domain.dto.task.DispatchTaskMsgDTO;
 import com.github.computer114514.oms.service.entity.OrderEntity;
@@ -29,11 +30,10 @@ public class OrderMessageOutboxService extends ServiceImpl<OrderMapper, OrderEnt
         save(orderEntity);
         //同一个本地事务里写 outbox 消息
         outboxService.save(
-                orderEntity.getId(), //bizId选用订单id，防重复
+                OutboxConstant.BIZ_ORDER_CREATE_DISPATCH_PICK_UP_TASK + ":" + orderEntity.getId(),
                 COURIER_TASK_DIRECT,
                 COURIER_TASK_CREATE_ROUTE_KEY,
                 dispatchTaskMsgDTO);
     }
-
 
 }

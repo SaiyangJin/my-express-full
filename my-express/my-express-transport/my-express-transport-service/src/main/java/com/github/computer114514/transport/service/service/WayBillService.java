@@ -9,6 +9,9 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 public interface WayBillService {
+    /**
+     * 根据neo4j端规划出的路线，生成运单，并把路线保存到mongodb(如果路线首尾相同，直接创建派件任务)
+     */
     void generateWaybillByRoute(RouteDTO routeDTO);
 
     WayBillDTO getWaybillById(Long waybillId);
@@ -18,14 +21,14 @@ public interface WayBillService {
     void onArrive(Long organId,Long waybillId);
 
     /**
-     * 运单到达organId机构，需要进行流转处理，确定"下一个机构"和“当前机构”
-     * @param waybillIdList
-     * @param organId
+     * 运单到达organId机构，确定"下一个机构"和"当前机构"并做 CAS 幂等更新
+     * @return 本次真正更新成功的运单 id 列表（重复/并发/旧消息不会被包含）
      */
-    void onArriveList(List<Long> waybillIdList, Long organId);
+    List<Long> onArriveList(List<Long> waybillIdList, Long organId);
 
     /**
      * 运单到达机构后的流转：更新运单下一站，然后派件或把货物放入下一段 Redis 调度队列
+     * @param arriveFreightPlanMsgDTO : organId 到达的站点、waybillIdList 到达 organId 的运单id列表
      */
     void arriveFreightPlan(ArriveFreightPlanMsgDTO arriveFreightPlanMsgDTO);
 

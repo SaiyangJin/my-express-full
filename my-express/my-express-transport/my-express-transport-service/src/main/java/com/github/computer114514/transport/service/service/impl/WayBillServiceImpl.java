@@ -35,7 +35,7 @@ import com.github.computer114514.transport.service.service.WayBillService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,7 +56,6 @@ import static com.github.computer114514.transport.domain.enums.WaybillExceptionE
 public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity> implements WayBillService {
     private final OrganFeign organFeign;
     private final OrderFeign orderFeign;
-    private final RedisTemplate<String,Object> redisTemplate;
     private final RouteService routeService;
     private final OutboxService outboxService;
     private final RedisOutboxService redisOutboxService;
@@ -64,29 +63,33 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
     private final RabbitTemplate rabbitTemplate;
 
     private static final String  FREIGHT_PREFIX="freight:";
-    private static final String FREIGHT_A2B_KEYS = "freight_A2B_keys";
 
     @Override
     public void generateWaybillByRoute(RouteDTO routeDTO) {
         String orderId = routeDTO.getOrderId();
-        //防止两次创建运单。幂等性校验
-        WaybillEntity one = lambdaQuery().eq(WaybillEntity::getOrderId, orderId).eq(WaybillEntity::getStatus, WaybillStatusEnum.CREATED).one();
-        if(ObjectUtil.isNotEmpty(one)){
-            throw new MyException("运单已经创建!");
-        }
-
         Long endBid = routeDTO.getEndId();
         Long startBid = routeDTO.getStartId();
         List<CoordinateDTO> pointList = routeDTO.getPointList();
+
+
+        //1，幂等性校验，防止先后请求重复创建运单
+        WaybillEntity one = lambdaQuery().eq(WaybillEntity::getOrderId, orderId).one();
+        if(ObjectUtil.isNotEmpty(one)){
+            throw new MyException("路线数据对应运单已经创建!");
+        }
+
+
+        //2，校验订单
         OrderDTO orderDTO = orderFeign.getByOrderId(orderId);
         if(ObjectUtil.isEmpty(orderDTO)){
-            throw new MyException("订单找不到!");
+            throw new MyException("路线数据对应订单不存在!");
         }
-        //1,判断起点终点是否一致
+
+
+        //3，路线数据保存到Mongodb
         String itemInfo = orderDTO.getItemInfo();
-        //路线持久化到 Mongo 与运单在同一个本地事务里写入 mongo outbox，由 transport-service 的中继异步写入
-        mongoOutboxService.save(orderId + ":route", OutboxConstant.MONGO_ACTION_ROUTE_SAVE, routeDTO);
         if(ObjectUtil.equal(startBid,endBid)){
+            //如果起点终点一致，就直接派发快递员任务
             DispatchTaskMsgDTO dispatchTaskMsgDTO = DispatchTaskMsgDTO.builder()
                     .address(orderDTO.getReceiverAddress())
                     .latitude(orderDTO.getReceiverLatitude())
@@ -99,17 +102,16 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
                     .estimateWeight(orderDTO.getWeight())
                     .estimateVolume(orderDTO.getVolume())
                     .build();
-            //不能直接发 MQ，改为在当前事务里写 outbox，由 OutboxRelay 异步可靠投递；
-            //bizId 加上 delivery 后缀，避免和下单时写的那条 courierTask.create 消息撞唯一键
-            outboxService.save(orderId + ":delivery",
+            //outbox 写入内部已对唯一键冲突做幂等忽略
+            outboxService.save(OutboxConstant.BIZ_SAME_ORGAN_DISPATCH_COURIER_TASK + ":" + orderId,
                     COURIER_TASK_DIRECT,
                     COURIER_TASK_CREATE_ROUTE_KEY,
                     dispatchTaskMsgDTO);
-
-            return ;
+            return;
         }
-        // （任务dto:name,orderId,phone,address,itemInfo,longitude,latitude,taskType）
-        //3,如果不一致，那就依照点列表生成一份运单。
+
+
+        //4,如果不一致，那就依照点列表生成一份运单。
         OrganDTO nextorganDTO=organFeign.getByCoordinate(pointList.get(1).getLongitude(),pointList.get(1).getLatitude());
         WaybillEntity waybillEntity = WaybillEntity.builder()
                 .endOrganId(endBid)
@@ -122,19 +124,28 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
                 .status(WaybillStatusEnum.CREATED)
                 .build();
         //幂等性校验
-        save(waybillEntity);
+        try {
+            save(waybillEntity);
+        } catch (DuplicateKeyException e) {
+            log.info("订单{}对应运单已经创建!运单id={}忽略本次", orderId,waybillEntity.getId());
+            return;
+        }
         log.info("起点站为:{},终点站为:{}的运单创建成功",startBid,endBid);
 
-        //4,运单落库后不直接写 Redis，改为在同一事务里写 outbox，由 OutboxRelay 异步可靠入队
+
+        //5，路线持久化到 Mongo 与运单在同一个本地事务里写入 mongo outbox，由 transport-service 的中继异步写入
+        mongoOutboxService.save(OutboxConstant.BIZ_ROUTE_PLAN_SAVE_ROUTE + ":" + orderId,
+                OutboxConstant.MONGO_ACTION_ROUTE_SAVE, routeDTO);
+
+
+        //6，运单落库后把货物信息写入 Redis
         Integer weight = waybillEntity.getWeight();
         Integer volume = waybillEntity.getVolume();
         FreightDTO freightDTO = new FreightDTO(waybillEntity.getId(), weight, volume, itemInfo);
         String key = FREIGHT_PREFIX + waybillEntity.getCurrentOrganId() + ":" + waybillEntity.getNextOrganId();
-
-        redisOutboxService.save(waybillEntity.getId() + ":createFreight",
+        redisOutboxService.save(OutboxConstant.BIZ_CREATE_WAYBILL_PUSH_FREIGHT + ":" + waybillEntity.getId(),
                 OutboxConstant.REDIS_ACTION_FREIGHT_PUSH,
                 new FreightPushMsgDTO(key, freightDTO));
-
         log.info("重量为:{}.体积为:{}的物品已写入outbox等待放入Redis",weight,volume);
 
     }
@@ -153,41 +164,47 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
                 throw new MyException(WaybillExceptionEnum.ORGAN_NOT_FOUND);
             }
 
-            //更新当前运单的"当前机构"和"下一站机构"
-            onArriveList(wayBillIdList, organId);
-            //2,对每个运单进行流转：要么给快递员分发任务，要么继续发往下一站
 
-            //根据运单id列表获取运单详细信息列表
-            List<WayBillDTO> wayBillDTOList = getBatch(wayBillIdList);
-            //制作一张hash表，把id和DTO对应起来
+            //2，CAS幂等 更新运单的"当前机构"和"下一站机构"，只有本次真正更新成功的运单才继续流转
+            //（重复消息/并发请求/旧消息会被幂等跳过）
+            List<Long> updatedWaybillIds = onArriveList(wayBillIdList, organId);
+            if (CollUtil.isEmpty(updatedWaybillIds)) {
+                log.info("机构{}本次没有需要流转的运单(可能已处理过)，直接返回", organId);
+                return;
+            }
+
+            //3，对本次更新成功的运单进行流转：要么给快递员分发任务，要么继续发往下一站
+            List<WayBillDTO> wayBillDTOList = getBatch(updatedWaybillIds);
+
+            //3.1 制作一张hash表，把waybillId和waybillDTO对应起来，把orderId和orderDTO对应起来
             HashMap<Long, WayBillDTO> wayBillIdDTOHashMap = new HashMap<>();
             wayBillDTOList.forEach(wayBillDTO -> {
                 wayBillIdDTOHashMap.put(wayBillDTO.getId(), wayBillDTO);
             });
-            //根据订单ids获取订单信息
             List<String> orderIds = wayBillDTOList.stream().map(WayBillDTO::getOrderId).distinct().toList();
             List<OrderDTO> orderDTOList = orderFeign.getBatch(orderIds);
-            //制作hash表，把orderId和DTO对应起来
             HashMap<String, OrderDTO> orderIdDTOHashMap = new HashMap<>();
             orderDTOList.forEach(orderDTO -> {
                 orderIdDTOHashMap.put(orderDTO.getId(), orderDTO);
             });
 
-            for (Long l : wayBillIdList) {
-                //2.2获取到运单详细信息(DTO)
+            //3.2 开始流转运单
+            for (Long l : updatedWaybillIds) {
+
+                //3.2.1获取到运单详细信息(DTO)
                 WayBillDTO wayBillDTO = wayBillIdDTOHashMap.get(l);
-                //如果没有运单，异常
                 if (ObjectUtil.isEmpty(wayBillDTO)) {
                     throw new MyException("运单有错误!");
                 }
-                //2.3获取到运单对应订单
+
+                //3.2.2获取到运单对应订单
                 OrderDTO orderDTO = orderIdDTOHashMap.get(wayBillDTO.getOrderId());
-                //2.4如果是营业部，需要做特别判断，因为只有到达营业部了，才有可能到终点
+
+                //3.2.3 如果是营业部，需要做特别判断，因为只有到达营业部了，才有可能到终点
                 if (OrganTypeEnum.getByCode(organDTO.getType()) == OrganTypeEnum.AGENCY) {
-                    //需要做一个特殊的判断
-                    //2.5.1遍历list
+
+                    //到达了终点，直接给快递员分配任务
                     if (ObjectUtil.equal(wayBillDTO.getEndOrganId(), organId)) {
-                        //如果到达了，那就要给快递员分配任务了(rabbit)。
                         DispatchTaskMsgDTO dispatchTaskMsgDTO = DispatchTaskMsgDTO.builder()
                                 .name(orderDTO.getReceiverName())
                                 .orderId(orderDTO.getId())
@@ -200,29 +217,29 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
                                 .estimateWeight(orderDTO.getWeight())
                                 .estimateVolume(orderDTO.getVolume())
                                 .build();
-                        rabbitTemplate.convertAndSend(COURIER_TASK_DIRECT, COURIER_TASK_CREATE_ROUTE_KEY, dispatchTaskMsgDTO);
-                        //到达终点了，就不用再进入了
+                        //到达终点营业部后的派件任务写入 outbox，与运单到站 CAS 更新在同一本地事务里提交
+                        outboxService.save(OutboxConstant.BIZ_ARRIVE_DISPATCH_COURIER_TASK + ":" + wayBillDTO.getOrderId() + ":" + organId,
+                                COURIER_TASK_DIRECT, COURIER_TASK_CREATE_ROUTE_KEY, dispatchTaskMsgDTO);
                         continue;
                     }
-                    //没到终点就继续
                 }
-                //2.3不是的话也不用判断了，直接构建freightDTO
+
+                //3.2.4 不是营业部的话说明没有到终点，继续流转，运单对应货物塞入redis
                 FreightDTO freightDTO = new FreightDTO();
                 freightDTO.setWaybillId(wayBillDTO.getId());
                 freightDTO.setItemInfo(orderDTO.getItemInfo());
                 freightDTO.setWeight(orderDTO.getWeight());
                 freightDTO.setVolume(orderDTO.getVolume());
 
-                //2.4构建key塞入redis
                 String key = FREIGHT_PREFIX + organId + ":" + wayBillDTO.getNextOrganId();
 
-                //先入keys的set
-                redisTemplate.opsForSet().add(FREIGHT_A2B_KEYS, key);
-                //再把货物存进对应的list
-                redisTemplate.opsForList()
-                        .leftPush(key, freightDTO);
+                //货物推入下一段 Redis 调度队列改为写 redis outbox，和运单到站 CAS 更新同事务提交
+                redisOutboxService.save(OutboxConstant.BIZ_ARRIVE_PUSH_FREIGHT + ":" + wayBillDTO.getId() + ":" + organId,
+                        OutboxConstant.REDIS_ACTION_FREIGHT_PUSH,
+                        new FreightPushMsgDTO(key, freightDTO));
 
-                //2.5删除对应运单对应订单的用户端轨迹缓存
+                //3.2.5 删除对应运单对应订单的用户端轨迹缓存
+
                 CacheRemoveMsgDTO cacheRemoveMsgDTO = new CacheRemoveMsgDTO();
                 cacheRemoveMsgDTO.setCacheNames("track_cache");
                 cacheRemoveMsgDTO.setKey(orderDTO.getId());
@@ -298,9 +315,10 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
     }
 
     @Override
-    public void onArriveList(List<Long> waybillIdList, Long organId) {
+    public List<Long> onArriveList(List<Long> waybillIdList, Long organId) {
+        List<Long> updatedWaybillIds = new ArrayList<>();
         if (CollUtil.isEmpty(waybillIdList)) {
-            return;
+            return updatedWaybillIds;
         }
         if (ObjectUtil.isEmpty(organId) || waybillIdList.stream().anyMatch(ObjectUtil::isEmpty)) {
             throw new MyWebException(PARAMS_ERROR);
@@ -316,15 +334,20 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
 
         //3,路线按 orderId 缓存，同一订单只查一次
         Map<String, RouteDTO> routeCache = new HashMap<>();
-        List<WaybillEntity> updateList = new ArrayList<>(distinctIds.size());
 
         for (Long waybillId : distinctIds) {
             WayBillDTO wayBillDTO = waybillMap.get(waybillId);
             if (ObjectUtil.isEmpty(wayBillDTO)) {
-                throw new MyWebException(WaybillExceptionEnum.WAYBILL_NOT_FOUND);
+                log.warn("运单{}不存在，跳过到站处理", waybillId);
+                continue;
             }
-            if (ObjectUtil.notEqual(wayBillDTO.getStatus(), WaybillStatusEnum.IN_TRANSIT)) {
-                throw new MyException("运单状态不为运输中便到站!");
+            //幂等门控：只有"运输中"且"下一站就是当前到达机构"的运单才处理
+            //重复消息/并发请求/运单已流转到后面/旧消息都会在这被跳过
+            if (ObjectUtil.notEqual(wayBillDTO.getStatus(), WaybillStatusEnum.IN_TRANSIT)
+                    || ObjectUtil.notEqual(wayBillDTO.getNextOrganId(), organId)) {
+                log.info("运单{}状态={}、下一站={}，不需要在机构{}处理，跳过",
+                        waybillId, wayBillDTO.getStatus(), wayBillDTO.getNextOrganId(), organId);
+                continue;
             }
 
             RouteDTO routeDTO = routeCache.computeIfAbsent(
@@ -338,21 +361,24 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
                 throw new MyException("系统错误,找不到下一个机构！");
             }
 
-            WaybillEntity updateEntity = WaybillEntity.builder()
-                    .id(waybillId)
-                    .currentOrganId(organId)
-                    .nextOrganId(nextOrganId)
-                    .status(ObjectUtil.equal(organId, nextOrganId)
+            //CAS 更新：状态 + 下一站作为条件，行锁串行化并发请求，只有一个能更新成功
+            boolean update = lambdaUpdate()
+                    .eq(WaybillEntity::getId, waybillId)
+                    .eq(WaybillEntity::getStatus, WaybillStatusEnum.IN_TRANSIT)
+                    .eq(WaybillEntity::getNextOrganId, organId)
+                    .set(WaybillEntity::getCurrentOrganId, organId)
+                    .set(WaybillEntity::getNextOrganId, nextOrganId)
+                    .set(WaybillEntity::getStatus, ObjectUtil.equal(organId, nextOrganId)
                             ? WaybillStatusEnum.ARRIVED_END
                             : WaybillStatusEnum.ARRIVED_NODE)
-                    .build();
-            updateList.add(updateEntity);
+                    .update();
+            if (update) {
+                updatedWaybillIds.add(waybillId);
+            } else {
+                log.info("运单{}已被其他请求并发处理，跳过", waybillId);
+            }
         }
-
-        //4,批量更新，避免 N 次 update
-        if (CollUtil.isNotEmpty(updateList)) {
-            updateBatchById(updateList);
-        }
+        return updatedWaybillIds;
     }
 
     /**
@@ -379,17 +405,29 @@ public class WayBillServiceImpl extends ServiceImpl<WayBillMapper, WaybillEntity
 
     @Override
     public List<String> setWaybillStatusListLocal(List<Long> list, WaybillStatusEnum waybillStatusEnum) {
-        //只更新本地 waybill 状态并返回订单id列表；订单状态更新由 WayBillFlowService 编排
-        //因为MP的In，如果list传null会直接对全表更新非常危险，而传空列表会拼贴出in()报错，太逊了这个In
+
         if(CollUtil.isEmpty(list)){
             return List.of();
         }
 
+        //制作 necessaryStatus
+        WaybillStatusEnum necessaryStatus = switch (waybillStatusEnum) {
+            case ARRIVED_END, ARRIVED_NODE -> WaybillStatusEnum.IN_TRANSIT;
+            case IN_TRANSIT -> WaybillStatusEnum.ARRIVED_NODE;
+            case CREATED -> throw new MyException("不能将运单状态设置为创建！");
+        };
+
         //把list中运单状态更新
-        lambdaUpdate()
-                .set(WaybillEntity::getStatus,waybillStatusEnum)
-                .in(WaybillEntity::getId,list)
+        boolean update = lambdaUpdate()
+                .set(WaybillEntity::getStatus, waybillStatusEnum)
+                .in(WaybillEntity::getId, list)
+                .eq(WaybillEntity::getStatus, necessaryStatus)
                 .update();
+
+        if (!update) {
+            throw new MyException(WaybillExceptionEnum.WAYBILL_STATUS_ERROR);
+        }
+
         List<WaybillEntity> waybillEntities = listByIds(list);
         return waybillEntities.stream().map(WaybillEntity::getOrderId).toList();
     }

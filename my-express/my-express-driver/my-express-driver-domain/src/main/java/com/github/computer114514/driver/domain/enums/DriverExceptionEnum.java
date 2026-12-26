@@ -3,7 +3,7 @@ package com.github.computer114514.driver.domain.enums;
 import com.github.computer114514.common.enums.interfaces.BaseExceptionEnum;
 
 public enum DriverExceptionEnum implements BaseExceptionEnum {
-    ;
+    DRIVER_STATUS_ERROR(17001,"司机状态错误" );
     private final int code;
     private final String msg;
     private final int status;
