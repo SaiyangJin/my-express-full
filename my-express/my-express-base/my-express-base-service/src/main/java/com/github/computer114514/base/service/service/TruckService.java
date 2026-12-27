@@ -18,7 +18,5 @@ public interface TruckService {
 
     TruckDTO getUnDispatchedTruck(Long organId);
 
-
-
     void setTruckStatus(Long truckId, TruckStatusEnum truckStatusEnum);
 }

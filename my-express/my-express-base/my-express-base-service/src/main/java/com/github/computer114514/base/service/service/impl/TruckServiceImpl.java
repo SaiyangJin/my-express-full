@@ -44,11 +44,8 @@ public class TruckServiceImpl extends ServiceImpl<TruckMapper,TruckEntity>
         implements TruckService {
 
     private final TruckMapper truckMapper;
-    @Resource
-    private RabbitTemplate rabbitTemplate;
 
-    @Resource
-    private DriverFeign driverFeign;
+    private final RabbitTemplate rabbitTemplate;
 
     @Override
     public void createTruck(TruckDTO truckDTO) {
