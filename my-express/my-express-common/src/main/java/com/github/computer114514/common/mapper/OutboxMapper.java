@@ -38,8 +38,9 @@ public interface OutboxMapper extends BaseMapper<OutboxEntity> {
             LIMIT #{limit}
             """)
     List<OutboxEntity> selectPending(@Param("limit") int limit, @Param("now") LocalDateTime now);
+
     /**
-     * 专门把对应id更新成status3，claimedAt的方法，status=0，乐观锁
+     * CAS 尝试获取到本条记录
      */
     @Update("""
             UPDATE message_outbox

@@ -36,7 +36,7 @@ public class OutboxRelay {
         List<OutboxEntity> outboxEntities = outboxMapper.selectPending(100, LocalDateTime.now());
         //发送到rabbit mq
         for (OutboxEntity outboxEntity : outboxEntities) {
-            //获取到对应消息，先更新状态和过期时间
+            //尝试获取到对应消息，更新状态为3，和租约过期时间
             int i = outboxMapper.claimMessage(outboxEntity.getId(), LocalDateTime.now().plusMinutes(3));
             //如果i=0，说明被其他线程抢占了
             if (i == 0) {
